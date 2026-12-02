@@ -15,6 +15,8 @@
   <a class="brand" href="./" aria-label="西湖空间图志首页"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 19c7-12 14-12 21 0M5 24c8-5 18-5 27-1M8 29c6-3 13-3 21-1"/></svg><span>西湖 · 空间图志</span></a>
   <span class="edition">WEST LAKE / SPATIAL ATLAS</span>
   <div class="header-actions">
+    <div id="mobile-search-slot"></div>
+    <button id="scene-options" type="button" aria-label="场景" title="场景" aria-controls="lighting-options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2m7.1.9-1.4 1.4M22 12h-2M4 12H2m3-7.1 1.4 1.4M8 14a5 5 0 1 1 8-5"/><path d="M8.5 20h9a3.5 3.5 0 1 0-.7-6.9A4.2 4.2 0 0 0 9 15a2.6 2.6 0 1 0-.5 5Z"/></svg></button>
     <div id="lighting-options" class="lighting-options" role="group" aria-label="场景天气与光照">
       <button type="button" data-light="day" aria-pressed="true">白天</button>
       <button type="button" data-light="night" aria-pressed="false">夜景</button>
@@ -27,16 +29,19 @@
 <main>
 <aside>
 <div class="intro"><h1>湖山之间，<br>看见西湖。</h1><p>一座可以慢慢探索的<br>三维空间模型。</p></div>
-<section class="locations" aria-labelledby="location-heading"><div class="location-heading"><h2 id="location-heading">景点与餐厅</h2><button type="button" id="place-index-open" aria-haspopup="dialog">查找地点</button></div><div id="places"></div></section>
-<button id="trip-open" class="trip-open" type="button" aria-expanded="false" aria-controls="atlas-details"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/></svg>路线规划</button>
-<button id="route-open" class="route-open" aria-expanded="false" aria-controls="atlas-details"><span class="route-symbol" aria-hidden="true"></span><span>宝石山登山入口 <small id="entrance-count"></small></span></button>
-<button id="mobile-layers" class="surface" aria-expanded="false" aria-controls="spatial-layers">图层</button>
+<section class="locations" aria-labelledby="location-heading"><div class="location-heading"><h2 id="location-heading">景点与餐厅</h2><button type="button" id="place-index-open" aria-label="搜索景点或餐厅" title="搜索景点或餐厅" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>搜索景点或餐厅</span></button></div><div id="places"></div></section>
+<button id="route-open" class="route-open" aria-label="宝石山登山入口" title="宝石山登山入口" aria-expanded="false" aria-controls="atlas-details"><span class="route-symbol" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 7-11 4 6 3-4 4 9zM8.5 10.5l1.5 2 1.5-2"/></svg><span class="route-label">宝石山登山入口 <small id="entrance-count"></small></span></button>
+<button id="mobile-layers" class="surface" aria-label="地图图层" title="地图图层" aria-expanded="false" aria-controls="spatial-layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg></button>
 <section id="spatial-layers" class="layers" aria-labelledby="layer-heading"><h2 id="layer-heading">空间图层</h2><label><span>建筑与地标</span><input type="checkbox" id="layer-buildings" checked></label><label><span>林木与绿地</span><input type="checkbox" id="layer-trees" checked></label><label><span>道路与堤桥</span><input type="checkbox" id="layer-roads" checked></label><label><span>地名标注</span><input type="checkbox" id="layer-labels" checked></label><label><span>餐厅标注</span><input type="checkbox" id="layer-dining"></label><ul class="dining-price-key" aria-label="餐厅参考人均价图例" hidden></ul></section>
+<nav class="atlas-navigation" aria-label="地图和行程">
+  <button id="mobile-map" type="button" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></svg>地图</button>
+  <button id="trip-open" class="trip-open" type="button" aria-expanded="false" aria-controls="atlas-details"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/></svg><span class="trip-title-wide">路线规划</span><span class="trip-title-mobile">行程</span><span id="trip-count" hidden></span></button>
+</nav>
 
 </aside>
 <section id="stage" aria-label="西湖三维场景">
 <canvas id="scene" tabindex="0" aria-label="可交互的西湖三维模型。拖动旋转，滚轮或双指缩放；也可使用视角和缩放按钮。"></canvas>
-<div class="stage-top"><div class="segmented" aria-label="视角选择"><button id="view-perspective" class="active" aria-pressed="true">立体视角</button><button id="view-top" aria-pressed="false">俯瞰视角</button><button id="view-sky" aria-pressed="false">湖畔</button></div><button id="reset" class="surface">重置视角</button></div>
+<div class="stage-top"><div class="segmented" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg></button></div><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
 <div id="labels" aria-label="地图景点"></div>
 <div id="loader" role="status"><span class="loader-mark"></span><strong>正在展开湖山</strong><p>加载地形、湖岸与建筑模型</p></div>
 <div id="selection" class="selection"><h2>西湖</h2><p>点击地图上的景点，查看实拍照片与周边空间。</p></div>
@@ -47,6 +52,7 @@
       <h2 id="place-title" tabindex="-1"></h2>
       <p id="place-kind" class="atlas-meta"></p>
     </div>
+    <div class="place-primary"><button id="place-trip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>加入行程</span></button><p id="place-travel-note" class="atlas-meta" hidden></p></div>
     <div id="place-gallery" class="place-gallery" role="group">
       <figure class="gallery-figure">
         <div class="gallery-stage">
@@ -81,7 +87,6 @@
       </div>
       <div class="atlas-actions">
         <button id="place-trail" type="button" hidden>查看登山路线</button>
-        <button id="place-trip" type="button">路线去这里</button>
         <a id="place-source" target="_blank" rel="noreferrer">景点资料</a>
         <a id="place-coordinate" target="_blank" rel="noreferrer" hidden>定位依据</a>
       </div>
@@ -116,6 +121,7 @@
       <div id="trip-visit">
         <label class="trip-stop-field"><span>加景点</span><select id="trip-visit-add"><option value="">选择想去的景点</option></select></label>
         <ul id="trip-visit-list" aria-label="已选景点" hidden></ul>
+        <label id="trip-first-setting" class="trip-stop-field" hidden><span>第一站</span><select id="trip-first" name="firstStop"><option value="">自动安排</option></select></label>
       </div>
       <div id="trip-ordered" class="trip-stops" hidden>
         <label class="trip-stop-field"><span>起点</span><select name="start" required><option value="">选起点</option></select></label>
@@ -132,6 +138,9 @@
         <label><input type="radio" name="mode" value="walk"><span>步行</span></label>
         <label><input type="radio" name="mode" value="bike"><span>骑行</span></label>
       </fieldset>
+      <label class="trip-meal-duration">每个景点停留
+        <select name="visitMinutes"><option value="15">15 分钟</option><option value="30" selected>30 分钟</option><option value="45">45 分钟</option><option value="60">60 分钟</option></select>
+      </label>
       <label id="trip-meal-duration" class="trip-meal-duration" hidden>每餐预留
         <select name="mealMinutes">
           <option value="30">30 分钟</option>
@@ -164,14 +173,20 @@
     <button id="trip-undo-clear" type="button" hidden>撤销清除</button>
     <div id="trip-result" hidden>
       <p id="trip-endpoints"></p>
-      <strong id="trip-summary" aria-live="polite"></strong>
+      <strong id="trip-total-time"></strong>
+      <p id="trip-summary" aria-live="polite"></p>
+      <dl id="trip-time" class="trip-time" aria-label="预计时间分配">
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>路上</dt><dd id="trip-travel-time"></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-6 6-11a6 6 0 0 0-12 0c0 5 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>游览</dt><dd id="trip-visit-time"></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18m11-18c-3 2-4 6-4 10h4m0-10v18"/></svg>用餐</dt><dd id="trip-meal-time"></dd></div>
+      </dl>
+      <ol id="trip-visit-order" aria-label="推荐游览顺序" hidden></ol>
       <div class="trip-result-tools">
         <button id="trip-alternate" type="button">改骑行</button>
-        <button id="trip-edit" type="button">修改地点</button>
-        <button id="trip-fit" type="button">查看全程</button>
-        <button type="button" data-trip-clear disabled>清除路线</button>
+        <button id="trip-edit" type="button" aria-label="修改地点" title="修改地点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Zm10-12 3 3"/></svg><span>修改地点</span></button>
+        <button id="trip-fit" type="button" aria-label="查看全程" title="查看全程"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>查看全程</span></button>
+        <button type="button" data-trip-clear aria-label="清除路线" title="清除路线" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 0V4h4v3m4 0-1 13H7L6 7m4 4v5m4-5v5"/></svg><span>清除路线</span></button>
       </div>
-      <ol id="trip-visit-order" aria-label="推荐游览顺序" hidden></ol>
       <section id="trip-meals" class="trip-meals" aria-labelledby="trip-meal-heading" hidden>
         <h3 id="trip-meal-heading">用餐安排</h3>
         <p id="trip-meal-summary"></p>
@@ -192,6 +207,8 @@
 <div class="tools"><button id="north" aria-label="朝向正北" title="朝向正北"><svg id="compass" viewBox="0 0 32 32" aria-hidden="true"><path class="needle" d="m16 5 6 18-6-4-6 4Z"/><path d="M16 19v8"/></svg><span>N</span></button><div class="zoom"><button id="zoom-in" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="zoom-out" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div><button id="rotate" aria-label="自动旋转" aria-pressed="false" title="自动旋转"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 7M19 3v5h-5"/></svg></button><button id="capture" aria-label="保存场景图片" title="保存场景图片"><svg viewBox="0 0 24 24"><path d="M4 6h4l2-2h4l2 2h4v14H4Z"/><circle cx="12" cy="12" r="4"/></svg></button></div>
 <footer><span class="hint">拖动旋转 · 滚轮缩放 · 右键平移</span><span class="touch-hint">单指旋转 · 双指缩放</span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture</a> · Copernicus DEM</span></footer>
 <div class="model-note">空间概念模型 · 地形高度 ×1.8</div>
+<div id="mobile-map-tools" aria-label="地图工具"></div>
+<div id="mobile-draft" class="mobile-draft" hidden><span id="mobile-draft-status" role="status"></span><button id="mobile-draft-plan" type="button">查看行程</button></div>
 </section>
 </main>
 <dialog id="place-index" aria-labelledby="place-index-title">

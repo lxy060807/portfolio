@@ -3,9 +3,12 @@ import { createTripNetwork, tripStops } from './atlas-trip-network.js';
 export const tripColors = { walk: '#0b796c', bike: '#aa491f' };
 const modeNames = { walk: '步行', bike: '骑行' };
 const amount = distance => distance >= 1000 ? (distance / 1000).toFixed(1) + ' 公里' : Math.round(distance) + ' 米';
+const duration = minutes => minutes < 60 ? minutes + ' 分钟'
+  : Math.floor(minutes / 60) + ' 小时' + (minutes % 60 ? ' ' + minutes % 60 + ' 分钟' : '');
 
-export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) {
+export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, updateDraft) {
   const form = document.querySelector('#trip-form');
+  const title = document.querySelector('#trip-title');
   const start = form.elements.start, finish = form.elements.finish;
   const status = document.querySelector('#trip-status');
   const details = document.querySelector('#trip-result');
@@ -23,6 +26,8 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
   const alternate = document.querySelector('#trip-alternate');
   const modeKey = document.querySelector('#trip-mode-key');
   const visitAdd = document.querySelector('#trip-visit-add');
+  const first = form.elements.firstStop;
+  const firstSetting = document.querySelector('#trip-first-setting');
   const visitList = document.querySelector('#trip-visit-list');
   const mapPlan = document.querySelector('#trip-map-plan');
   const suggestedOrder = document.querySelector('#trip-visit-order');
@@ -122,6 +127,7 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
     request++;
     form.hidden = Boolean(pickRole);
     details.hidden = true;
+    title.textContent = '规划行程';
     status.textContent = '';
     clearedRoute = null;
     undoClear.hidden = true;
@@ -130,6 +136,7 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
     mapPlan.disabled = chosenPlaces.size < 2;
     const draft = draftPoints();
     mealSettings.hidden = !draft.some(point => point.stop.dining);
+    updateDraft(draft.length, false);
     draw(null, showDraft ? draft : []);
   }
 
@@ -165,8 +172,11 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
   });
 
   function renderVisitList() {
+    const firstId = first.value;
+    first.options.length = 1;
     visitList.replaceChildren();
     for (const id of chosenPlaces) {
+      first.add(new Option(stops.get(id).name, id));
       const li = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
@@ -179,6 +189,8 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
     for (const option of visitAdd.options) option.disabled = chosenPlaces.has(option.value);
     visitAdd.value = '';
     visitList.hidden = !chosenPlaces.size;
+    firstSetting.hidden = chosenPlaces.size < 2;
+    if (chosenPlaces.has(firstId)) first.value = firstId;
   }
   visitList.addEventListener('click', event => {
     const button = event.target.closest('[data-remove-stop]');
@@ -208,6 +220,7 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
     const snapshot = {
       values: itineraryFields().map(field => field.value),
       places: [...chosenPlaces],
+      firstId: first.value,
       planned: !details.hidden
     };
     setOrderedFields([]);
@@ -222,10 +235,11 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
   }
   for (const button of clearButtons) button.addEventListener('click', clearRoute);
   undoClear.addEventListener('click', () => {
-    const {values, places, planned} = clearedRoute;
+    const {values, places, planned, firstId} = clearedRoute;
     setOrderedFields(values);
     for (const id of places) chosenPlaces.add(id);
     renderVisitList();
+    first.value = firstId;
     updateOrderMode();
     reset();
     if (planned) form.requestSubmit();
@@ -332,9 +346,14 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
     const hasCycling = modes.includes('骑行');
     form.hidden = true;
     details.hidden = false;
+    title.textContent = '游览行程';
     const path = result.routePoints;
+    const meals = path.filter(({stop}) => stop.dining).length;
+    const travel = Math.max(0, Math.round(minutes));
+    const visits = (path.length - meals) * Number(form.elements.visitMinutes.value);
+    const mealTime = meals * Number(form.elements.mealMinutes.value);
     const count = path.length - 2;
-    document.querySelector('#trip-endpoints').textContent = isVisit() ? '推荐游览顺序 · ' + path.length + ' 个景点'
+    document.querySelector('#trip-endpoints').textContent = isVisit() ? '推荐游览顺序 · ' + path.length + ' 站'
       : path[0].stop.name + ' → ' + path.at(-1).stop.name + (count ? ' · 途经 ' + count + ' 站' : '');
     suggestedOrder.hidden = !isVisit();
     suggestedOrder.replaceChildren();
@@ -344,8 +363,13 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
       suggestedOrder.append(item);
     }
     showMeals(path);
+    document.querySelector('#trip-total-time').textContent = '全程预计 ' + duration(travel + visits + mealTime);
     summary.textContent = (chosenMode === 'auto' ? '自动推荐 · ' : '') + modes.join('＋')
       + ' · ' + amount(total) + ' · 约 ' + Math.max(1, Math.round(minutes)) + ' 分钟';
+    document.querySelector('#trip-travel-time').textContent = duration(travel);
+    document.querySelector('#trip-visit-time').textContent = duration(visits);
+    document.querySelector('#trip-meal-time').textContent = duration(mealTime);
+    updateDraft(path.length, true);
     alternate.dataset.mode = chosenMode === 'bike' || (chosenMode === 'auto' && hasCycling) ? 'walk' : 'bike';
     alternate.textContent = alternate.dataset.mode === 'walk' ? '改步行' : '改骑行';
     modeKey.hidden = modes.length < 2;
@@ -407,7 +431,7 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
       const graph = await network;
       if (request !== current) return;
       const mode = form.elements.mode.value;
-      const result = isVisit() ? await graph.planVisit([...chosenPlaces].map(id => stops.get(id)), mode, () => request === current)
+      const result = isVisit() ? await graph.planVisit([...chosenPlaces].map(id => stops.get(id)), mode, () => request === current, first.value)
         : graph.planItinerary(itineraryFields().map(field => stops.get(field.value)), mode);
       if (request !== current) return;
       if (result.error) status.textContent = result.error;
@@ -426,9 +450,11 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
     form.requestSubmit();
   });
   return {
-    open(place) {
+    open(place, append = false) {
+      if (!place && (!details.hidden || clearedRoute)) return;
       if (stops.has(place)) {
         if (isVisit()) {
+          if (chosenPlaces.has(place)) return;
           chosenPlaces.add(place);
           renderVisitList();
         } else if (stops.get(place).dining && start.value && finish.value) {
@@ -440,14 +466,24 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops) 
               updateWaypoints();
             }
           }
-        } else finish.value = place;
+        } else if (append && !start.value) start.value = place;
+        else {
+          if (append && finish.value) {
+            addWaypoint(finish.value);
+            updateWaypoints();
+          }
+          finish.value = place;
+        }
       }
       reset();
     },
-    close() {
+    close(keepRoute = false) {
       if (pickRole) setPickRole(null);
-      reset(false);
+      if (keepRoute) request++;
+      else reset(false);
     },
+    has(place) { return draftPoints().some(({stop}) => stop.id === place); },
+    submit() { form.requestSubmit(); },
     pick(place) {
       if (!pickRole || !stops.has(place)) return;
       const stop = stops.get(place);

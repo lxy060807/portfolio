@@ -96,12 +96,13 @@ function largestNetwork(graph, back) {
   return new Set(largest);
 }
 
-function shortestVisitOrder(costs, endCosts) {
+function shortestVisitOrder(costs, endCosts, firstStop) {
   const count = costs.length;
+  const starts = firstStop < 0 ? [...costs.keys()] : [firstStop];
   if (count > 10) {
     // Compare a route from every possible first stop without building an exponential table.
     let bestOrder = null, bestCost = Infinity;
-    for (let start = 0; start < count; start++) {
+    for (const start of starts) {
       const order = [start], remaining = new Set(costs.keys());
       let total = endCosts[start];
       remaining.delete(start);
@@ -126,7 +127,7 @@ function shortestVisitOrder(costs, endCosts) {
   const masks = 1 << count;
   const best = new Float64Array(masks * count).fill(Infinity);
   const previous = new Int8Array(best.length).fill(-1);
-  for (let i = 0; i < count; i++) best[(1 << i) * count + i] = endCosts[i];
+  for (const i of starts) best[(1 << i) * count + i] = endCosts[i];
   for (let mask = 1; mask < masks - 1; mask++) {
     for (let last = 0; last < count; last++) {
       const cost = best[mask * count + last];
@@ -307,7 +308,7 @@ export function createTripNetwork(data) {
     return assembleItinerary(routePoints, segmentCache(mode, stops.length > 2));
   }
 
-  async function planVisit(stops, mode, isCurrent = () => true) {
+  async function planVisit(stops, mode, isCurrent = () => true, firstId) {
     const unique = [...new Map(stops.map(stop => [stop.id, stop])).values()]
       .sort((a, b) => a.id.localeCompare(b.id));
     if (unique.length < 2) return { error: '请至少选择两个想去的景点。' };
@@ -336,7 +337,7 @@ export function createTripNetwork(data) {
     // Prefer a meal between sights when it doesn't add much travel.
     const canPlaceBetweenSights = unique.filter(stop => !stop.dining).length >= 2;
     const endCosts = unique.map(stop => canPlaceBetweenSights && stop.dining ? 12 : 0);
-    const order = shortestVisitOrder(costs, endCosts);
+    const order = shortestVisitOrder(costs, endCosts, unique.findIndex(stop => stop.id === firstId));
     if (!order) return { error: '当前出行方式无法串联所有已选景点。请试试自动推荐或调整景点。' };
     return assembleItinerary(order.map(index => routePoints[index]), between);
   }

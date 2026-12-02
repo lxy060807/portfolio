@@ -2,11 +2,16 @@ import { places } from './atlas-data.js';
 import { trails } from './atlas-trails.js';
 import { createPlaceGallery } from './atlas-gallery.js';
 import { photoGalleries } from './atlas-photos.js';
+import { tripStops } from './atlas-trip-network.js';
 
-export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip }) {
+export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip, onAddStop, hasTripStop }) {
   const details = document.querySelector('#atlas-details');
   const routeButton = document.querySelector('#route-open');
   const tripButton = document.querySelector('#trip-open');
+  const mapButton = document.querySelector('#mobile-map');
+  const addStop = document.querySelector('#place-trip');
+  const travelNote = document.querySelector('#place-travel-note');
+  const islands = new Set(tripStops(places).filter(stop => stop.water).map(stop => stop.id));
   const intro = document.querySelector('#selection');
   const placePanel = document.querySelector('#place-panel');
   const trailPanel = document.querySelector('#trail-panel');
@@ -157,6 +162,7 @@ export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip }) {
     tripPanel.hidden = mode !== 'trip';
     routeButton.setAttribute('aria-expanded', String(mode === 'route'));
     tripButton.setAttribute('aria-expanded', String(mode === 'trip'));
+    mapButton.setAttribute('aria-current', String(mode !== 'trip'));
     details.scrollTop = 0;
   }
 
@@ -189,7 +195,13 @@ export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip }) {
     document.querySelector('#place-description').textContent = place.summary;
     const dining = place.dining;
     document.querySelector('#place-dining').hidden = !dining;
-    document.querySelector('#place-trip').textContent = dining ? '加入行程用餐' : '路线去这里';
+    const needsBoat = islands.has(place.id);
+    addStop.hidden = needsBoat;
+    const added = hasTripStop(place.id);
+    addStop.querySelector('span').textContent = added ? '已加入' : '加入';
+    addStop.setAttribute('aria-label', added ? '已加入，返回地图' : dining ? '加入行程用餐' : '加入行程');
+    travelNote.hidden = !needsBoat;
+    travelNote.textContent = needsBoat ? '需乘船到达。当前行程可规划步行和骑行。' : '';
     document.querySelector('#place-source').textContent = dining ? '查看携程评分与菜单' : '景点资料';
     if (dining) {
       document.querySelector('#dining-price').textContent = '约 ¥' + dining.price + '/人';
@@ -243,6 +255,7 @@ export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip }) {
     intro.hidden = false;
     routeButton.setAttribute('aria-expanded', 'false');
     tripButton.setAttribute('aria-expanded', 'false');
+    mapButton.setAttribute('aria-current', 'true');
     mode = null;
     if (restoreFocus && trigger?.getClientRects().length) trigger.focus({preventScroll: true});
     trigger = null;
@@ -250,7 +263,8 @@ export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip }) {
 
   routeButton.addEventListener('click', () => mode === 'route' ? onClose(true) : onTrail(null, routeButton));
   tripButton.addEventListener('click', () => mode === 'trip' ? onClose(true) : onTrip(tripButton));
-  document.querySelector('#place-trip').addEventListener('click', () => onTrip(tripButton, currentPlace));
+  mapButton.addEventListener('click', () => onClose(false));
+  addStop.addEventListener('click', () => onAddStop(currentPlace));
   document.querySelector('#place-trail').addEventListener('click', () => onTrail(null, routeButton));
   document.querySelector('#atlas-close').addEventListener('click', () => onClose(true));
   details.addEventListener('keydown', event => {

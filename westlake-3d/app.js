@@ -59,9 +59,37 @@ const diningPriceBands = [
   {max:Infinity, label:'¥151 起'}
 ];
 const atlasUI = createAtlasUI({
-  onPlace: setActive, onTrail: showTrail, onClose: closeDetails, onDetail: focusWaterfront, onTrip: openTrip
+  onPlace: setActive, onTrail: showTrail, onClose: closeDetails, onDetail: focusWaterfront, onTrip: openTrip,
+  onAddStop: addPlaceToTrip, hasTripStop: id => tripPlanner.has(id)
 });
-const tripPlanner = createTripPlanner(places, () => loadData('trip-network.json'), drawTrip, fitTrip, showMapStops);
+const tripPlanner = createTripPlanner(places, () => loadData('trip-network.json'), drawTrip, fitTrip, showMapStops, updateTripDraft);
+
+function updateTripDraft(count, planned) {
+  const badge = $('#trip-count');
+  badge.hidden = !count;
+  badge.textContent = count;
+  $('#mobile-draft').hidden = !count;
+  $('#mobile-draft-status').textContent = '已选 ' + count + ' 处';
+  const action = $('#mobile-draft-plan');
+  action.dataset.plan = String(count >= 2 && !planned);
+  action.textContent = planned ? '查看路线' : count >= 2 ? '规划行程' : '查看行程';
+}
+
+function addPlaceToTrip(id) {
+  if (!compactLayout.matches) {
+    openTrip($('#trip-open'), id);
+    return;
+  }
+  if (!tripPlanner.has(id)) tripPlanner.open(id, true);
+  closeDetails(false);
+  $('#mobile-draft-plan').focus({preventScroll:true});
+}
+
+$('#mobile-draft-plan').addEventListener('click', event => {
+  const action = event.currentTarget;
+  openTrip($('#trip-open'));
+  if (action.dataset.plan === 'true') tripPlanner.submit();
+});
 
 function markDiningPrice(element, price) {
   element.classList.add('dining-marker');
@@ -92,7 +120,7 @@ function showMapStops(picking, points, multiSelect) {
 }
 
 function setActive(index, trigger) {
-  tripPlanner.close();
+  tripPlanner.close(compactLayout.matches);
   selected = index;
   clearTrail();
   waterfrontFocus = null;
@@ -103,7 +131,7 @@ function setActive(index, trigger) {
 }
 
 function closeDetails(restoreFocus) {
-  tripPlanner.close();
+  tripPlanner.close(compactLayout.matches);
   clearTrail();
   waterfrontFocus = null;
   if (selected < 0) selected = 0;
@@ -119,7 +147,7 @@ function clearTrail() {
 
 function showTrail(id, trigger) {
   if (!routeNetwork) return;
-  tripPlanner.close();
+  tripPlanner.close(compactLayout.matches);
   const current = mappedRoutes.find(entry => entry.route.id === id);
   activeTrail = current?.route.id ?? null;
   selected = -1;
@@ -304,7 +332,11 @@ function flyToPlace(i) {
 }
 function setViewMode(mode) {
   const sky = mode === 'sky';
+  const top = mode === 'top';
   stage.dataset.view = mode;
+  controls.enableRotate = !top;
+  controls.touches.ONE = top ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  controls.mouseButtons.LEFT = top ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
   controls.maxPolarAngle = sky ? Math.PI * .64 : Math.PI * .46;
   lighting.showSky(sky);
   updateFieldOfView();
@@ -729,7 +761,7 @@ function updateInspectionFraming() {
 }
 new ResizeObserver(resize).observe(stage);resize();
 const proj=new THREE.Vector3();
-const routeObstacles = [...stage.querySelectorAll('.stage-top > *, .tools')];
+const routeObstacles = [...stage.querySelectorAll('.stage-top > *, .tools, #mobile-map-tools, #mobile-draft')];
 function updateLabels() {
   const width = stage.clientWidth, height = stage.clientHeight;
   const trailVisible = groups.HikingTrail.visible;
@@ -881,6 +913,25 @@ diningLayer.addEventListener('change', () => changeDiningLabels(diningLayer.chec
 tripDiningButton.addEventListener('click', () => changeDiningLabels(!diningLayer.checked));
 const layerButton = $('#mobile-layers');
 const layerPanel = $('#spatial-layers');
+const routeButton = $('#route-open');
+const searchButton = $('#place-index-open');
+const searchHome = searchButton.parentElement;
+const toolHome = layerButton.parentElement;
+const toolsSlot = $('#mobile-map-tools');
+const navigation = $('.atlas-navigation');
+function placeMapTools() {
+  if (compactLayout.matches) {
+    $('#mobile-search-slot').append(searchButton);
+    toolsSlot.append(routeButton, layerButton, layerPanel);
+  } else {
+    searchHome.append(searchButton);
+    toolHome.insertBefore(navigation, toolHome.querySelector('.downloads'));
+    toolHome.append(routeButton, layerButton, layerPanel);
+    if (toolHome.querySelector('.downloads')) toolHome.append(toolHome.querySelector('.downloads'));
+  }
+}
+placeMapTools();
+compactLayout.addEventListener('change', placeMapTools);
 function closeMobileLayers() {
   layerButton.setAttribute('aria-expanded', 'false');
 }
@@ -897,6 +948,24 @@ document.addEventListener('keydown', event => {
   layerButton.focus();
 });
 $('#about-open').onclick=()=>$('#about').showModal();$('#about-close').onclick=()=>$('#about').close();$('#about').addEventListener('click',e=>{if(e.target===$('#about')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
+const sceneButton = $('#scene-options');
+const sceneOptions = $('#lighting-options');
+sceneButton.addEventListener('click', () => {
+  sceneButton.setAttribute('aria-expanded', String(sceneButton.getAttribute('aria-expanded') !== 'true'));
+});
+sceneOptions.addEventListener('click', event => {
+  if (!event.target.closest('[data-light]') || !compactLayout.matches) return;
+  sceneButton.setAttribute('aria-expanded', 'false');
+  sceneButton.focus({preventScroll:true});
+});
+document.addEventListener('pointerdown', event => {
+  if (!sceneButton.contains(event.target) && !sceneOptions.contains(event.target)) sceneButton.setAttribute('aria-expanded', 'false');
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || sceneButton.getAttribute('aria-expanded') !== 'true') return;
+  sceneButton.setAttribute('aria-expanded', 'false');
+  sceneButton.focus({preventScroll:true});
+});
 const modelDownloads = $('.downloads');
 if (modelDownloads) {
   const sidebar = modelDownloads.parentElement;
