@@ -9,6 +9,12 @@ const duration = minutes => minutes < 60 ? minutes + ' 分钟'
 export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, updateDraft) {
   const form = document.querySelector('#trip-form');
   const title = document.querySelector('#trip-title');
+  const planButton = document.querySelector('#trip-plan');
+  const emptyHint = document.querySelector('#trip-empty-hint');
+  const preferences = document.querySelector('#trip-preferences');
+  const compact = matchMedia('(max-width: 760px)');
+  preferences.open = !compact.matches;
+  compact.addEventListener('change', event => { preferences.open = !event.matches; });
   const start = form.elements.start, finish = form.elements.finish;
   const status = document.querySelector('#trip-status');
   const details = document.querySelector('#trip-result');
@@ -127,7 +133,7 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, 
     request++;
     form.hidden = Boolean(pickRole);
     details.hidden = true;
-    title.textContent = '规划行程';
+    title.textContent = '行程';
     status.textContent = '';
     clearedRoute = null;
     undoClear.hidden = true;
@@ -135,6 +141,8 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, 
     for (const button of clearButtons) button.disabled = !canClear;
     mapPlan.disabled = chosenPlaces.size < 2;
     const draft = draftPoints();
+    planButton.disabled = isVisit() ? chosenPlaces.size < 2 : itineraryFields().some(field => !field.value);
+    emptyHint.hidden = chosenPlaces.size >= 2;
     mealSettings.hidden = !draft.some(point => point.stop.dining);
     updateDraft(draft.length, false);
     draw(null, showDraft ? draft : []);
@@ -189,7 +197,7 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, 
     for (const option of visitAdd.options) option.disabled = chosenPlaces.has(option.value);
     visitAdd.value = '';
     visitList.hidden = !chosenPlaces.size;
-    firstSetting.hidden = chosenPlaces.size < 2;
+    firstSetting.hidden = !isVisit() || chosenPlaces.size < 2;
     if (chosenPlaces.has(firstId)) first.value = firstId;
   }
   visitList.addEventListener('click', event => {
@@ -210,8 +218,10 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, 
   }
 
   function updateOrderMode() {
+    form.dataset.order = isVisit() ? 'visit' : 'ordered';
     document.querySelector('#trip-visit').hidden = !isVisit();
     document.querySelector('#trip-ordered').hidden = isVisit();
+    firstSetting.hidden = !isVisit() || chosenPlaces.size < 2;
     for (const field of itineraryFields()) field.disabled = isVisit();
   }
   updateOrderMode();
@@ -449,6 +459,12 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, 
     form.elements.mode.value = alternate.dataset.mode;
     form.requestSubmit();
   });
+  function toggleVisitStop(place) {
+    const removed = chosenPlaces.delete(place);
+    if (!removed) chosenPlaces.add(place);
+    renderVisitList();
+    return removed;
+  }
   return {
     open(place, append = false) {
       if (!place && (!details.hidden || clearedRoute)) return;
@@ -483,7 +499,13 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, 
       else reset(false);
     },
     has(place) { return draftPoints().some(({stop}) => stop.id === place); },
-    submit() { form.requestSubmit(); },
+    count() { return draftPoints().length; },
+    toggleStop(place) {
+      if (!isVisit() || !stops.has(place) || stops.get(place).water) return;
+      toggleVisitStop(place);
+      reset();
+    },
+    submit() { if (!planButton.disabled) form.requestSubmit(); },
     pick(place) {
       if (!pickRole || !stops.has(place)) return;
       const stop = stops.get(place);
@@ -493,9 +515,7 @@ export function createTripPlanner(places, loadNetwork, draw, fit, showMapStops, 
       }
       const role = pickRole;
       if (role === 'visit') {
-        const removed = chosenPlaces.delete(place);
-        if (!removed) chosenPlaces.add(place);
-        renderVisitList();
+        const removed = toggleVisitStop(place);
         setPickRole(role, (removed ? '已移除' : '已选') + '「' + stop.name + '」。');
         return;
       }

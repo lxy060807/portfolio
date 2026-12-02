@@ -4,7 +4,7 @@ import { createPlaceGallery } from './atlas-gallery.js';
 import { photoGalleries } from './atlas-photos.js';
 import { tripStops } from './atlas-trip-network.js';
 
-export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip, onAddStop, hasTripStop }) {
+export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip, onAddStop, onToggleTripStop, hasTripStop, tripStopCount }) {
   const details = document.querySelector('#atlas-details');
   const routeButton = document.querySelector('#route-open');
   const tripButton = document.querySelector('#trip-open');
@@ -56,11 +56,14 @@ export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip, onA
   const directory = document.querySelector('#place-index');
   const directoryButton = document.querySelector('#place-index-open');
   const diningButton = document.querySelector('#trip-dining-open');
+  const addPlaceButton = document.querySelector('#trip-place-add');
+  const directoryClose = document.querySelector('#place-index-close');
+  const directoryCount = document.querySelector('#place-index-count');
   const query = document.querySelector('#place-query');
   const results = document.querySelector('#place-results');
   const categoryButtons = [...directory.querySelectorAll('[data-directory]')];
   const budget = document.querySelector('#place-budget');
-  let category = 'sights', directoryTrigger = directoryButton;
+  let category = 'sights', directoryTrigger = directoryButton, addingPlaces = false;
   const normalize = value => value.toLowerCase().replace(/[\s·・（）()]+/g, '');
   const sections = new Map();
   for (const [index, place] of places.entries()) {
@@ -91,12 +94,18 @@ export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip, onA
       button.classList.add('place-result-dining');
     }
     button.addEventListener('click', () => {
+      if (addingPlaces) {
+        onToggleTripStop(place.id);
+        button.setAttribute('aria-pressed', String(hasTripStop(place.id)));
+        directoryCount.textContent = '已选 ' + tripStopCount() + ' 处';
+        return;
+      }
       directory.close();
       onPlace(index, directoryTrigger);
     });
     const { section, items } = sections.get(region);
     section.append(button);
-    items.push({ button, dining, text: normalize([
+    items.push({ id: place.id, button, kind, placeKind: place.kind, dining, text: normalize([
       place.name, place.kind, place.sector, region, dining?.address, dining?.cuisine, ...(place.aliases ?? [])
     ].join(' ')) });
   }
@@ -125,18 +134,32 @@ export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip, onA
     for (const button of categoryButtons) button.setAttribute('aria-pressed', String(button.dataset.directory === next));
     filterPlaces();
   }
-  function openDirectory(next, button) {
+  function openDirectory(next, button, addToTrip = false) {
     directoryTrigger = button;
+    addingPlaces = addToTrip;
+    directory.toggleAttribute('data-adding-places', addingPlaces);
+    directory.querySelector('#place-index-title').textContent = addingPlaces ? '添加地点' : '查找地点';
+    directoryClose.textContent = addingPlaces ? '完成' : '关闭';
+    directoryCount.hidden = !addingPlaces;
+    if (addingPlaces) directoryCount.textContent = '已选 ' + tripStopCount() + ' 处';
+    for (const {items} of sections.values()) for (const {id, button, kind, placeKind} of items) {
+      if (addingPlaces && !islands.has(id)) button.setAttribute('aria-pressed', String(hasTripStop(id)));
+      else button.removeAttribute('aria-pressed');
+      button.disabled = addingPlaces && islands.has(id);
+      if (islands.has(id)) kind.textContent = addingPlaces ? '需乘船' : placeKind;
+    }
     query.value = '';
     budget.value = '';
+    query.toggleAttribute('autofocus', !addingPlaces);
     setCategory(next);
     directory.showModal();
   }
   directoryButton.addEventListener('click', () => openDirectory('sights', directoryButton));
   diningButton.addEventListener('click', () => openDirectory('dining', diningButton));
+  addPlaceButton.addEventListener('click', () => openDirectory('sights', addPlaceButton, true));
   for (const button of categoryButtons) button.addEventListener('click', () => setCategory(button.dataset.directory));
   budget.addEventListener('change', filterPlaces);
-  document.querySelector('#place-index-close').addEventListener('click', () => directory.close());
+  directoryClose.addEventListener('click', () => directory.close());
   query.addEventListener('input', filterPlaces);
   query.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.isComposing) return;

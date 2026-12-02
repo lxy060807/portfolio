@@ -60,7 +60,8 @@ const diningPriceBands = [
 ];
 const atlasUI = createAtlasUI({
   onPlace: setActive, onTrail: showTrail, onClose: closeDetails, onDetail: focusWaterfront, onTrip: openTrip,
-  onAddStop: addPlaceToTrip, hasTripStop: id => tripPlanner.has(id)
+  onAddStop: addPlaceToTrip, onToggleTripStop: id => tripPlanner.toggleStop(id),
+  hasTripStop: id => tripPlanner.has(id), tripStopCount: () => tripPlanner.count()
 });
 const tripPlanner = createTripPlanner(places, () => loadData('trip-network.json'), drawTrip, fitTrip, showMapStops, updateTripDraft);
 

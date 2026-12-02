@@ -737,3 +737,37 @@
   #trip-plan { position: sticky; bottom: 0; z-index: 1; }
 }
 
+#trip-place-add, #trip-map-open svg { display: none; }
+#trip-preferences { min-width: 0; }
+#trip-preferences > summary { cursor: pointer; padding: 10px 2px; font-weight: 600; }
+.trip-preference-fields { display: grid; gap: 10px; }
+.trip-preference-fields > [data-trip-clear] { min-height: 44px; justify-self: start; padding-inline: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--trip-input); }
+#trip-empty-hint { margin-top: 7px; color: var(--muted); }
+#trip-plan:disabled { opacity: .56; cursor: default; }
+#place-index-count { margin: 0 0 8px; }
+#place-index[data-adding-places] .place-result[aria-pressed] { position: relative; padding-inline-end: 35px; }
+#place-index[data-adding-places] .place-result[aria-pressed]::after { position: absolute; inset-inline-end: 11px; inset-block-start: 10px; color: var(--muted); font-size: 18px; content: '+'; }
+#place-index[data-adding-places] .place-result[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--line); background: var(--trip-active, var(--line)); }
+#place-index[data-adding-places] .place-result[aria-pressed="true"]::after { color: inherit; content: '✓'; }
+#place-index[data-adding-places] .place-result:disabled { opacity: .65; cursor: default; }
+
+@media (max-width: 760px) {
+  #trip-form .trip-visit-select,
+  #trip-form[data-order="visit"] #trip-dining-open,
+  #trip-form[data-order="ordered"] #trip-place-add,
+  #trip-map-open span,
+  #trip-plan:disabled,
+  #trip-panel [data-trip-clear]:disabled { display: none; }
+  #trip-form { gap: 7px; }
+  .trip-draft-tools { justify-content: flex-start; gap: 7px; }
+  #trip-place-add:not([hidden]) { display: inline-flex; align-items: center; gap: 6px; padding-inline: 12px; }
+  #trip-form:has(#trip-plan:disabled) #trip-place-add { color: white; background: var(--green); }
+  [data-lighting="night"] #trip-form:has(#trip-plan:disabled) #trip-place-add { color: #182a33; background: #b8d5d1; }
+  #trip-map-open { width: 44px; padding: 0; display: grid; place-items: center; }
+  :is(#trip-map-open,#trip-place-add) svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  #trip-preferences > summary { min-height: 44px; color: var(--trip-text); font-size: .875rem; }
+  #trip-visit-list { margin-top: 0; }
+  #trip-empty-hint { margin-top: 0; }
+  #stage:has(.atlas-details[data-mode="trip"]:not([hidden]):not(.trip-picking) #trip-form:not([hidden])) :is(.stage-top,.tools) { visibility: hidden; }
+}
+
