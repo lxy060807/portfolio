@@ -30,3 +30,7 @@
 | Root directory | `portfolio` |
 
 部署后用项目的 `*.pages.dev` 地址打开首页，并检查案例页的直达链接和昼夜切换。
+
+## 双语交互作品集
+
+[在线预览](https://liang-interactive-portfolio.aerialwombat2.chatgpt.site/) · [开源代码与运行说明](interactive-portfolio/README.md) · [MIT 许可](interactive-portfolio/LICENSE)

@@ -1,0 +1,66 @@
+.header-actions,
+.menu-head-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 1.7vw, 1.5rem);
+  flex-shrink: 0;
+}
+.language-switch {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding-inline: 0.7rem;
+  color: #434831;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.language-switch:hover {
+  background: #e1e2d7;
+}
+.full-menu .language-switch {
+  color: var(--ink);
+}
+.full-menu .language-switch:hover {
+  background: #ffffff30;
+}
+html[lang="zh-CN"] .header nav {
+  font-size: 0.875rem;
+}
+html[lang="zh-CN"] .hero-title h1 {
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(4.4rem, 11vw, 11rem);
+  letter-spacing: -0.08em;
+}
+html[lang="zh-CN"] .hero-title .title-line-1,
+html[lang="zh-CN"] .hero-title .title-line-2 {
+  font-family: inherit;
+  font-style: normal;
+}
+html[lang="zh-CN"] .work-heading h2 span {
+  font-family: inherit;
+  font-style: normal;
+  font-size: inherit;
+}
+html[lang="zh-CN"] .playground::before {
+  content: "交互练习";
+}
+@media (max-width: 767px) {
+  .header-actions {
+    margin-left: auto;
+  }
+  .header-actions .menu-toggle {
+    margin-left: 0;
+  }
+  html[lang="zh-CN"] .hero-title h1 {
+    font-size: clamp(3.3rem, 14vw, 7rem);
+  }
+}
+@media (max-width: 440px) {
+  .header .header-note {
+    display: none;
+  }
+}

@@ -1,0 +1,596 @@
+[
+  {
+    "title": "盲盒选片 App",
+    "category": "交互设计",
+    "summary": "用三道问答缩小选片范围，再从推荐结果进入影片详情和观看渠道。",
+    "role": "梁效瑀｜个人课程项目",
+    "outcome": "高保真方案覆盖偏好问答、揭晓与换片、影片详情和影院购票，也设计了空状态与异常状态。",
+    "art": [
+      {
+        "src": "/projects/app-30-1.webp",
+        "caption": "首页"
+      },
+      {
+        "src": "/projects/app-30-2.webp",
+        "caption": "偏好问答"
+      },
+      {
+        "src": "/projects/app-31-3.webp",
+        "caption": "开盒揭晓"
+      },
+      {
+        "src": "/projects/app-32-2.webp",
+        "caption": "影片详情"
+      }
+    ],
+    "layout": "phones",
+    "video": "/projects/movie-picker-demo.mp4",
+    "source": "《盲盒选片 App 设计报告》与高保真原型演示",
+    "id": "01",
+    "cover": "/projects/cover-01.webp",
+    "preview": "/projects/cover-01-small.webp",
+    "chapters": [
+      {
+        "title": "先确认用户卡在哪一步",
+        "lead": "调研把观影决策拆成发现、验证和行动，再用三个低保真方案分别回应单人犹豫与多人协调。",
+        "source": "《电影发现与观影决策 App 调研》第 4、13、21–23 页 · 《三组低保真原型方案探索》第 1–3 页",
+        "art": [
+          {
+            "src": "/projects/app-concepts-1.webp",
+            "caption": "A · 盲盒选片"
+          },
+          {
+            "src": "/projects/app-concepts-2.webp",
+            "caption": "B · 沉浸共看"
+          },
+          {
+            "src": "/projects/app-concepts-3.webp",
+            "caption": "C · 一起决定"
+          }
+        ],
+        "steps": [
+          {
+            "label": "调研方法",
+            "value": "桌面研究、1 位潜在用户的半结构化访谈，以及豆瓣、猫眼、抖音的任务走查。"
+          },
+          {
+            "label": "发现",
+            "value": "三个产品分别擅长验证口碑、完成购票和触发兴趣。切换平台增加了判断成本。"
+          },
+          {
+            "label": "方案方向",
+            "value": "A 用三题推荐一部，B 用同步房间共看，C 用群投票协调。后续原型展开了 A。"
+          }
+        ]
+      },
+      {
+        "title": "把开盒做成一条可走通的任务流",
+        "lead": "纸面原型安排页面，信息架构区分全局导航和任务界面，主流程再补齐换片与观看渠道的分支。",
+        "source": "项目纸面原型照片 · 《盲盒选片－信息架构图》 · 《盲盒选片－主要任务流程图》",
+        "art": [
+          {
+            "src": "/projects/app-paper-3.webp",
+            "caption": "纸面原型 · 界面与页面关系"
+          },
+          {
+            "src": "/projects/app-architecture.svg",
+            "caption": "原始信息架构 · 底部导航与页面分组"
+          },
+          {
+            "src": "/projects/app-flow-1.webp",
+            "caption": "原始主要任务流程图"
+          }
+        ],
+        "steps": [
+          {
+            "label": "输入",
+            "value": "以心情、可用时长和陪伴情况收窄候选。"
+          },
+          {
+            "label": "决策",
+            "value": "揭晓后可以保留条件换一部、重新回答，或查看详情。"
+          },
+          {
+            "label": "后续",
+            "value": "分流到线上观看或影院选座购票。完成观影后可以打卡并保存开盒记录。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "途境·助力续能舱",
+    "category": "工业设计",
+    "summary": "将家庭露营的搬运和供电需求整合进一辆电助力储能小车。",
+    "role": "梁效瑀负责竞品分析、人机分析、多套配色方案和甲壳虫 AI 概念图，并参与二维表现、方案研讨、故事板及横版展板。",
+    "team": "梁效瑀、周扬、郑皓予、屠熙诚",
+    "outcome": "最终概念采用圆润盒体、四轮底盘、一体式提手和可视电量屏。容量与续航属于方案参数，尚待实测。",
+    "art": [
+      {
+        "src": "/projects/energy-alt1.webp",
+        "caption": "VoyageNest 产品概念效果图"
+      },
+      {
+        "src": "/projects/energy-process-25.webp",
+        "caption": "车体与露营场景效果"
+      }
+    ],
+    "source": "《MAKEYO 便携储能移动仓设计报告》与第十组工作流程图",
+    "id": "02",
+    "cover": "/projects/cover-02.webp",
+    "preview": "/projects/cover-02-small.webp",
+    "chapters": [
+      {
+        "title": "从出发、使用到收纳",
+        "lead": "用家庭露营旅程找出储能设备的摩擦点，再把搬运与供电放进同一个产品任务。",
+        "source": "《MAKEYO 便携储能移动仓设计报告》第 11、18、29 页",
+        "art": [
+          {
+            "src": "/projects/energy-process-11.webp",
+            "caption": "用户旅程图 · 出发前、使用中、收纳后"
+          },
+          {
+            "src": "/projects/energy-process-29.webp",
+            "caption": "使用故事板 · 搬运、布置与户外供电"
+          }
+        ],
+        "steps": [
+          {
+            "label": "出发",
+            "value": "手提传统储能设备增加搬运负担，需要考虑从汽车到营地的移动。"
+          },
+          {
+            "label": "营地",
+            "value": "重点变为摆放、读取电量与插接设备，要求状态信息和接口容易找到。"
+          },
+          {
+            "label": "离开",
+            "value": "收纳与清洁纳入使用情境，并据此提出可推行的整机形式。"
+          }
+        ]
+      },
+      {
+        "title": "两条造型路径，收敛到四轮盒体",
+        "lead": "从斜切车身和甲壳虫仿生两条路径推敲轮拱、提手、灯带与开合方式。",
+        "source": "《MAKEYO 便携储能移动仓设计报告》第 19–21 页 · 第十组工作流程图",
+        "art": [
+          {
+            "src": "/projects/energy-process-19.webp",
+            "caption": "方案一 · 切线、灯带与轮拱"
+          },
+          {
+            "src": "/projects/energy-process-20.webp",
+            "caption": "方案二 · 甲壳虫仿生方向"
+          },
+          {
+            "src": "/projects/energy-process-21.webp",
+            "caption": "确定方案 · 圆润盒体与一体式提手"
+          }
+        ],
+        "steps": [
+          {
+            "label": "方案一",
+            "value": "以圆润体块为基础，通过斜切和轮拱形成层次。"
+          },
+          {
+            "label": "方案二",
+            "value": "借鉴甲壳虫的饱满曲面、触角式推杆及虫翅开合。原项目含 AIGC 概念表达。"
+          },
+          {
+            "label": "收敛",
+            "value": "最终方案采用四轮底盘、一体式提手、可视电量屏和撞色外壳。"
+          }
+        ]
+      },
+      {
+        "title": "从造型稿推进到建模与结构表达",
+        "lead": "建模稿继续调整外壳曲面和比例，再用尺寸图与细节页说明接口、显示和部件位置。",
+        "source": "《MAKEYO 便携储能移动仓设计报告》第 22–24、29–30 页 · 工程制图与 Rhino 源文件",
+        "art": [
+          {
+            "src": "/projects/energy-process-22.webp",
+            "caption": "建模前后对照"
+          },
+          {
+            "src": "/projects/energy-process-23.webp",
+            "caption": "概念尺寸与配色方向"
+          },
+          {
+            "src": "/projects/energy-process-24.webp",
+            "caption": "部件、屏幕与接口示意"
+          }
+        ],
+        "steps": [
+          {
+            "label": "建模迭代",
+            "value": "原报告记录外壳从较平直的体块调整为更圆润的曲面，并补足细节。"
+          },
+          {
+            "label": "结构与界面",
+            "value": "材料含工程视图、尺寸、细节、交互界面和使用故事板。"
+          },
+          {
+            "label": "方案状态",
+            "value": "图中的尺寸、容量和续航属于原项目概念资料，相关实测待补。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "孔雀神迹桌游",
+    "category": "文创产品设计",
+    "summary": "以傣族孔雀公主传说为主题，把云南方言和地方常识融入掷骰、抽卡和计分。",
+    "role": "团队项目，梁效瑀的具体分工待确认。",
+    "team": "梁效瑀、屠熙诚、郑皓予",
+    "outcome": "形成棋盘、角色棋子、棋盒和方言卡等视觉与产品方案。现有资料包含规则和效果图。",
+    "art": [
+      {
+        "src": "/projects/game-scene1.webp",
+        "caption": "棋盒、棋盘与卡牌"
+      },
+      {
+        "src": "/projects/game-pieces.webp",
+        "caption": "角色棋子效果"
+      }
+    ],
+    "source": "《孔雀神迹设计报告》、课程展板与项目原图",
+    "id": "03",
+    "cover": "/projects/cover-03.webp",
+    "preview": "/projects/cover-03-small.webp",
+    "chapters": [
+      {
+        "title": "把孔雀意象落到角色与棋子",
+        "lead": "课程汇报保留了云南声音文创探索。桌游成果用孔雀公主传说组织角色、图案和道具。",
+        "source": "《云声小传与孔雀神迹课程汇报》 · 《孔雀神迹设计报告》第 9、13、17–22 页",
+        "art": [
+          {
+            "src": "/projects/game-process-9.webp",
+            "caption": "调研 · 孔雀文化意象"
+          },
+          {
+            "src": "/projects/game-process-17.webp",
+            "caption": "推敲 · 角色与棋子草图"
+          },
+          {
+            "src": "/projects/game-process-22.webp",
+            "caption": "成果 · 棋子效果图"
+          }
+        ],
+        "steps": [
+          {
+            "label": "文化切入",
+            "value": "选取孔雀意象和召树屯与孔雀公主的故事，作为世界观和视觉识别的基础。"
+          },
+          {
+            "label": "角色设计",
+            "value": "原报告保留同一棋子的多个造型草图，再对应到角色服饰、道具和最终效果。"
+          },
+          {
+            "label": "材料构想",
+            "value": "报告提出棋子、棋盘与卡牌的材料方向。实物和工艺验证记录待补。"
+          }
+        ]
+      },
+      {
+        "title": "把方言做成每回合会遇到的事件",
+        "lead": "原规则把地域文化嵌入掷骰行进。棋格颜色决定抽什么卡，金币把任务和胜负联系起来。",
+        "source": "《孔雀神迹设计报告》第 16 页 · 棋盘和方言卡效果图",
+        "art": [
+          {
+            "src": "/projects/game-board.webp",
+            "caption": "棋盘 · 路径与事件格"
+          },
+          {
+            "src": "/projects/game-cards.webp",
+            "caption": "方言卡 · 地域语言任务"
+          },
+          {
+            "src": "/projects/game-process-16.webp",
+            "caption": "规则页 · 骰子、轮盘与计分"
+          }
+        ],
+        "steps": [
+          {
+            "label": "起步",
+            "value": "选择角色棋子，放到孔雀神殿。玩家轮流掷骰向前。"
+          },
+          {
+            "label": "触发",
+            "value": "深绿格答云南常识，浅绿格朗读方言，白格无操作。特殊点位触发轮盘。"
+          },
+          {
+            "label": "结算",
+            "value": "完成事件获得或扣除金币。可按先得十金币或约定时长后的金币数判胜负。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "校境 CampusSphere",
+    "category": "视觉与界面设计",
+    "summary": "用座椅、地图和盾牌等熟悉物件表达校园空间、学习协作与数据授权功能。",
+    "role": "课程作业展板，个人署名待确认。",
+    "outcome": "产出 12 枚功能图标、状态规范和校园首页示意。展板中的识别率为示例数据。",
+    "art": [
+      {
+        "src": "/projects/icons-grid.webp",
+        "caption": "12 枚功能图标"
+      },
+      {
+        "src": "/projects/icons-rule.webp",
+        "caption": "图标状态与用色规范"
+      },
+      {
+        "src": "/projects/icons-ui.webp",
+        "caption": "校园首页应用"
+      }
+    ],
+    "layout": "icons",
+    "source": "《校境 CampusSphere 图标系统展板》",
+    "id": "04",
+    "cover": "/projects/cover-04.webp",
+    "preview": "/projects/cover-04-small.webp",
+    "chapters": [
+      {
+        "title": "从功能语义推到可识别的图形",
+        "lead": "先按校园使用任务整理功能，再为每个功能找一个熟悉物件和一个提示机制的细节。",
+        "source": "《校境 CampusSphere 图标系统展板》 · 功能体系、语义关键词、草图发散、图标规范与 UI 应用",
+        "art": [
+          {
+            "src": "/projects/icons-language.webp",
+            "caption": "语义拆解 · 主物件与辅助线索"
+          },
+          {
+            "src": "/projects/icons-explore.webp",
+            "caption": "草图发散 · 同一功能的多个方向"
+          },
+          {
+            "src": "/projects/icons-consent.webp",
+            "caption": "应用 · 授权时限二级页"
+          }
+        ],
+        "steps": [
+          {
+            "label": "分组",
+            "value": "将功能分为空间智能、学习协作、生活服务与数据边界。"
+          },
+          {
+            "label": "发散",
+            "value": "例如用椅子表示座位，再用时钟表示时段。用盾牌和时钟组合表达授权截止。"
+          },
+          {
+            "label": "落地",
+            "value": "确定轮廓和状态色，放入首页入口及二级页。识别率表使用展板示例值。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "颈部按摩仪设计调研",
+    "category": "产品研究",
+    "summary": "从伏案、午休和睡前等情境出发，为高频使用者建立颈部按摩仪的产品定义。",
+    "role": "梁效瑀｜调研报告汇报人",
+    "outcome": "将佩戴贴合、低噪轻量、定时、档位调节和热敷列入概念要求。交付物为调研与产品定义。",
+    "art": [
+      {
+        "src": "/projects/neck-product.webp",
+        "caption": "调研报告封面配图"
+      },
+      {
+        "src": "/projects/neck-process-38.webp",
+        "caption": "产品定义页"
+      }
+    ],
+    "source": "《颈部按摩仪设计调研》第 1、38 页",
+    "id": "05",
+    "cover": "/projects/cover-05.webp",
+    "preview": "/projects/cover-05-small.webp",
+    "chapters": [
+      {
+        "title": "把佩戴情境转成产品要求",
+        "lead": "报告先比较用户类型与常见产品，再把伏案人群对安静、贴合和方便操作的诉求转成需求。",
+        "source": "《颈部按摩仪设计调研》第 6、9、12、29、32–38 页",
+        "art": [
+          {
+            "src": "/projects/neck-process-29.webp",
+            "caption": "竞品分析 · 现有产品的功能与使用取舍"
+          },
+          {
+            "src": "/projects/neck-process-32.webp",
+            "caption": "使用情境 · 伏案工作场景"
+          },
+          {
+            "src": "/projects/neck-process-33.webp",
+            "caption": "用户旅程 · 使用前、中、后"
+          }
+        ],
+        "steps": [
+          {
+            "label": "分群",
+            "value": "报告比较高依赖、尝鲜与质疑观望等类型，最终将高频使用者作为产品定义对象。"
+          },
+          {
+            "label": "对照",
+            "value": "从佩戴、噪声、力度和续航等维度梳理同类产品与典型使用过程。"
+          },
+          {
+            "label": "转译",
+            "value": "将办公等场景的顾虑转成轻量低噪、贴合颈部、可定时和可调档位等设计要求。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "电竞椅概念方案",
+    "category": "造型与结构探索",
+    "summary": "从靠背、扶手、软包和配色入手比较多种造型，再以示意图讨论后仰时的联动方式。",
+    "role": "第三组方案汇总。小组成员、梁效瑀的具体分工和图像来源待确认。",
+    "outcome": "现有成果包括正侧视效果、配色和材质方向、后仰联动结构示意。验证记录待补。",
+    "art": [
+      {
+        "src": "/projects/chair-pair.webp",
+        "caption": "正视与侧视概念方案"
+      },
+      {
+        "src": "/projects/chair-colors.webp",
+        "caption": "配色方向"
+      }
+    ],
+    "source": "《产品设计-第三组(3)》",
+    "id": "06",
+    "cover": "/projects/cover-06.webp",
+    "preview": "/projects/cover-06-small.webp",
+    "chapters": [
+      {
+        "title": "对照体块、软包与后仰姿态",
+        "lead": "这份第三组方案汇总保留了多套椅身造型、面料配色和后仰联动示意，可从三个维度阅读。",
+        "source": "《产品设计-第三组(3)》第 2、4、12、16、20–21 页",
+        "art": [
+          {
+            "src": "/projects/chair-process-2.webp",
+            "caption": "造型发散 · 靠背、座垫与扶手比例"
+          },
+          {
+            "src": "/projects/chair-process-16.webp",
+            "caption": "材料与配色方向 · 云绒"
+          },
+          {
+            "src": "/projects/chair-process-21.webp",
+            "caption": "结构构想 · 后仰时的联动关系"
+          }
+        ],
+        "steps": [
+          {
+            "label": "造型",
+            "value": "并列多种靠背曲线、头枕和侧翼组合，比较座椅体量与支撑部位。"
+          },
+          {
+            "label": "CMF",
+            "value": "用不同色块、软包表面与缝线呈现同类造型的风格变化。"
+          },
+          {
+            "label": "结构",
+            "value": "联动图表达座椅后仰的概念路径。原材料未明确记录选定顺序、测试或个人分工。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "CINIS",
+    "category": "交互设计 · 习惯养成",
+    "summary": "将日常目标编成阶段试炼，以任务完成、专注计时和角色成长把短期执行串起来。",
+    "role": "梁效瑀提供的 Figma 高保真方案，具体分工待确认。",
+    "outcome": "旅者、骑士、深渊共享任务与阶段结构，采用不同角色和视觉主题。成长页记录经验和成就。",
+    "art": [
+      {
+        "src": "/projects/cinis-today.webp",
+        "caption": "旅者首页"
+      },
+      {
+        "src": "/projects/cinis-knight.webp",
+        "caption": "骑士首页"
+      },
+      {
+        "src": "/projects/cinis-abyss.webp",
+        "caption": "深渊首页"
+      },
+      {
+        "src": "/projects/cinis-growth.webp",
+        "caption": "个人成长"
+      }
+    ],
+    "layout": "phones",
+    "href": "https://www.figma.com/design/udnXxSa5VYsHVuZCNfzNyC/Cinis-Flow-v11?node-id=204-5876",
+    "source": "Figma《Cinis Flow v11》",
+    "id": "07",
+    "cover": "/projects/cover-07.webp",
+    "preview": "/projects/cover-07-small.webp",
+    "chapters": [
+      {
+        "title": "从设定目标到完成一次任务",
+        "lead": "把启程、配置和执行串成同一条路径。目标页负责排定节奏，首页负责推进今天的任务。",
+        "source": "Figma《Cinis Flow v11》 · P01b、N02、P12、P13、P11b 画板",
+        "art": [
+          {
+            "src": "/projects/cinis-roles.webp",
+            "caption": "选择角色"
+          },
+          {
+            "src": "/projects/cinis-goal.webp",
+            "caption": "新建目标"
+          },
+          {
+            "src": "/projects/cinis-challenge.webp",
+            "caption": "挑战设置"
+          },
+          {
+            "src": "/projects/cinis-focus.webp",
+            "caption": "专注计时"
+          },
+          {
+            "src": "/projects/cinis-check.webp",
+            "caption": "打卡反馈"
+          }
+        ],
+        "steps": [
+          {
+            "label": "设定",
+            "value": "选择角色，填写目标名、执行频率和每日任务数，可设提醒。"
+          },
+          {
+            "label": "执行",
+            "value": "从今日任务进入。专注计时支持暂停，完成时反馈任务状态。"
+          },
+          {
+            "label": "反馈",
+            "value": "打卡后展示结果，以经验和魂火反馈完成情况。"
+          }
+        ],
+        "layout": "phones"
+      },
+      {
+        "title": "阶段结束与中断后怎么继续",
+        "lead": "把阶段进度、结算与回归做成各自可到达的状态，给用户重新调整目标的入口。",
+        "source": "Figma《Cinis Flow v11》 · P12、P14、P15、P16、P39 画板",
+        "art": [
+          {
+            "src": "/projects/cinis-progress.webp",
+            "caption": "阶段进度"
+          },
+          {
+            "src": "/projects/cinis-settle.webp",
+            "caption": "阶段结算"
+          },
+          {
+            "src": "/projects/cinis-stop.webp",
+            "caption": "终止确认"
+          },
+          {
+            "src": "/projects/cinis-return.webp",
+            "caption": "重燃与回归"
+          }
+        ],
+        "steps": [
+          {
+            "label": "进行中",
+            "value": "进度页展示本阶段执行情况。挑战设置提供暂停、调整计划和结束入口。"
+          },
+          {
+            "label": "结束时",
+            "value": "结算页分别显示当轮魂火、完成情况、永久经验与称号。"
+          },
+          {
+            "label": "回来后",
+            "value": "画板保留永久经验、称号和历史记录，并提供重新开始或先设一个任务的选项。"
+          }
+        ],
+        "layout": "phones"
+      }
+    ]
+  }
+]
