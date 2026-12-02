@@ -581,7 +581,8 @@ function build(d, footprintData){
      el.addEventListener('click', () => setActive(index, el));
    }
    $('#labels').appendChild(el);
-   labels.push({el, position: new THREE.Vector3(x, Math.max(.03, terrainAt(x,z)) + height, z), i:index});
+   const surface = Math.max(.03, terrainAt(x,z));
+   labels.push({el, position: new THREE.Vector3(x, surface + height, z), surface, i:index});
  }
  for (let i = 1; i < places.length; i++) {
    const place = places[i], [x,z] = project(place.c);
@@ -602,7 +603,8 @@ function build(d, footprintData){
    el.hidden = true;
    el.addEventListener('click', () => tripPlanner.pick(stop.id));
    $('#labels').append(el);
-   labels.push({el, position:new THREE.Vector3(x, Math.max(.03,terrainAt(x,z)) + .025,z), i:-1, tripStop:stop});
+   const surface = Math.max(.03, terrainAt(x,z));
+   labels.push({el, position:new THREE.Vector3(x, surface + .025,z), surface, i:-1, tripStop:stop});
  }
  for (const [place, views] of waterfrontViews) {
    if (place === 'duanqiao') continue;
@@ -633,7 +635,8 @@ function addWaterfrontMarker(view, place) {
   el.addEventListener('click', () => focusWaterfront(view.id));
   $('#labels').appendChild(el);
   const height = place === 'moon' ? view.height * .51 : view.height;
-  labels.push({el, position: new THREE.Vector3(view.x, view.y + height, view.z), i: -1, waterfront: view.id, place});
+  labels.push({el, position: new THREE.Vector3(view.x, view.y + height, view.z), surface: view.y,
+    i: -1, waterfront: view.id, place});
 }
 
 function addEntranceMarker(route, name, coordinates, reference = false) {
@@ -647,7 +650,8 @@ function addEntranceMarker(route, name, coordinates, reference = false) {
   el.addEventListener('click', () => showTrail(route.id, el));
   const [x, z] = project(coordinates);
   $('#labels').appendChild(el);
-  labels.push({el, position: new THREE.Vector3(x, terrainAt(x,z) + .029, z), i:-1, routeId:route.id, reference});
+  const surface = terrainAt(x,z);
+  labels.push({el, position: new THREE.Vector3(x, surface + .029, z), surface, i:-1, routeId:route.id, reference});
 }
 async function start() {
   try {
@@ -763,6 +767,7 @@ function updateInspectionFraming() {
 new ResizeObserver(resize).observe(stage);resize();
 const proj=new THREE.Vector3();
 const routeObstacles = [...stage.querySelectorAll('.stage-top > *, .tools, #mobile-map-tools, #mobile-draft')];
+const mapHitLabels = [];
 function updateLabels() {
   const width = stage.clientWidth, height = stage.clientHeight;
   const trailVisible = groups.HikingTrail.visible;
@@ -782,6 +787,7 @@ function updateLabels() {
     ? (label.routeId === activeTrail ? 4 : label.reference ? 2 : 3)
     : label.i === selected ? 5 : places[label.i]?.region ? .8 : 1;
   const ordered = labels.slice().sort((a, b) => priority(b) - priority(a));
+  mapHitLabels.length = 0;
   for (const label of ordered) {
     if (picking !== Boolean(label.tripStop)) { label.el.hidden = true; continue; }
     if (!showDining && (label.tripStop?.dining || places[label.i]?.dining)) {
@@ -825,6 +831,9 @@ function updateLabels() {
       }
     }
     const visible = proj.z < 1 && proj.z > -1 && fits(clearance, y);
+    if (proj.z > -1 && proj.z < 1 && x >= 0 && x <= width && anchorY >= 0 && anchorY <= height) {
+      mapHitLabels.push(label);
+    }
     label.el.hidden = !visible;
     if (!visible) continue;
     if (label.tripStop) {
@@ -842,6 +851,69 @@ function updateLabels() {
     label.el.style.top = y + 'px';
   }
 }
+
+function mapLabelAt(clientX, clientY, touch) {
+  if (getComputedStyle($('#labels')).visibility !== 'visible' || stage.dataset.trip === 'active') return null;
+  const bounds = canvas.getBoundingClientRect();
+  const reach = touch ? 43 : 26;
+  const edgePadding = touch ? 11 : 6;
+  const point = new THREE.Vector3();
+  const projectPoint = (position, height) => {
+    point.copy(position);
+    point.y = height;
+    point.project(camera);
+    return [bounds.left + (point.x + 1) * bounds.width * .5,
+      bounds.top + (1 - point.y) * bounds.height * .5];
+  };
+  let nearest = null, best = 1;
+  for (const {el, position, surface, tripStop} of mapHitLabels) {
+    if (tripStop?.water) continue;
+    const [ax, ay] = projectPoint(position, position.y);
+    const [bx, by] = projectPoint(position, surface);
+    const dx = bx - ax, dy = by - ay;
+    const part = THREE.MathUtils.clamp(((clientX - ax) * dx + (clientY - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    const distance = Math.hypot(clientX - ax - part * dx, clientY - ay - part * dy);
+    // A dimmed or decluttered pin is still reachable over its actual map position.
+    let score = el.hidden ? distance / (reach * .64) + .15 : distance / reach;
+    if (!el.hidden) {
+      const rect = el.getBoundingClientRect();
+      const edgeX = Math.max(rect.left - clientX, 0, clientX - rect.right);
+      const edgeY = Math.max(rect.top - clientY, 0, clientY - rect.bottom);
+      const edgeDistance = Math.hypot(edgeX, edgeY);
+      if (edgeDistance < edgePadding) score = edgeDistance / edgePadding - 1;
+    }
+    if (score < best) { best = score; nearest = el; }
+  }
+  return nearest;
+}
+
+let mapPress = null, mapTap = null;
+stage.addEventListener('pointerdown', event => {
+  mapTap = null;
+  if (event.target !== canvas || !event.isPrimary || event.button !== 0) {
+    mapPress = null;
+    return;
+  }
+  mapPress = { id: event.pointerId, x: event.clientX, y: event.clientY, touch: event.pointerType !== 'mouse' };
+}, true);
+const movedBeyondTap = (event, press) => Math.hypot(event.clientX - press.x, event.clientY - press.y) > (press.touch ? 9 : 5);
+canvas.addEventListener('pointermove', event => {
+  if (mapPress?.id === event.pointerId && movedBeyondTap(event, mapPress)) mapPress = null;
+}, true);
+canvas.addEventListener('pointercancel', () => { mapPress = null; });
+canvas.addEventListener('lostpointercapture', () => { mapPress = null; });
+canvas.addEventListener('pointerup', event => {
+  const press = mapPress;
+  mapPress = null;
+  if (press?.id !== event.pointerId || movedBeyondTap(event, press)) return;
+  const { clientX, clientY } = event;
+  if (document.elementFromPoint(clientX, clientY) === canvas) mapTap = { clientX, clientY, touch: press.touch };
+}, true);
+canvas.addEventListener('click', () => {
+  const tap = mapTap;
+  mapTap = null;
+  if (tap) mapLabelAt(tap.clientX, tap.clientY, tap.touch)?.click();
+});
 
 function animate(now) {
   requestAnimationFrame(animate);
