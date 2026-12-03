@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="style-2df1eff663.css">
 <link rel="stylesheet" href="vendor/photoswipe.css">
 <link rel="stylesheet" href="gallery.css">
-<link rel="stylesheet" href="lightscape-1038bd64e7.css">
+<link rel="stylesheet" href="lightscape-75a6f25481.css">
 <meta name="atlas-map-data" content="terrain-362131569c.json">
 <link rel="preload" href="terrain-362131569c.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="app-GFAIHOZJ.js">
+<link rel="modulepreload" href="app-ZLLV5DWI.js">
 <link rel="modulepreload" href="map-ABLZVFFD.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -68,8 +68,8 @@
 <div class="stage-top"><div class="segmented" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg></button></div><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
 <div id="labels" aria-label="地图景点"></div>
 <section id="lightscape-heading" aria-labelledby="lightscape-title" hidden>
-  <div><h1 id="lightscape-title" tabindex="-1">西湖光景</h1><p id="lightscape-sky-label">杭州时间 · 光照模拟</p></div>
-  <div class="lightscape-map-actions"><button id="lightscape-directory" type="button" aria-haspopup="dialog">景点目录</button><button id="lightscape-nearby" type="button" aria-controls="lightscape-explore">附近打卡</button><button id="lightscape-close" type="button" aria-label="返回西湖地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="lightscape-context"><h1 id="lightscape-title" tabindex="-1">西湖光景</h1><span aria-hidden="true" class="lightscape-context-dot"></span><p id="lightscape-sky-label">光照模拟</p></div>
+  <div class="lightscape-map-actions"><button id="lightscape-directory" type="button" aria-label="景点目录" aria-haspopup="dialog" title="景点目录"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>景点</span></button><button id="lightscape-close" type="button" aria-label="返回西湖地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 </section>
 <div id="lightscape-map-controls" role="group" aria-label="地图视角" hidden>
   <button id="lightscape-zoom-in" type="button" aria-label="放大地图" title="放大地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -132,12 +132,13 @@
     </div>
   </div>
   <article class="lightscape-spot" aria-labelledby="lightscape-spot-title">
+    <p id="lightscape-panel-status" role="status" hidden>正在计算附近机位…</p>
     <section id="lightscape-explore" aria-label="步行可达的附近机位" hidden>
       <div class="lightscape-explore-heading">
         <h2 id="lightscape-explore-count" tabindex="-1"></h2>
         <button id="lightscape-only-fit" type="button" aria-pressed="false" aria-label="只看宜拍机位">宜拍</button>
         <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">筛选</button>
-        <button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lightscape-detail-back">附近机位</span></button>
       </div>
       <div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
       <div id="lightscape-explore-empty" hidden><span>当前没有匹配的机位</span><button id="lightscape-clear-filter" type="button">清除筛选</button></div>
@@ -418,5 +419,5 @@
     <input id="lightscape-share-link" type="text" aria-label="拍摄计划链接" aria-describedby="lightscape-share-help" readonly>
   </form>
 </dialog>
-<script type="module" src="app-GFAIHOZJ.js"></script>
+<script type="module" src="app-ZLLV5DWI.js"></script>
 </body></html>
