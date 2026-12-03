@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="vendor/photoswipe.css">
 <link rel="stylesheet" href="gallery.css">
-<link rel="stylesheet" href="lightscape.css">
+<link rel="stylesheet" href="lightscape-dbb4c989e9.css">
 <meta name="atlas-map-data" content="terrain-362131569c.json">
 <link rel="preload" href="terrain-362131569c.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="app-KWKF55VB.js">
+<link rel="modulepreload" href="app-JPVWWTG6.js">
 <link rel="modulepreload" href="map-TSV5SLXQ.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -66,7 +66,7 @@
 <div id="labels" aria-label="地图景点"></div>
 <section id="lightscape-heading" aria-labelledby="lightscape-title" hidden>
   <div><h1 id="lightscape-title" tabindex="-1">西湖光景</h1><p id="lightscape-sky-label">杭州时间 · 光照模拟</p></div>
-  <div class="lightscape-map-actions"><button id="lightscape-directory" type="button" aria-haspopup="dialog">景点目录</button><button id="lightscape-nearby" type="button" aria-haspopup="dialog">附近打卡</button><button id="lightscape-close" type="button" aria-label="返回西湖地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="lightscape-map-actions"><button id="lightscape-directory" type="button" aria-haspopup="dialog">景点目录</button><button id="lightscape-nearby" type="button" aria-controls="lightscape-explore">附近打卡</button><button id="lightscape-close" type="button" aria-label="返回西湖地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 </section>
 <div id="lightscape-map-controls" role="group" aria-label="地图视角" hidden>
   <button id="lightscape-zoom-in" type="button" aria-label="放大地图" title="放大地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -77,10 +77,18 @@
   <span id="lightscape-origin-marker" class="lightscape-origin-marker"></span>
   <span id="lightscape-destination-marker" class="lightscape-destination-marker"></span>
 </div>
+<div id="lightscape-explore-pins" role="group" aria-label="附近可步行机位" hidden></div>
 <div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
-<div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-route-key" hidden>步行路线</span></div>
-<section id="lightscape-dock" aria-label="出发时间和下一站推荐" hidden>
+<div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-photo-key" hidden>宜拍</span><span id="lightscape-route-key" hidden>步行路线</span></div>
+<section id="lightscape-dock" aria-label="出发时间和附近机位" hidden>
   <div class="lightscape-console" id="lightscape-settings">
+    <button id="lightscape-settings-toggle" type="button" aria-expanded="false" aria-controls="lightscape-settings-fields"><span id="lightscape-settings-summary">出发设置</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14M9 5v6m6 2v6"/></svg></button>
+    <div id="lightscape-moments" role="group" aria-label="取景时段">
+        <button type="button" data-moment="dawn">日出</button>
+        <button type="button" data-moment="sunset">日落</button>
+        <button type="button" data-moment="island" aria-pressed="false">上岛</button>
+    </div>
+    <div id="lightscape-settings-fields">
     <div class="lightscape-controls">
       <div class="lightscape-origin-field">
         <div class="lightscape-origin-label">
@@ -115,15 +123,19 @@
         <button type="button" data-budget="30" aria-pressed="true">30 分</button>
         <button type="button" data-budget="60" aria-pressed="false">60 分</button>
       </div>
-      <div id="lightscape-moments" role="group" aria-label="取景时段">
-        <button type="button" data-moment="dawn">日出</button>
-        <button type="button" data-moment="sunset">日落</button>
-        <button type="button" data-moment="island" aria-pressed="false">上岛</button>
-      </div>
     </div>
     <p id="lightscape-feedback" role="status" hidden></p>
+    </div>
   </div>
   <article class="lightscape-spot" aria-labelledby="lightscape-spot-title">
+    <section id="lightscape-explore" aria-label="步行可达的附近机位" hidden>
+      <div class="lightscape-explore-heading">
+        <h2 id="lightscape-explore-count" tabindex="-1"></h2>
+        <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">筛选</button>
+        <button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+      <div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
+    </section>
     <figure id="lightscape-photo" role="group" hidden>
       <div class="gallery-stage">
         <div class="gallery-viewport"><div class="gallery-track"></div></div>
@@ -140,7 +152,7 @@
       </div>
       <figcaption aria-live="polite"></figcaption>
     </figure>
-    <div class="lightscape-spot-body">
+    <div class="lightscape-spot-body" id="lightscape-spot-body">
       <div class="lightscape-type" id="lightscape-type"></div>
       <h2 id="lightscape-spot-title" tabindex="-1">正在读取西湖路网</h2>
       <p id="lightscape-spot-time" role="status"></p>
@@ -150,6 +162,7 @@
         <button id="lightscape-route" type="button" aria-expanded="false" aria-controls="lightscape-route-detail" hidden>看步行路线</button>
         <button id="lightscape-edit-route" type="button" aria-expanded="false" aria-controls="lightscape-settings" hidden>调整出发</button>
         <button id="lightscape-later" type="button" hidden>看稍后的机位</button>
+        <button id="lightscape-go-at" type="button" hidden></button>
         <button id="lightscape-back-to-results" type="button" aria-haspopup="dialog" hidden>返回结果</button>
         <button id="lightscape-recommend" type="button" hidden>回推荐</button>
         <a id="lightscape-evidence" target="_blank" rel="noopener" hidden>取景参考</a>
@@ -381,5 +394,5 @@
   <ul id="checkin-directory-results"></ul>
   <button id="checkin-directory-retry" type="button" hidden>重新加载</button>
 </dialog>
-<script type="module" src="app-KWKF55VB.js"></script>
+<script type="module" src="app-JPVWWTG6.js"></script>
 </body></html>
