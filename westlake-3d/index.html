@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="style-2df1eff663.css">
 <link rel="stylesheet" href="vendor/photoswipe.css">
 <link rel="stylesheet" href="gallery.css">
-<link rel="stylesheet" href="lightscape-3ac2f69ac1.css">
+<link rel="stylesheet" href="lightscape-1038bd64e7.css">
 <meta name="atlas-map-data" content="terrain-362131569c.json">
 <link rel="preload" href="terrain-362131569c.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="app-6PI6PEFD.js">
-<link rel="modulepreload" href="map-TSV5SLXQ.js">
+<link rel="modulepreload" href="app-GFAIHOZJ.js">
+<link rel="modulepreload" href="map-ABLZVFFD.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
     if (atlasParams.get('lightscape') === '1' || atlasParams.get('nearby') === '1') {
@@ -79,6 +79,7 @@
 <div id="lightscape-markers" aria-hidden="true" hidden>
   <span id="lightscape-origin-marker" class="lightscape-origin-marker"></span>
   <span id="lightscape-destination-marker" class="lightscape-destination-marker"></span>
+  <span id="lightscape-route-end" class="lightscape-route-end" hidden>步道接入点</span>
 </div>
 <div id="lightscape-explore-pins" role="group" aria-label="附近可步行机位" hidden></div>
 <div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
@@ -134,10 +135,12 @@
     <section id="lightscape-explore" aria-label="步行可达的附近机位" hidden>
       <div class="lightscape-explore-heading">
         <h2 id="lightscape-explore-count" tabindex="-1"></h2>
+        <button id="lightscape-only-fit" type="button" aria-pressed="false" aria-label="只看宜拍机位">宜拍</button>
         <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">筛选</button>
         <button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       </div>
       <div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
+      <div id="lightscape-explore-empty" hidden><span>当前没有匹配的机位</span><button id="lightscape-clear-filter" type="button">清除筛选</button></div>
     </section>
     <figure id="lightscape-photo" role="group" hidden>
       <div class="gallery-stage">
@@ -157,7 +160,7 @@
     </figure>
     <div class="lightscape-spot-body" id="lightscape-spot-body">
       <div class="lightscape-type" id="lightscape-type"></div>
-      <h2 id="lightscape-spot-title" tabindex="-1">正在读取西湖路网</h2>
+      <div class="lightscape-spot-heading"><h2 id="lightscape-spot-title" tabindex="-1">正在读取西湖路网</h2><button id="lightscape-share" type="button" aria-label="复制拍摄计划链接" title="复制拍摄计划链接" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg></button></div>
       <p id="lightscape-spot-time" role="status"></p>
       <p id="lightscape-condition"></p>
       <p id="lightscape-weather" hidden></p>
@@ -172,7 +175,16 @@
         <button id="lightscape-retry" type="button" hidden>重试</button>
       </div>
     </div>
-    <div id="lightscape-route-detail" hidden></div>
+    <section id="lightscape-route-detail" aria-label="步行路线详情" hidden>
+      <dl class="lightscape-route-summary">
+        <div><dt>从</dt><dd id="lightscape-route-start"></dd></div>
+        <div><dt>到</dt><dd id="lightscape-route-arrival"></dd></div>
+      </dl>
+      <p id="lightscape-route-approach"></p>
+      <p id="lightscape-route-note"></p>
+      <div class="lightscape-route-actions"><button id="lightscape-trip-add" type="button">加入行程</button><button id="lightscape-continue" type="button">从这里出发</button><button id="lightscape-trip-review" type="button" hidden>查看行程</button></div>
+    </section>
+    <p id="lightscape-action-status" role="status" hidden></p>
   </article>
 </section>
 <div id="loader" role="status"><span class="loader-mark"></span><strong>正在展开湖山</strong><p>加载地形、湖岸与建筑模型</p></div>
@@ -396,6 +408,15 @@
   <p id="checkin-directory-status" role="status"></p>
   <ul id="checkin-directory-results"></ul>
   <button id="checkin-directory-retry" type="button" hidden>重新加载</button>
+  <button id="checkin-directory-apply" type="button" hidden>应用到地图</button>
 </dialog>
-<script type="module" src="app-6PI6PEFD.js"></script>
+<dialog id="lightscape-share-dialog" aria-labelledby="lightscape-share-title">
+  <form method="dialog">
+    <button class="quiet close" type="submit">关闭</button>
+    <h2 id="lightscape-share-title">分享拍摄计划</h2>
+    <p id="lightscape-share-help">复制链接，即可打开这个机位和到访时间。</p>
+    <input id="lightscape-share-link" type="text" aria-label="拍摄计划链接" aria-describedby="lightscape-share-help" readonly>
+  </form>
+</dialog>
+<script type="module" src="app-GFAIHOZJ.js"></script>
 </body></html>
