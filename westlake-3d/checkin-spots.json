@@ -1,0 +1,3162 @@
+{
+  "type": "FeatureCollection",
+  "name": "杭州西湖 · 景点与打卡机位",
+  "metadata": {
+    "version": "2.1.0",
+    "compiledOn": "2026-12-02",
+    "timezone": "Asia/Shanghai",
+    "region": "中国浙江省杭州市西湖景区及邻近步行区",
+    "coordinates": {
+      "datum": "WGS 84",
+      "order": "longitude, latitude",
+      "standard": "RFC 7946",
+      "distance": "great-circle"
+    },
+    "positionKinds": {
+      "photo_geotag": "公开实拍的拍摄坐标。历史照片的取景位置、花景布局可能变化。",
+      "mapped_viewpoint": "地图标注的观景点。",
+      "mapped_structure": "地图标注的桥、亭等实物位置。具体站位可在附近寻找。",
+      "trail_reference": "相邻步道的地图节点，作为到访参考。",
+      "site_reference": "景区或园林的到访参考点。具体站位需在现场确认。",
+      "atlas_extract": "原西湖空间图志中具名的 OpenStreetMap 要素。"
+    },
+    "arrivalModes": {
+      "walk": "步行到访",
+      "hike": "包含山道步行",
+      "boat_then_walk": "乘船上岛后步行",
+      "view_only": "湖上地标或水域，作为远观目标收录。"
+    },
+    "sources": {
+      "openStreetMap": {
+        "attribution": "© OpenStreetMap contributors",
+        "license": "ODbL 1.0",
+        "licenseUrl": "https://www.openstreetmap.org/copyright",
+        "overpassSnapshot": "2026-05-31T22:37:44Z",
+        "atlasExtract": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json",
+        "note": "桥梁线参考点使用 Overpass out center 返回的边界框中心。西湖图志底图中的个别地标没有独立 OSM 对象 ID。"
+      },
+      "photoMetadata": {
+        "publisher": "Wikimedia Commons",
+        "note": "只引用照片介绍页和公开拍摄坐标。日期与原图许可见各照片页面。"
+      },
+      "xiaohongshu": {
+        "url": "https://www.xiaohongshu.com/search_result/?keyword=%E8%A5%BF%E6%B9%96%E6%8B%8D%E7%85%A7%E6%9C%BA%E4%BD%8D&type=51",
+        "status": "public_results_unavailable",
+        "note": "公开搜索页未返回可核对的笔记正文，公开引用的短链跳转至登录。此版使用公开摄影资料和本地报道选点。"
+      }
+    },
+    "scope": "西湖空间图志模型边界内，有公开地图、实拍记录或景区资料可追溯的景点和机位。目录新增点只提供位置与题材参考。已经核对拍摄建议的点可参加时段筛选。",
+    "spatialBoundary": {
+      "format": "west,south,east,north",
+      "coordinates": [
+        120.108,
+        30.215,
+        120.176,
+        30.281
+      ]
+    },
+    "contextPublication": [
+      "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5",
+      "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1",
+      "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html"
+    ],
+    "collection": {
+      "count": 88,
+      "zones": {
+        "北山街与宝石山": 14,
+        "白堤与孤山": 14,
+        "湖西与杨公堤": 17,
+        "苏堤": 8,
+        "南山与玉皇山": 13,
+        "湖滨与吴山": 18,
+        "湖面与岛屿": 4
+      }
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "baoshi-sculptures",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1446998,
+          30.2626188
+        ]
+      },
+      "properties": {
+        "name": "宝石山造像",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "古迹",
+        "subjects": [
+          "山石",
+          "摩崖造像"
+        ],
+        "aliases": [],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "baochu-pagoda",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1433748,
+          30.2633417
+        ]
+      },
+      "properties": {
+        "name": "保俶塔",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "建筑地标",
+        "subjects": [
+          "山脊",
+          "砖塔",
+          "城市远景"
+        ],
+        "aliases": [],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/node/5312284654"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wenti/content/2018-03/16/content_6822714.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "baochu"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "baopu-temple",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.13835,
+          30.26215
+        ]
+      },
+      "properties": {
+        "name": "抱朴道院",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "古迹",
+        "subjects": [
+          "道院",
+          "葛岭山色"
+        ],
+        "aliases": [
+          "抱朴道院",
+          "葛岭"
+        ],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/817478207"
+        },
+        "contextSources": [
+          "https://commons.wikimedia.org/wiki/Category:Baopu_Taoist_Monastery"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "beishan-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1395178,
+          30.2581564
+        ]
+      },
+      "properties": {
+        "name": "北山街 · 湖岸路段",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "湖岸机位",
+        "subjects": [
+          "梧桐",
+          "湖岸",
+          "老建筑"
+        ],
+        "aliases": [
+          "北山路",
+          "北山晴雪"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "beishan-xiling-view",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.137657,
+          30.257261
+        ]
+      },
+      "properties": {
+        "name": "北山街西段 · 回望西泠桥",
+        "area": "北岸北山街",
+        "subjects": [
+          "西泠桥远景",
+          "湖岸"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:%E6%9D%AD%E5%B7%9E.%E8%A5%BF%E6%B9%96-%E5%8C%97%E5%B1%B1%E8%B7%AF%EF%BC%88%E8%BF%9C%E6%99%AF%EF%BC%9A%E8%A5%BF%E6%B3%A0%E6%A1%A5%EF%BC%89_-_panoramio_(1).jpg"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2025-10/18/content_9105257.htm"
+        ],
+        "notes": "坐标来自北岸实拍，可沿临湖步道寻找相近构图。",
+        "zone": "北山街与宝石山",
+        "category": "湖岸机位",
+        "aliases": [
+          "北山街",
+          "西泠桥",
+          "北山路"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "chuyang-ridge-trail",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1374966,
+          30.2610401
+        ]
+      },
+      "properties": {
+        "name": "初阳台附近 · 葛岭步道",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "山径",
+        "subjects": [
+          "山脊",
+          "山林"
+        ],
+        "aliases": [
+          "初阳台",
+          "葛岭"
+        ],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "trail_reference",
+          "url": "https://www.openstreetmap.org/node/5586466175"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html"
+        ],
+        "notes": "按地图中的步道节点定位，实际观景位置和通行情况以现场为准。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fengyu-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1315611,
+          30.2536522
+        ]
+      },
+      "properties": {
+        "name": "风雨亭",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "碑亭",
+        "subjects": [
+          "亭台",
+          "北山街"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "baoshi-hama-trail",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1425767,
+          30.2632492
+        ]
+      },
+      "properties": {
+        "name": "蛤蟆峰附近 · 宝石山山脊",
+        "area": "北岸宝石山",
+        "subjects": [
+          "西湖全景",
+          "俯瞰白堤与断桥"
+        ],
+        "arrivalMode": "hike",
+        "positionSource": {
+          "kind": "trail_reference",
+          "url": "https://www.openstreetmap.org/node/5586466192"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wenti/content/2018-03/16/content_6822714.htm"
+        ],
+        "notes": "定位到蛤蟆峰附近已制图的山脊步道节点。观景请留在开放步道内。",
+        "zone": "北山街与宝石山",
+        "category": "山景",
+        "aliases": [
+          "蛤蟆峰",
+          "观景平台",
+          "宝石山",
+          "日出"
+        ],
+        "photoKey": "hama-view"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "huanglong-cave",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.133892,
+          30.267017
+        ]
+      },
+      "properties": {
+        "name": "黄龙洞 · 牌坊一带",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "园林",
+        "subjects": [
+          "牌坊",
+          "山门",
+          "林荫"
+        ],
+        "aliases": [
+          "黄龙吐翠",
+          "黄龙洞牌坊"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "牌坊为到访参考。前往山脊请使用现场开放的登山入口和步道。",
+        "photoKey": "huanglong"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "huanglong-back-trail",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1338533,
+          30.2644924
+        ]
+      },
+      "properties": {
+        "name": "黄龙洞后山口",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "山径",
+        "subjects": [
+          "林荫",
+          "登山台阶"
+        ],
+        "aliases": [
+          "宝石山入口",
+          "黄龙洞登山"
+        ],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "trail_reference",
+          "url": "https://www.openstreetmap.org/node/5630850890"
+        },
+        "contextSources": [
+          "https://mdaily.hangzhou.com.cn/dskb/2026/05/17/article_detail_2_20260517A041.html"
+        ],
+        "notes": "按地图中的步道节点定位，实际观景位置和通行情况以现场为准。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "su-xiaoxiao-tomb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1336147,
+          30.2542179
+        ]
+      },
+      "properties": {
+        "name": "苏小小墓 · 慕才亭",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "碑亭",
+        "subjects": [
+          "六角亭",
+          "西泠桥头"
+        ],
+        "aliases": [
+          "慕才亭"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2020-09/29/content_7823190_2.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wusong-tomb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1329949,
+          30.2540575
+        ]
+      },
+      "properties": {
+        "name": "武松墓",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "古迹",
+        "subjects": [
+          "湖岸碑亭"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2020-09/29/content_7823190_2.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yue-temple",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.12977,
+          30.25474
+        ]
+      },
+      "properties": {
+        "name": "岳王庙",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "古迹",
+        "subjects": [
+          "纪念建筑",
+          "古树",
+          "庭院"
+        ],
+        "aliases": [
+          "岳庙",
+          "岳坟",
+          "岳墓栖霞"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/435906176"
+        },
+        "contextSources": [
+          "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "yuemiao"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "zhusu-garden",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1290694,
+          30.2539659
+        ]
+      },
+      "properties": {
+        "name": "竹素园",
+        "area": "北山街与宝石山",
+        "zone": "北山街与宝石山",
+        "category": "园林",
+        "subjects": [
+          "园林",
+          "绿荫"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gushan-chenghuang-night",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.135937,
+          30.252373
+        ]
+      },
+      "properties": {
+        "name": "孤山路 · 远眺城隍阁",
+        "area": "孤山路临湖步道",
+        "zone": "白堤与孤山",
+        "category": "湖岸机位",
+        "subjects": [
+          "灯光",
+          "远眺城隍阁",
+          "湖面"
+        ],
+        "aliases": [
+          "夜景",
+          "入夜",
+          "城隍阁",
+          "孤山路"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:2014.11.21.184448_Chenghuangmiao_night_Wushan_Xihu_Hangzhou.jpg"
+        },
+        "contextSources": [
+          "https://commons.wikimedia.org/wiki/File:2014.11.21.184448_Chenghuangmiao_night_Wushan_Xihu_Hangzhou.jpg"
+        ],
+        "notes": "坐标来自夜景实拍。适合从孤山路临水一带远眺，亮灯情况以当天为准。",
+        "photoKey": "chenghuang",
+        "photoAlt": "从孤山路远眺城隍阁夜景"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jindai-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1436602,
+          30.257014
+        ]
+      },
+      "properties": {
+        "name": "白堤 · 锦带桥",
+        "area": "北岸白堤",
+        "subjects": [
+          "白堤",
+          "北里湖",
+          "垂柳"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/28538285"
+        },
+        "contextSources": [
+          "https://jrsh.hangzhou.com.cn/city/content/2023-07/10/content_8575588.htm"
+        ],
+        "notes": "位于白堤中段，坐标取自桥梁线的边界框中心。",
+        "zone": "白堤与孤山",
+        "category": "堤桥",
+        "aliases": [
+          "白堤",
+          "北里湖"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bai-causeway-west",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1402059,
+          30.2535121
+        ]
+      },
+      "properties": {
+        "name": "白堤 · 西口",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "堤岸",
+        "subjects": [
+          "堤岸",
+          "湖面",
+          "垂柳"
+        ],
+        "aliases": [
+          "白堤",
+          "白堤西口",
+          "白沙堤"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "白堤西侧的步行接入参考点。沿堤可以到锦带桥和断桥。",
+        "photoKey": "bai-walk"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "broken-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1470303,
+          30.2609008
+        ]
+      },
+      "properties": {
+        "name": "断桥桥面",
+        "area": "北岸白堤",
+        "subjects": [
+          "白堤",
+          "荷塘",
+          "宝石山"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/28538289"
+        },
+        "contextSources": [
+          "https://jrsh.hangzhou.com.cn/city/content/2023-07/10/content_8575588.htm",
+          "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        ],
+        "notes": "取坐标自桥梁线的边界框中心。",
+        "zone": "白堤与孤山",
+        "category": "堤桥",
+        "aliases": [
+          "断桥残雪",
+          "白堤",
+          "朝阳"
+        ],
+        "photoKey": "duanqiao"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gushan-park",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.13591,
+          30.253632
+        ]
+      },
+      "properties": {
+        "name": "孤山 · 中山公园",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "园林",
+        "subjects": [
+          "园林",
+          "孤山湖岸"
+        ],
+        "aliases": [
+          "孤山公园",
+          "中山公园"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "gushan"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gushan-luxun",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1393059,
+          30.2552535
+        ]
+      },
+      "properties": {
+        "name": "孤山公园 · 鲁迅铜像",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "公共艺术",
+        "subjects": [
+          "铜像",
+          "孤山园路"
+        ],
+        "aliases": [
+          "鲁迅铜像"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hutianyibi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1399347,
+          30.2530705
+        ]
+      },
+      "properties": {
+        "name": "湖天一碧",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "碑亭",
+        "subjects": [
+          "西湖景名",
+          "孤山园路"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "meihe-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1408134,
+          30.2539401
+        ]
+      },
+      "properties": {
+        "name": "梅鹤轩",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "碑亭",
+        "subjects": [
+          "湖畔楼阁",
+          "孤山"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pinghu-stele",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1414652,
+          30.2544265
+        ]
+      },
+      "properties": {
+        "name": "平湖秋月 · 御碑亭",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "碑亭",
+        "subjects": [
+          "景名碑",
+          "湖面"
+        ],
+        "aliases": [
+          "御碑亭",
+          "平湖秋月碑"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://ywhz.hangzhou.com.cn/hssj/content/content_6220007.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pinghu-platform",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1416133,
+          30.2542019
+        ]
+      },
+      "properties": {
+        "name": "平湖秋月观景点",
+        "area": "孤山路东端",
+        "subjects": [
+          "开阔水面",
+          "湖山远景"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "mapped_viewpoint",
+          "url": "https://www.openstreetmap.org/node/1468743804"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/chengshi/content/2026-11/27/content_9377281.htm"
+        ],
+        "notes": "地图标注的观景点。",
+        "zone": "白堤与孤山",
+        "category": "观景点",
+        "aliases": [
+          "平湖秋月",
+          "孤山"
+        ],
+        "photoKey": "pinghu"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wenlan-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1382148,
+          30.2529928
+        ]
+      },
+      "properties": {
+        "name": "文澜阁",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "建筑地标",
+        "subjects": [
+          "藏书楼",
+          "庭院"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://ywhz.hangzhou.com.cn/xxjy/content/content_6218290.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "xiling-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1339488,
+          30.2540486
+        ]
+      },
+      "properties": {
+        "name": "西泠桥 · 孤山路转角附近",
+        "area": "孤山西端",
+        "subjects": [
+          "西泠桥",
+          "荷叶",
+          "远处保俶塔"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/28538250"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2025-10/18/content_9105257.htm",
+          "https://jrsh.hangzhou.com.cn/city/content/2023-07/10/content_8575588.htm"
+        ],
+        "notes": "坐标取自桥梁线的边界框中心。找转角和湖边长椅时，从桥旁步道继续找位。",
+        "zone": "白堤与孤山",
+        "category": "堤桥",
+        "aliases": [
+          "西泠桥",
+          "最美转角",
+          "日出"
+        ],
+        "photoKey": "xiling-lightscape"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "xiling-seal-society",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1354984,
+          30.252792
+        ]
+      },
+      "properties": {
+        "name": "西泠印社",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "古迹",
+        "subjects": [
+          "山地园林",
+          "碑刻"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wenti/content/2023-02/18/content_8473510.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yuebo-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1413663,
+          30.2543546
+        ]
+      },
+      "properties": {
+        "name": "月波亭",
+        "area": "白堤与孤山",
+        "zone": "白堤与孤山",
+        "category": "碑亭",
+        "subjects": [
+          "临水亭台",
+          "白堤"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://jrsh.hangzhou.com.cn/city/content/2023-07/10/content_8575588.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fukui-friendship-garden",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1283822,
+          30.2518358
+        ]
+      },
+      "properties": {
+        "name": "福井杭州友好公园",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "园林",
+        "subjects": [
+          "园林小径",
+          "池水"
+        ],
+        "aliases": [
+          "杭州福井友好公园"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "guozhuang-garden",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1275924,
+          30.245895
+        ]
+      },
+      "properties": {
+        "name": "郭庄园林",
+        "area": "西岸杨公堤",
+        "subjects": [
+          "古典园林",
+          "花窗",
+          "荷花"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/node/4500306808"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html",
+          "https://ori.hangzhou.com.cn/ornews/content/2021-06/16/content_7986767.htm"
+        ],
+        "notes": "坐标为园林参考点。花窗与荷池的具体站位需在园内确认。",
+        "zone": "湖西与杨公堤",
+        "category": "园林",
+        "aliases": [
+          "郭庄",
+          "汾阳别墅",
+          "乘风邀月"
+        ],
+        "photoKey": "guozhuang-new"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hangzhou-flower-nursery",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.12213,
+          30.24791
+        ]
+      },
+      "properties": {
+        "name": "杭州花圃",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "园林",
+        "subjects": [
+          "花木",
+          "水园",
+          "庭院"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/583102352"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "botanical-garden",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1232066,
+          30.2552608
+        ]
+      },
+      "properties": {
+        "name": "杭州植物园",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "园林",
+        "subjects": [
+          "竹林",
+          "树木",
+          "季节花景"
+        ],
+        "aliases": [
+          "植物园",
+          "玉泉植物园"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "botanical"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yudai-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.129451,
+          30.2524786
+        ]
+      },
+      "properties": {
+        "name": "金沙堤 · 玉带桥",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "堤桥",
+        "subjects": [
+          "石桥",
+          "岳湖",
+          "荷塘"
+        ],
+        "aliases": [
+          "玉带桥",
+          "金沙堤"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/51714396"
+        },
+        "contextSources": [
+          "https://jrsh.hangzhou.com.cn/city/content/2023-07/10/content_8575588.htm"
+        ],
+        "notes": "取该桥在公开路网中的中心线中点。请在开放的步行区域取景。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "maojiabu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1197808,
+          30.2408646
+        ]
+      },
+      "properties": {
+        "name": "茅家埠 · 茅公埠",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "湿地",
+        "subjects": [
+          "湖湾",
+          "芦苇",
+          "临水步道"
+        ],
+        "aliases": [
+          "茅家埠",
+          "茅乡水情",
+          "上香古道"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://jrsh.hangzhou.com.cn/content/2026-03/18/content_9192753.html"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "maojiabu-water"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "niangye-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1351578,
+          30.2404502
+        ]
+      },
+      "properties": {
+        "name": "酿叶亭",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "碑亭",
+        "subjects": [
+          "湖岸",
+          "树荫"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "qingzhiwu-stream",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1194612,
+          30.2601603
+        ]
+      },
+      "properties": {
+        "name": "青芝坞 · 溪桥",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "堤桥",
+        "subjects": [
+          "村巷",
+          "溪流"
+        ],
+        "aliases": [
+          "青芝坞"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/674359434"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "取该桥在公开路网中的中心线中点。请在开放的步行区域取景。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "quyuan-stela",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.130737,
+          30.25334
+        ]
+      },
+      "properties": {
+        "name": "曲院风荷 · 景名碑前",
+        "area": "西岸岳湖",
+        "subjects": [
+          "景名碑",
+          "园林"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:20250715_Quyuanfenghe_stela.jpg"
+        },
+        "contextSources": [
+          "https://z.hangzhou.com.cn/011xhsy/content/2011-06/21/content_3772927.htm"
+        ],
+        "notes": "取自景名碑实拍位置。找荷花构图可从该点继续到园内荷区。",
+        "zone": "湖西与杨公堤",
+        "category": "碑亭",
+        "aliases": [
+          "曲院风荷",
+          "曲苑风荷",
+          "景名碑",
+          "荷花"
+        ],
+        "photoKey": "quyuan-stele"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "quyuan-renfeng",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1316645,
+          30.2518445
+        ]
+      },
+      "properties": {
+        "name": "曲院风荷 · 仁风亭",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "碑亭",
+        "subjects": [
+          "亭台",
+          "岳湖",
+          "荷花"
+        ],
+        "aliases": [
+          "仁风亭"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://jrsh.hangzhou.com.cn/city/content/2023-07/10/content_8575588.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "quyuan-old-courtyard",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.129118,
+          30.251296
+        ]
+      },
+      "properties": {
+        "name": "曲院园林",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "园林",
+        "subjects": [
+          "园林",
+          "荷花"
+        ],
+        "aliases": [
+          "曲院风荷",
+          "曲院"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://jrsh.hangzhou.com.cn/city/content/2023-07/10/content_8575588.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "santai-waters",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1265332,
+          30.2334483
+        ]
+      },
+      "properties": {
+        "name": "三台云水",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "湿地",
+        "subjects": [
+          "湿地",
+          "溪流",
+          "木栈道"
+        ],
+        "aliases": [
+          "三台雲水",
+          "三台山"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "shulin-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1353509,
+          30.2399988
+        ]
+      },
+      "properties": {
+        "name": "曙林带暝",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "碑亭",
+        "subjects": [
+          "临湖亭台",
+          "水岸"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "shuangfeng-stele",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1181,
+          30.24993
+        ]
+      },
+      "properties": {
+        "name": "双峰插云 · 景名碑",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "碑亭",
+        "subjects": [
+          "景名碑",
+          "绿荫"
+        ],
+        "aliases": [
+          "双峰插云"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://ywhz.hangzhou.com.cn/hssj/content/content_6220007.htm"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "原有西湖地图的景名碑参考点。",
+        "photoKey": "twinpeaks"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wuguitan",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1294444,
+          30.23375
+        ]
+      },
+      "properties": {
+        "name": "乌龟潭",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "湿地",
+        "subjects": [
+          "水杉",
+          "湖湾",
+          "水面倒影"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html"
+        ],
+        "notes": "湖湾参考点。请沿湾岸开放步道寻找临水取景位置。",
+        "photoKey": "wuguitan"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yanggong-causeway",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1263686,
+          30.2373941
+        ]
+      },
+      "properties": {
+        "name": "杨公堤 · 湖西路段",
+        "area": "湖西与杨公堤",
+        "zone": "湖西与杨公堤",
+        "category": "堤岸",
+        "subjects": [
+          "梧桐",
+          "堤岸",
+          "沿湖街景"
+        ],
+        "aliases": [
+          "杨公堤",
+          "西湖西线"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "yanggong"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yuguwan-jihong-view",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.130889,
+          30.22837
+        ]
+      },
+      "properties": {
+        "name": "浴鹄湾 · 望霁虹桥",
+        "area": "西南岸浴鹄湾",
+        "subjects": [
+          "湖湾",
+          "霁虹桥远景"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:%E6%9D%AD%E5%B7%9E_%E8%A5%BF%E6%B9%96_%E6%B5%B4%E9%B8%AA%E6%B9%BE%E6%99%AF%E5%8C%BA%EF%BC%88%E8%83%8C%E6%99%AF%EF%BC%9A%E9%9C%81%E8%99%B9%E6%A1%A5%EF%BC%89_-_panoramio.jpg"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/content/2019-12/19/content_7644925.htm",
+          "https://hznews.hangzhou.com.cn/chengshi/content/2024-11/15/content_8813512.htm"
+        ],
+        "notes": "坐标来自以霁虹桥为背景的实拍，可沿湾口步道寻找相近角度。",
+        "zone": "湖西与杨公堤",
+        "category": "湖岸机位",
+        "aliases": [
+          "浴鹄湾",
+          "霁虹桥",
+          "霁虹长廊"
+        ],
+        "photoKey": "yuguwan"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sudi-dongpu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1319182,
+          30.2506121
+        ]
+      },
+      "properties": {
+        "name": "苏堤 · 东浦桥",
+        "area": "苏堤",
+        "zone": "苏堤",
+        "category": "堤桥",
+        "subjects": [
+          "堤桥",
+          "湖面"
+        ],
+        "aliases": [
+          "东浦桥",
+          "东莆桥"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/30075392"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2019-03/15/content_7162087.htm"
+        ],
+        "notes": "取该桥在公开路网中的中心线中点。请在开放的步行区域取景。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sudi-kuahong",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1312717,
+          30.2527813
+        ]
+      },
+      "properties": {
+        "name": "苏堤 · 跨虹桥",
+        "area": "苏堤",
+        "zone": "苏堤",
+        "category": "堤桥",
+        "subjects": [
+          "拱桥",
+          "岳湖"
+        ],
+        "aliases": [
+          "跨虹桥"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/30072125"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2019-03/15/content_7162087.htm"
+        ],
+        "notes": "取该桥在公开路网中的中心线中点。请在开放的步行区域取景。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sudi-suolan",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1363571,
+          30.2369192
+        ]
+      },
+      "properties": {
+        "name": "苏堤 · 锁澜桥",
+        "area": "苏堤",
+        "zone": "苏堤",
+        "category": "堤桥",
+        "subjects": [
+          "堤桥",
+          "西里湖"
+        ],
+        "aliases": [
+          "锁澜桥"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/30072144"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2019-03/15/content_7162087.htm"
+        ],
+        "notes": "取该桥在公开路网中的中心线中点。请在开放的步行区域取景。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sudi-wangshan",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.134805,
+          30.241398
+        ]
+      },
+      "properties": {
+        "name": "苏堤 · 望山桥",
+        "area": "苏堤",
+        "zone": "苏堤",
+        "category": "堤桥",
+        "subjects": [
+          "湖山",
+          "桥景"
+        ],
+        "aliases": [
+          "望山桥"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/30072139"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2019-03/15/content_7162087.htm"
+        ],
+        "notes": "取该桥在公开路网中的中心线中点。请在开放的步行区域取景。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sudi-yadi",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1333581,
+          30.2463764
+        ]
+      },
+      "properties": {
+        "name": "苏堤 · 压堤桥",
+        "area": "苏堤",
+        "zone": "苏堤",
+        "category": "堤桥",
+        "subjects": [
+          "石桥",
+          "树荫"
+        ],
+        "aliases": [
+          "压堤桥"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/30072130"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2019-03/15/content_7162087.htm"
+        ],
+        "notes": "取该桥在公开路网中的中心线中点。请在开放的步行区域取景。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sudi-yingbo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1386832,
+          30.2329551
+        ]
+      },
+      "properties": {
+        "name": "苏堤 · 映波桥",
+        "area": "苏堤",
+        "zone": "苏堤",
+        "category": "堤桥",
+        "subjects": [
+          "堤桥",
+          "湖面倒影"
+        ],
+        "aliases": [
+          "映波桥"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/way/30072147"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2019-03/15/content_7162087.htm"
+        ],
+        "notes": "取该桥在公开路网中的中心线中点。请在开放的步行区域取景。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sudi-spring",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1332642,
+          30.2461187
+        ]
+      },
+      "properties": {
+        "name": "苏堤春晓",
+        "area": "苏堤",
+        "zone": "苏堤",
+        "category": "湖岸机位",
+        "subjects": [
+          "林荫堤道",
+          "沿堤湖景"
+        ],
+        "aliases": [
+          "苏堤",
+          "苏堤春晓碑"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://z.hangzhou.com.cn/011xhsy/content/2011-06/21/content_3772923.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "su-lake"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "sudi-bridges-stele",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.138808,
+          30.2328108
+        ]
+      },
+      "properties": {
+        "name": "苏堤六桥修缮记",
+        "area": "苏堤",
+        "zone": "苏堤",
+        "category": "碑亭",
+        "subjects": [
+          "石碑",
+          "苏堤南段"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wghz/content/2019-03/15/content_7162087.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hangzhou-zoo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.12834,
+          30.21514
+        ]
+      },
+      "properties": {
+        "name": "杭州动物园 · 景区参考",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "园林",
+        "subjects": [
+          "山林园区",
+          "亲子游览"
+        ],
+        "aliases": [
+          "杭州动物园"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/504174138"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "景区参考点位于 3D 模型南侧边缘，园区部分范围超出当前地图。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "huagang-fish-pool",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.134117,
+          30.232519
+        ]
+      },
+      "properties": {
+        "name": "花港观鱼 · 红鱼池畔",
+        "area": "西南岸苏堤南段",
+        "subjects": [
+          "红鱼池",
+          "池畔花木"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:Fish_pool_with_flowers_aside.jpg"
+        },
+        "contextSources": [
+          "https://travel.hangzhou.com.cn/lyzx/content/2026-11/25/content_9376657.html"
+        ],
+        "notes": "坐标来自池畔实拍，入园后沿红鱼池导览找位。",
+        "zone": "南山与玉皇山",
+        "category": "园林",
+        "aliases": [
+          "花港观鱼",
+          "红鱼池",
+          "牡丹园"
+        ],
+        "photoKey": "huagang"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jingci-temple",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1443406,
+          30.2311307
+        ]
+      },
+      "properties": {
+        "name": "净慈寺",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "古迹",
+        "subjects": [
+          "寺院",
+          "院落",
+          "南屏晚钟"
+        ],
+        "aliases": [
+          "南屏晚钟",
+          "南屏山"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/node/4427428610"
+        },
+        "contextSources": [
+          "https://ywhz.hangzhou.com.cn/hssj/content/content_6220007.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "jingci-modern"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leifeng-pagoda",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.145013,
+          30.2338841
+        ]
+      },
+      "properties": {
+        "name": "雷峰塔",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "建筑地标",
+        "subjects": [
+          "古塔",
+          "登高湖景"
+        ],
+        "aliases": [
+          "雷峰夕照",
+          "雷峰塔景区"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/229726934"
+        },
+        "contextSources": [
+          "https://ywhz.hangzhou.com.cn/hssj/content/content_6220007.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "leifeng"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "manlong-guiyu",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.12888,
+          30.2183
+        ]
+      },
+      "properties": {
+        "name": "满陇桂雨 · 少儿公园",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "花景",
+        "subjects": [
+          "桂花",
+          "秋日园林"
+        ],
+        "aliases": [
+          "满觉陇",
+          "杭州少儿公园",
+          "满陇桂雨"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/526807249"
+        },
+        "contextSources": [
+          "https://ori.hangzhou.com.cn/ornews/content/2026-10/09/content_9331319.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "south-lake",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1332885,
+          30.2293294
+        ]
+      },
+      "properties": {
+        "name": "南湖 · 杨公堤南端",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "湖岸机位",
+        "subjects": [
+          "南湖",
+          "苏堤南端"
+        ],
+        "aliases": [],
+        "arrivalMode": "view_only",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "湖面参考点，取景可使用临水步道。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "taiziwan-tulips",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.13781,
+          30.228439
+        ]
+      },
+      "properties": {
+        "name": "太子湾公园 · 花景",
+        "area": "南岸太子湾",
+        "subjects": [
+          "樱花",
+          "郁金香"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:%E6%9D%AD%E5%B7%9E._%E5%A4%AA%E5%AD%90%E6%B9%BE%E5%85%AC%E5%9B%AD%EF%BC%88%E6%A8%B1%E8%8A%B1.%E9%83%81%E9%87%91%E9%A6%99%EF%BC%89_-_panoramio_(3).jpg"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/chengshi/content/2026-03/05/content_9186311.htm"
+        ],
+        "notes": "取自园内实拍坐标。花景布局和花期会随年份变化。",
+        "zone": "南山与玉皇山",
+        "category": "花景",
+        "aliases": [
+          "太子湾",
+          "郁金香",
+          "樱花"
+        ],
+        "photoKey": "taiziwan-flowers"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wansong-academy",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.15592,
+          30.22926
+        ]
+      },
+      "properties": {
+        "name": "万松书院",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "古迹",
+        "subjects": [
+          "书院",
+          "庭院",
+          "山林"
+        ],
+        "aliases": [
+          "万松岭",
+          "万松书缘"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/1107037577"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yuqian-tomb",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1264849,
+          30.2319363
+        ]
+      },
+      "properties": {
+        "name": "于谦墓",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "古迹",
+        "subjects": [
+          "三台山",
+          "历史遗迹"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yuhuang-peak",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1401,
+          30.217
+        ]
+      },
+      "properties": {
+        "name": "玉皇山山顶",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "山景",
+        "subjects": [
+          "山顶",
+          "山林步道"
+        ],
+        "aliases": [
+          "玉皇山",
+          "玉皇飞云"
+        ],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/node/4943773762"
+        },
+        "contextSources": [
+          "https://mdaily.hangzhou.com.cn/mrsb/2025/03/01/article_detail_3_20250301A099.html"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "changqiao-xiying",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1501051,
+          30.2356583
+        ]
+      },
+      "properties": {
+        "name": "长桥 · 夕影亭旁",
+        "area": "南岸南山路",
+        "subjects": [
+          "雷峰塔",
+          "夕照",
+          "湖面倒影"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://ori.hangzhou.com.cn/ornews/content/2026-11/20/content_9374611.htm",
+          "https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3174/site/attach/0/169bef3716c74f77ade019417fdcc7c8.pdf#page=12"
+        ],
+        "notes": "用夕影亭的地图坐标引导到附近，构图在亭边临湖步道寻找。",
+        "zone": "南山与玉皇山",
+        "category": "湖岸机位",
+        "aliases": [
+          "长桥公园",
+          "雷峰夕照",
+          "日落",
+          "夕影亭"
+        ],
+        "photoKey": "changqiao-main"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "changqiao-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1502965,
+          30.2358002
+        ]
+      },
+      "properties": {
+        "name": "长桥公园 · 长桥桥头",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "堤桥",
+        "subjects": [
+          "桥景",
+          "湖面",
+          "雷峰塔"
+        ],
+        "aliases": [
+          "双投桥",
+          "长桥公园"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://ori.hangzhou.com.cn/ornews/content/2026-11/20/content_9374611.htm"
+        ],
+        "notes": "定位到长桥桥头，夕影亭有单独的临水机位。",
+        "photoKey": "changqiao-main"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "zilai-cave-view",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.142724,
+          30.216272
+        ]
+      },
+      "properties": {
+        "name": "紫来洞 · 南侧远眺",
+        "area": "南山与玉皇山",
+        "zone": "南山与玉皇山",
+        "category": "观景点",
+        "subjects": [
+          "山腰",
+          "远眺八卦田"
+        ],
+        "aliases": [
+          "紫来洞",
+          "玉皇山"
+        ],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:%E6%9D%AD%E5%B7%9E.%E7%8E%89%E7%9A%87%E5%B1%B1.%E7%B4%AB%E6%9D%A5%E6%B4%9E%EF%BC%88%E8%BF%9C%E7%9C%BA%EF%BC%9A%E9%92%B1%E5%A1%98%E6%B1%9F._%E5%85%AB%E5%8D%A6%E7%94%B0%EF%BC%89_-_panoramio.jpg"
+        },
+        "contextSources": [
+          "https://mdaily.hangzhou.com.cn/mrsb/2025/03/01/article_detail_3_20250301A099.html"
+        ],
+        "notes": "坐标来自历史实拍。沿景区开放步道寻找相近取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "baocheng-temple",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1626245,
+          30.23637
+        ]
+      },
+      "properties": {
+        "name": "宝成寺",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "古迹",
+        "subjects": [
+          "山寺",
+          "摩崖石刻"
+        ],
+        "aliases": [],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://mdaily.hangzhou.com.cn/dskb/2025/08/02/article_detail_2_20250802B011.html"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "chenghuang-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.15993,
+          30.23889
+        ]
+      },
+      "properties": {
+        "name": "城隍阁 · 楼阁地标",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "建筑地标",
+        "subjects": [
+          "吴山",
+          "重檐楼阁",
+          "城景"
+        ],
+        "aliases": [
+          "城隍阁",
+          "城隍庙",
+          "吴山天风"
+        ],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/399030896"
+        },
+        "contextSources": [
+          "https://www.thepaper.cn/newsDetail_forward_29957970"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "chenghuang-day"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "west-lake-museum",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.15266,
+          30.24431
+        ]
+      },
+      "properties": {
+        "name": "杭州西湖博物馆",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "建筑地标",
+        "subjects": [
+          "博物馆",
+          "湖畔建筑"
+        ],
+        "aliases": [
+          "西湖博物馆"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/979207121"
+        },
+        "contextSources": [
+          "https://www.westlakemuseum.com/"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "henglu-gallery",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.15392,
+          30.24367
+        ]
+      },
+      "properties": {
+        "name": "恒庐美术馆",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "建筑地标",
+        "subjects": [
+          "美术馆",
+          "南山路街景"
+        ],
+        "aliases": [
+          "恒庐",
+          "恒庐美术馆"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/node/4427428613"
+        },
+        "contextSources": [
+          "https://mapcarta.com/N4427428613"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hu-xueyan-house",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.16828,
+          30.23958
+        ]
+      },
+      "properties": {
+        "name": "胡雪岩故居",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "古迹",
+        "subjects": [
+          "传统民居",
+          "庭院"
+        ],
+        "aliases": [
+          "胡雪岩旧居",
+          "元宝街"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/489075428"
+        },
+        "contextSources": [
+          "https://ywhz.hangzhou.com.cn/yjls/content/content_6218546.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jixian-lakeside",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.157497,
+          30.253111
+        ]
+      },
+      "properties": {
+        "name": "湖滨步道 · 集贤亭旁",
+        "area": "东岸湖滨",
+        "subjects": [
+          "湖面",
+          "西山轮廓"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:China_-_Hangzhou_-_West_lake_-_view_of_Jixian_pavilion_%E9%9B%86%E8%B4%A4%E4%BA%AD.jpg"
+        },
+        "contextSources": [
+          "https://hzdaily.hangzhou.com.cn/dskb/2025/08/27/article_detail_2_20250827A163.html"
+        ],
+        "notes": "坐标取自湖滨步道的实拍点，可用集贤亭作为到访参照。",
+        "zone": "湖滨与吴山",
+        "category": "湖岸机位",
+        "aliases": [
+          "集贤亭",
+          "湖滨",
+          "日落"
+        ],
+        "photoKey": "jixian-lightscape"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "jianghu-view-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1615457,
+          30.2351977
+        ]
+      },
+      "properties": {
+        "name": "江湖汇观亭",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "观景点",
+        "subjects": [
+          "吴山",
+          "城市远景"
+        ],
+        "aliases": [],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://www.thepaper.cn/newsDetail_forward_29957970"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "golden-ox",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1551369,
+          30.2484671
+        ]
+      },
+      "properties": {
+        "name": "金牛出水",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "公共艺术",
+        "subjects": [
+          "金牛雕塑",
+          "湖滨"
+        ],
+        "aliases": [
+          "涌金门",
+          "金牛"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "liulang-park",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.15108,
+          30.2419
+        ]
+      },
+      "properties": {
+        "name": "柳浪闻莺",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "园林",
+        "subjects": [
+          "垂柳",
+          "临湖步道"
+        ],
+        "aliases": [
+          "柳浪",
+          "清波门"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/node/1468743758"
+        },
+        "contextSources": [
+          "https://z.hangzhou.com.cn/2021/syjy/content/content_8148543.htm"
+        ],
+        "notes": "地图标注的园区观景点。沿公园步道可寻找临水垂柳构图。",
+        "photoKey": "liulang-park"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "marco-polo-statue",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1529085,
+          30.2610806
+        ]
+      },
+      "properties": {
+        "name": "马可波罗像",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "公共艺术",
+        "subjects": [
+          "人物雕塑",
+          "湖岸"
+        ],
+        "aliases": [],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "deshou-palace",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.16862,
+          30.2412
+        ]
+      },
+      "properties": {
+        "name": "南宋德寿宫遗址博物馆",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "建筑地标",
+        "subjects": [
+          "宋式建筑",
+          "遗址展馆"
+        ],
+        "aliases": [
+          "德寿宫",
+          "德寿宫红墙"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/1387288543"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/wenti/content/2026-09/23/content_9314134.htm"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "qianwang-temple",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.15326,
+          30.24525
+        ]
+      },
+      "properties": {
+        "name": "钱王祠",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "古迹",
+        "subjects": [
+          "祠堂",
+          "湖滨建筑"
+        ],
+        "aliases": [
+          "钱祠表忠",
+          "钱王祠码头"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://www.openstreetmap.org/way/979207106"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "qianwang"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hefang-street",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1662607,
+          30.2426088
+        ]
+      },
+      "properties": {
+        "name": "清河坊 · 四拐角",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "历史街区",
+        "subjects": [
+          "老字号街景",
+          "传统建筑"
+        ],
+        "aliases": [
+          "河坊街",
+          "清河坊",
+          "南宋御街"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://pic.hangzhou.com.cn/hzyx/content/content_9099505_0.html"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "zodiac-rocks",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1602582,
+          30.2376386
+        ]
+      },
+      "properties": {
+        "name": "十二生肖石",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "山景",
+        "subjects": [
+          "奇石",
+          "吴山"
+        ],
+        "aliases": [
+          "十二生肖石群"
+        ],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://www.thepaper.cn/newsDetail_forward_29957970"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wushan-chenghuang",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.160194,
+          30.238689
+        ]
+      },
+      "properties": {
+        "name": "吴山 · 城隍阁建筑近景",
+        "area": "东南岸吴山",
+        "subjects": [
+          "城隍阁建筑"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "photo_geotag",
+          "url": "https://commons.wikimedia.org/wiki/File:Chenghuang_Temple_Hangzhou.jpg"
+        },
+        "contextSources": [
+          "https://www.thepaper.cn/newsDetail_forward_29957970"
+        ],
+        "notes": "坐标来自城隍阁建筑外观实拍，能用于近景参考。",
+        "zone": "湖滨与吴山",
+        "category": "建筑地标",
+        "aliases": [
+          "城隍阁",
+          "吴山",
+          "夜景"
+        ],
+        "photoKey": "chenghuang-day"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "wushan-area",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1577165,
+          30.2350005
+        ]
+      },
+      "properties": {
+        "name": "吴山景区",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "山景",
+        "subjects": [
+          "山林",
+          "古城远景"
+        ],
+        "aliases": [
+          "吴山",
+          "吴山天风",
+          "吳山景區"
+        ],
+        "arrivalMode": "hike",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://www.thepaper.cn/newsDetail_forward_29957970"
+        ],
+        "notes": "地图标注的到访参考点。请沿开放道路寻找实际取景位置。",
+        "photoKey": "wushan"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "westlake-music-fountain",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1557357,
+          30.2560855
+        ]
+      },
+      "properties": {
+        "name": "西湖音乐喷泉",
+        "area": "湖滨与吴山",
+        "zone": "湖滨与吴山",
+        "category": "公共艺术",
+        "subjects": [
+          "湖滨",
+          "喷泉广场"
+        ],
+        "aliases": [
+          "音乐喷泉",
+          "三公园"
+        ],
+        "arrivalMode": "walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://wgly.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=c3ccb4250d3143a09047ee20fbe1170c.pdf#page=1"
+        ],
+        "notes": "地图标注喷泉所在位置。喷泉开放和表演时刻以当日公告为准。"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "yongjin-bridge",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1545803,
+          30.2482803
+        ]
+      },
+      "properties": {
+        "name": "涌金桥",
+        "area": "东岸涌金门",
+        "subjects": [
+          "湖岸",
+          "桥景"
+        ],
+        "arrivalMode": "walk",
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://hzdaily.hangzhou.com.cn/dskb/2025/08/27/article_detail_2_20250827A163.html"
+        ],
+        "notes": "坐标为基础地图中的桥位，临湖取景可从桥边步道找角度。",
+        "zone": "湖滨与吴山",
+        "category": "堤桥",
+        "aliases": [
+          "涌金门",
+          "金牛",
+          "日落"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lake-center-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1397,
+          30.2486
+        ]
+      },
+      "properties": {
+        "name": "湖心亭",
+        "area": "湖面与岛屿",
+        "zone": "湖面与岛屿",
+        "category": "湖中园林",
+        "subjects": [
+          "湖中亭台",
+          "湖心远景"
+        ],
+        "aliases": [
+          "湖心亭岛",
+          "湖心平眺"
+        ],
+        "arrivalMode": "boat_then_walk",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/node/9035381271"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "湖心亭岛屿参考点。到访方式和实际停靠依当日游船安排。",
+        "photoKey": "huxin-main"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ruangong-islet",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1369444,
+          30.2488889
+        ]
+      },
+      "properties": {
+        "name": "阮公墩",
+        "area": "湖面与岛屿",
+        "zone": "湖面与岛屿",
+        "category": "湖上地标",
+        "subjects": [
+          "湖中岛屿",
+          "岛上绿荫"
+        ],
+        "aliases": [
+          "阮墩环碧"
+        ],
+        "arrivalMode": "view_only",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "site_reference",
+          "url": "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        },
+        "contextSources": [
+          "https://westlake.hangzhou.gov.cn/attach/-1/2010091025032014399.pdf#page=5"
+        ],
+        "notes": "岛屿地标参考点。可隔水远观。",
+        "photoKey": "ruangong"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "three-pools-stone-towers",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1397779,
+          30.2394753
+        ]
+      },
+      "properties": {
+        "name": "三潭印月 · 湖中石塔",
+        "area": "湖面与岛屿",
+        "zone": "湖面与岛屿",
+        "category": "湖上地标",
+        "subjects": [
+          "三座石塔",
+          "湖面"
+        ],
+        "aliases": [
+          "三潭印月",
+          "三潭",
+          "石灯塔"
+        ],
+        "arrivalMode": "view_only",
+        "catalogueOnly": true,
+        "positionSource": {
+          "kind": "atlas_extract",
+          "url": "https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json"
+        },
+        "contextSources": [
+          "https://ywhz.hangzhou.com.cn/hssj/content/content_6220007.htm"
+        ],
+        "notes": "坐标定位到湖中石塔一带。可从小瀛洲亭边或在开放游船上观看。",
+        "photoKey": "moon-towers"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "santan-pavilion",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          120.1401848,
+          30.2400516
+        ]
+      },
+      "properties": {
+        "name": "小瀛洲 · 我心相印亭",
+        "area": "西湖湖心",
+        "subjects": [
+          "三潭印月石塔",
+          "湖面"
+        ],
+        "arrivalMode": "boat_then_walk",
+        "positionSource": {
+          "kind": "mapped_structure",
+          "url": "https://www.openstreetmap.org/node/13207718884"
+        },
+        "contextSources": [
+          "https://hznews.hangzhou.com.cn/chengshi/content/2020-11/03/content_7845329.htm",
+          "https://hznews.hangzhou.com.cn/chengshi/content/2026-02/14/content_9178447_2.htm"
+        ],
+        "notes": "坐标定位到岛上的亭。上岛需乘船，登岛后步行至亭边找位。",
+        "zone": "湖面与岛屿",
+        "category": "湖中机位",
+        "aliases": [
+          "三潭印月",
+          "小瀛洲",
+          "我心相印亭"
+        ],
+        "photoKey": "moon-towers"
+      }
+    }
+  ],
+  "bbox": [
+    120.108,
+    30.215,
+    120.176,
+    30.281
+  ]
+}

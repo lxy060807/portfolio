@@ -1,4 +1,4 @@
-import { createTripNetwork, tripStops } from './atlas-trip-network.js';
+import { createTripNetwork, tripStops } from './atlas-trip-network.js?v=20261203-lightscape';
 
 export const tripColors = { walk: '#0b796c', bike: '#aa491f' };
 const modeNames = { walk: '步行', bike: '骑行' };

@@ -1,8 +1,8 @@
 import { places } from './atlas-data.js';
 import { trails } from './atlas-trails.js';
-import { createPlaceGallery } from './atlas-gallery.js';
-import { photoGalleries } from './atlas-photos.js';
-import { tripStops } from './atlas-trip-network.js';
+import { createPlaceGallery } from './atlas-gallery.js?v=20261203-lightscape';
+import { photoGalleries } from './atlas-photos.js?v=20261203-lightscape';
+import { tripStops } from './atlas-trip-network.js?v=20261203-lightscape';
 
 export function createAtlasUI({ onPlace, onTrail, onClose, onDetail, onTrip, onAddStop, onToggleTripStop, hasTripStop, tripStopCount }) {
   const details = document.querySelector('#atlas-details');

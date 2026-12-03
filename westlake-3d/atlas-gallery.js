@@ -1,18 +1,17 @@
 import EmblaCarousel from './vendor/embla-carousel.esm.js';
 import PhotoSwipeLightbox from './vendor/photoswipe-lightbox.esm.min.js';
 
-export function createPlaceGallery() {
-  const gallery = document.querySelector('#place-gallery');
+export function createPlaceGallery(gallery = document.querySelector('#place-gallery'), { compact = false } = {}) {
   const viewport = gallery.querySelector('.gallery-viewport');
   const track = gallery.querySelector('.gallery-track');
-  const thumbs = document.querySelector('#gallery-thumbnails');
-  const previous = document.querySelector('#gallery-previous');
-  const next = document.querySelector('#gallery-next');
-  const expand = document.querySelector('#gallery-expand');
-  const count = document.querySelector('#gallery-count');
-  const caption = document.querySelector('#place-caption');
-  const credit = document.querySelector('#photo-credit');
-  const license = document.querySelector('#photo-license');
+  const thumbs = gallery.querySelector('.gallery-thumbnails');
+  const previous = gallery.querySelector('.gallery-previous');
+  const next = gallery.querySelector('.gallery-next');
+  const expand = gallery.querySelector('.gallery-expand');
+  const count = gallery.querySelector('.gallery-count');
+  const caption = gallery.querySelector('figcaption');
+  const credit = compact ? null : document.querySelector('#photo-credit');
+  const license = compact ? null : document.querySelector('#photo-license');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let carousel;
   let current = 0;
@@ -49,7 +48,11 @@ export function createPlaceGallery() {
 
   lightbox.on('uiRegister', () => {
     const pswp = lightbox.pswp;
+    const viewedPhotos = photos;
     pswp.element.setAttribute('aria-label', placeName + '实拍图库');
+    pswp.on('change', () => {
+      if (photos === viewedPhotos) carousel?.scrollTo(pswp.currIndex, true);
+    });
     pswp.ui.registerElement({
       name: 'atlas-photo-details', order: 9, appendTo: 'root',
       onInit(element) {
@@ -62,7 +65,7 @@ export function createPlaceGallery() {
         }
         element.append(title, author, terms);
         function update() {
-          const photo = photos[pswp.currIndex];
+          const photo = viewedPhotos[pswp.currIndex];
           if (photo) {
             title.textContent = photo.caption;
             showCredit(photo, author, terms);
@@ -73,7 +76,6 @@ export function createPlaceGallery() {
       }
     });
   });
-  lightbox.on('change', () => carousel?.scrollTo(lightbox.pswp.currIndex, true));
   lightbox.on('openingAnimationEnd', () => lightbox.pswp.element.classList.add('atlas-lightbox-ready'));
   lightbox.on('closingAnimationStart', () => lightbox.pswp.element.classList.remove('atlas-lightbox-ready'));
   lightbox.on('destroy', () => entries[current]?.link.focus({ preventScroll: true }));
@@ -87,14 +89,19 @@ export function createPlaceGallery() {
     caption.textContent = photo.caption;
     previous.disabled = !carousel.canScrollPrev();
     next.disabled = !carousel.canScrollNext();
-    showCredit(photo, credit, license);
+    if (credit && license) showCredit(photo, credit, license);
+    const restoreFocus = compact && entries.some(({ link }) => link === document.activeElement);
     entries.forEach(({slide, image, thumbnail}, index) => {
       const active = index === current;
-      thumbnail.setAttribute('aria-current', String(active));
+      thumbnail?.setAttribute('aria-current', String(active));
       slide.inert = !active;
-      if (active) image.id = 'place-photo';
-      else image.removeAttribute('id');
+      if (!compact) {
+        if (active) image.id = 'place-photo';
+        else image.removeAttribute('id');
+      }
     });
+    if (restoreFocus) entries[current].link.focus({ preventScroll: true });
+    if (!thumbs) return;
     const activeThumb = entries[current].thumbnail;
     const thumbBounds = thumbs.getBoundingClientRect(), activeBounds = activeThumb.getBoundingClientRect();
     if (activeBounds.right > thumbBounds.right || activeBounds.left < thumbBounds.left) {
@@ -116,7 +123,7 @@ export function createPlaceGallery() {
     link.dataset.cropped = 'true';
     link.setAttribute('aria-label', '全屏查看：' + photo.caption);
     const image = document.createElement('img');
-    image.src = photo.src;
+    image.src = compact ? photo.thumb ?? photo.src : photo.src;
     image.alt = photo.caption;
     image.decoding = 'async';
     image.loading = index === 0 ? 'eager' : 'lazy';
@@ -127,12 +134,17 @@ export function createPlaceGallery() {
     unavailable.textContent = '这张照片暂时无法加载';
     unavailable.hidden = true;
     image.addEventListener('error', () => {
+      if (image.getAttribute('src') !== photo.src) {
+        image.src = photo.src;
+        return;
+      }
       image.hidden = true;
       unavailable.hidden = false;
     });
     link.append(image, unavailable);
     slide.append(link);
 
+    if (!thumbs) return { slide, link, image };
     const thumbnail = document.createElement('button');
     thumbnail.className = 'gallery-thumbnail';
     thumbnail.type = 'button';
@@ -152,12 +164,15 @@ export function createPlaceGallery() {
     placeName = name;
     photos = images;
     current = 0;
-    thumbs.hidden = previous.hidden = next.hidden = count.hidden = images.length < 2;
+    previous.hidden = next.hidden = count.hidden = images.length < 2;
     gallery.setAttribute('aria-label', name + '实拍照片');
     entries = images.map(makeEntry);
     track.replaceChildren(...entries.map(entry => entry.slide));
-    thumbs.replaceChildren(...entries.map(entry => entry.thumbnail));
-    thumbs.scrollLeft = 0;
+    if (thumbs) {
+      thumbs.hidden = images.length < 2;
+      thumbs.replaceChildren(...entries.map(entry => entry.thumbnail));
+      thumbs.scrollLeft = 0;
+    }
     carousel = EmblaCarousel(viewport, {
       loop: false, align: 'start', duration: 23,
       breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } }
@@ -168,7 +183,7 @@ export function createPlaceGallery() {
 
   previous.addEventListener('click', () => carousel?.scrollPrev());
   next.addEventListener('click', () => carousel?.scrollNext());
-  expand.addEventListener('click', () => entries[current]?.link.click());
+  expand?.addEventListener('click', () => entries[current]?.link.click());
   gallery.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || !carousel) return;
     if (event.key === 'ArrowLeft') carousel.scrollPrev();

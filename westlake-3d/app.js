@@ -3,12 +3,13 @@ import {OrbitControls} from './OrbitControls.js';
 import {mergeGeometries, mergeVertices} from './BufferGeometryUtils.js';
 import { places } from './atlas-data.js';
 import { readTrails } from './atlas-trails.js';
-import { createAtlasUI } from './atlas-ui.js';
+import { createAtlasUI } from './atlas-ui.js?v=20261203-lightscape';
 import { createBuildingLayer, createTrailLayer, createTrailOverview } from './atlas-geometry.js';
 import { buildCauseways, buildStoneLanterns, causewayWays, layoutCauseways } from './atlas-waterfront.js';
-import { createLighting } from './atlas-lighting.js';
-import { createTripPlanner, tripColors } from './atlas-trip-ui.js';
-import { tripStops } from './atlas-trip-network.js';
+import { createLighting } from './atlas-lighting.js?v=20261203-lightscape';
+import { createTripPlanner, tripColors } from './atlas-trip-ui.js?v=20261203-lightscape';
+import { tripStops } from './atlas-trip-network.js?v=20261203-lightscape';
+import { createLightscape } from './atlas-lightscape.js?v=20261203-lightscape';
 
 const $=s=>document.querySelector(s), stage=$('#stage'), canvas=$('#scene');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,6 +65,28 @@ const atlasUI = createAtlasUI({
   hasTripStop: id => tripPlanner.has(id), tripStopCount: () => tripPlanner.count()
 });
 const tripPlanner = createTripPlanner(places, () => loadData('trip-network.json'), drawTrip, fitTrip, showMapStops, updateTripDraft);
+let priorLighting = 'day';
+const lightscape = createLightscape({
+  stage, scene, camera, project, load:loadData, heightAt:(x,z) => terrainAt(x,z),
+  light:lighting.setSolar,
+  enter() {
+    priorLighting = document.documentElement.dataset.lighting || 'day';
+    closeDetails(false);
+    setPerspective();
+    resize();
+  },
+  exit() {
+    lighting.apply(priorLighting);
+    resize();
+  },
+  zoomView:zoom,
+  frame(coordinates, minutes, centerOnSpot = false) {
+    const [x, z] = project(coordinates);
+    const target = new THREE.Vector3(centerOnSpot ? x : x * .65, .055, centerOnSpot ? z : z * .75);
+    const distance = compactLayout.matches ? 6.4 + minutes * .027 : 5.3 + minutes * .035;
+    fly(target.clone().add(new THREE.Vector3(.27,.83,.55).normalize().multiplyScalar(distance)), target);
+  }
+});
 
 function updateTripDraft(count, planned) {
   const badge = $('#trip-count');
@@ -661,6 +684,7 @@ async function start() {
     ]);
     await new Promise(resolve => setTimeout(resolve, 30));
     build(base, footprintData);
+    lightscape.init(base.bbox);
     $('#loader').classList.add('hidden');
     window.__ready = true;
   } catch (error) {
@@ -747,6 +771,14 @@ function fitTowerGroup(target, towers) {
 }
 
 function updateInspectionFraming() {
+  if (lightscape.active) {
+    const width = stage.clientWidth, height = stage.clientHeight;
+    if (width && height) {
+      const visible = $('#lightscape-dock').offsetTop;
+      camera.setViewOffset(width, height, 0, compactLayout.matches ? (height - visible) / 2 : height * .11, width, height);
+    }
+    return;
+  }
   const {clientWidth: width, clientHeight: height} = stage;
   if (!width || !height) return;
   const showDetails = !$('#atlas-details').hidden;
@@ -765,6 +797,9 @@ function updateInspectionFraming() {
   }
 }
 new ResizeObserver(resize).observe(stage);resize();
+new ResizeObserver(() => {
+  if (lightscape.active) updateInspectionFraming();
+}).observe($('#lightscape-dock'));
 const proj=new THREE.Vector3();
 const routeObstacles = [...stage.querySelectorAll('.stage-top > *, .tools, #mobile-map-tools, #mobile-draft')];
 const mapHitLabels = [];
@@ -887,10 +922,46 @@ function mapLabelAt(clientX, clientY, touch) {
   return nearest;
 }
 
+const mapRay = new THREE.Raycaster();
+const mapPointer = new THREE.Vector2();
+
+function pickOriginAt(clientX, clientY) {
+  const marked = lightscape.originMarkerAt(clientX, clientY);
+  const rect = canvas.getBoundingClientRect();
+  mapPointer.set((clientX - rect.left) / rect.width * 2 - 1, 1 - (clientY - rect.top) / rect.height * 2);
+  camera.updateMatrixWorld();
+  mapRay.setFromCamera(mapPointer, camera);
+  const terrain = groups.Terrain.getObjectByName('DSM_Terrain_1_8x');
+  const hit = marked ? null : mapRay.intersectObject(terrain, false)[0];
+  if (!marked && !hit) return lightscape.rejectOrigin('请点地图范围内的陆地或步道。');
+
+  const [x, z] = marked ? project(marked) : [hit.point.x, hit.point.z];
+  if (inWater(x, z)) {
+    if (marked) return lightscape.pickOrigin(marked, { maxDistance:45 });
+    const deck = groups.Roads.visible && mapRay.intersectObject(groups.Roads, true)[0];
+    if (!deck || deck.distance >= hit.distance || Math.hypot(deck.point.x - x, deck.point.z - z) > .045) {
+      return lightscape.rejectOrigin('这里是水面，请选择岸边或桥面。');
+    }
+    return lightscape.pickOrigin(unproject(deck.point.x, deck.point.z), { maxDistance:38 });
+  }
+
+  lightscape.pickOrigin(unproject(x, z), {
+    maxDistance:155,
+    eligible(candidate) {
+      const [endX, endZ] = project(candidate);
+      const steps = Math.max(1, Math.ceil(Math.hypot(endX - x, endZ - z) / .006));
+      for (let i = 1; i <= steps; i++) {
+        if (inWater(x + (endX - x) * i / steps, z + (endZ - z) * i / steps)) return false;
+      }
+      return true;
+    }
+  });
+}
+
 let mapPress = null, mapTap = null;
 stage.addEventListener('pointerdown', event => {
   mapTap = null;
-  if (event.target !== canvas || !event.isPrimary || event.button !== 0) {
+  if ((lightscape.active && !lightscape.pickingOrigin) || event.target !== canvas || !event.isPrimary || event.button !== 0) {
     mapPress = null;
     return;
   }
@@ -912,7 +983,15 @@ canvas.addEventListener('pointerup', event => {
 canvas.addEventListener('click', () => {
   const tap = mapTap;
   mapTap = null;
-  if (tap) mapLabelAt(tap.clientX, tap.clientY, tap.touch)?.click();
+  if (!tap) return;
+  if (lightscape.pickingOrigin) pickOriginAt(tap.clientX, tap.clientY);
+  else if (!lightscape.active) mapLabelAt(tap.clientX, tap.clientY, tap.touch)?.click();
+});
+canvas.addEventListener('keydown', event => {
+  if (!lightscape.pickingOrigin || event.key !== 'Enter' || event.repeat) return;
+  const aim = $('#lightscape-origin-crosshair').getBoundingClientRect();
+  if (aim.width) pickOriginAt(aim.left + aim.width / 2, aim.top + aim.height / 2);
+  event.preventDefault();
 });
 
 function animate(now) {
@@ -928,6 +1007,7 @@ function animate(now) {
   const near = THREE.MathUtils.clamp(controls.getDistance() * .026, .00015, .008);
   if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
   lighting.update(now, camera, groups);
+  lightscape.update(now);
   renderer.render(scene, camera);
   $('#compass').style.transform = 'rotate(' + (-controls.getAzimuthalAngle() * 180 / Math.PI) + 'deg)';
   updateLabels();

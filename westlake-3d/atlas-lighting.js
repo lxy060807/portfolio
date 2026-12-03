@@ -259,6 +259,25 @@ export function createLighting({ scene, renderer, hemisphere, sun, fill, water, 
     return frame;
   }
 
+  function setSolar({ azimuth, elevation }) {
+    transition = null;
+    const degrees = THREE.MathUtils.radToDeg(elevation);
+    const daylight = THREE.MathUtils.smoothstep(degrees, -7, 5);
+    const lowSun = 1 - THREE.MathUtils.smoothstep(degrees, 4, 27);
+    const warmDay = tween(presets.day, {
+      ...presets.day, sky:0xe9d8c5, horizon:0xebad84, key:0xffad6e,
+      hemisphere:0xe2dbec, ambient:1.06, direct:2.9, water:0x5d8378
+    }, lowSun * .82);
+    const frame = tween(presets.night, warmDay, daylight);
+    if (degrees > -4) {
+      const height = Math.max(.024, Math.sin(elevation));
+      const horizontal = Math.cos(elevation);
+      frame.position = [10 * Math.sin(azimuth) * horizontal, 10 * height, -10 * Math.cos(azimuth) * horizontal];
+      frame.direct *= THREE.MathUtils.smoothstep(degrees, -2, 6);
+    }
+    renderLighting(frame);
+  }
+
   const seedAt = (x, z) => {
     const noise = Math.sin(x * 781.71 + z * 1231.53) * 10312.715;
     return noise - Math.floor(noise);
@@ -481,7 +500,7 @@ export function createLighting({ scene, renderer, hemisphere, sun, fill, water, 
   }
   apply('day');
   return {
-    addFacade, populateRoads, lightLandmark, addBaoshiTreeLights,
+    addFacade, populateRoads, lightLandmark, addBaoshiTreeLights, setSolar, apply,
     lightCanopies(material) {
       material.emissive.setHex(0xe3b383).lerp(material.color, .23);
       material.emissiveIntensity = 0;

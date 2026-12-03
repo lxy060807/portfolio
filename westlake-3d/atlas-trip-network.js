@@ -48,6 +48,16 @@ class MinHeap {
   }
 }
 
+function trace(previous, start, node) {
+  const edges = [];
+  for (let end = node; end !== start;) {
+    const edge = previous[end];
+    edges.push(edge);
+    end = edge.from;
+  }
+  return edges.reverse();
+}
+
 function search(graph, start, reached, costOf, maxCost = Infinity) {
   const best = new Float64Array(graph.length).fill(Infinity);
   const previous = new Array(graph.length);
@@ -57,15 +67,7 @@ function search(graph, start, reached, costOf, maxCost = Infinity) {
   while (queue.items.length) {
     const [node, cost] = queue.pop();
     if (cost !== best[node]) continue;
-    if (reached(node)) {
-      const edges = [];
-      for (let end = node; end !== start;) {
-        const edge = previous[end];
-        edges.push(edge);
-        end = edge.from;
-      }
-      return { node, edges: edges.reverse(), cost };
-    }
+    if (reached?.(node)) return { node, edges: trace(previous, start, node), cost };
     for (const edge of graph[node]) {
       const nextCost = cost + costOf(edge);
       if (nextCost >= best[edge.to] || nextCost > maxCost) continue;
@@ -74,7 +76,7 @@ function search(graph, start, reached, costOf, maxCost = Infinity) {
       queue.push(edge.to, nextCost);
     }
   }
-  return null;
+  return reached ? null : { best, previous };
 }
 
 function largestNetwork(graph, back) {
@@ -184,15 +186,22 @@ export function createTripNetwork(data) {
   const usableFoot = largestNetwork(walk, walkBack);
   const usableBike = largestNetwork(bike, bikeBack);
   const bikeEntries = new Map(), bikeExits = new Map();
-  function anchor(stop, incoming, outgoing) {
-    let node = -1, gap = 155;
+  function anchor(stop, incoming, outgoing, { maxDistance = 155, eligible } = {}) {
+    let node = -1, gap = maxDistance;
     for (const i of usableFoot) {
       const distance = metres(stop.c, vertices[i]);
       if (distance >= gap || (incoming && !walkBack[i].length) || (outgoing && !walk[i].length)) continue;
+      if (eligible && !eligible(vertices[i].slice(0, 2))) continue;
       node = i;
       gap = distance;
     }
     return node < 0 ? null : { node, gap };
+  }
+
+  function snapWalkingOrigin(coordinates, { maxDistance = 100, eligible } = {}) {
+    if (!Array.isArray(coordinates) || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) return null;
+    const point = anchor({ c:coordinates }, false, true, { maxDistance, eligible });
+    return point ? vertices[point.node].slice(0, 2) : null;
   }
 
   function walkCost(edge) {
@@ -347,5 +356,36 @@ export function createTripNetwork(data) {
     return { ...planItinerary([from, to], mode), from, to };
   }
 
-  return { plan, planItinerary, planVisit };
+  function walkingReach(origin, budget, destinations) {
+    const start = anchor({ c:origin }, false, true);
+    if (!start) return null;
+    const metresPerMinute = 70;
+    const entryMinutes = start.gap / metresPerMinute;
+    const { best, previous } = search(walk, start.node, null, walkCost, Math.max(0, budget - entryMinutes) * metresPerMinute);
+    const routes = new Map();
+    for (const { id, coordinates } of destinations) {
+      const end = anchor({ c:coordinates }, true, false);
+      if (!end || !Number.isFinite(best[end.node])) continue;
+      const minutes = entryMinutes + (best[end.node] + end.gap) / metresPerMinute;
+      if (minutes > budget) continue;
+      const edges = trace(previous, start.node, end.node);
+      routes.set(id, { minutes:Math.ceil(minutes), entry:vertices[start.node], exit:vertices[end.node],
+        coordinates:[vertices[start.node], ...edges.map(edge => vertices[edge.to])] });
+    }
+    const segments = [];
+    for (const [node, cost] of best.entries()) {
+      const startMinute = entryMinutes + cost / metresPerMinute;
+      if (startMinute >= budget) continue;
+      for (const edge of walk[node]) {
+        const endMinute = startMinute + walkCost(edge) / metresPerMinute;
+        const from = vertices[node], to = vertices[edge.to];
+        const t = Math.min(1, (budget - startMinute) / (endMinute - startMinute));
+        const finish = t === 1 ? to : [from[0] + t * (to[0] - from[0]), from[1] + t * (to[1] - from[1])];
+        segments.push({ from, to:finish, startMinute, endMinute:Math.min(budget, endMinute) });
+      }
+    }
+    return { entry:vertices[start.node], routes, segments };
+  }
+
+  return { plan, planItinerary, planVisit, walkingReach, snapWalkingOrigin };
 }
