@@ -2,16 +2,16 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#eef2ef"><meta name="description" content="西湖景区三维空间概念模型。旋转、缩放，探索湖岸、堤桥与山林。">
+<meta name="theme-color" content="#eef2ef"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
 <title>西湖 · 空间图志</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23245b4d'/%3E%3Cpath d='M6 22Q18 4 30 22M6 28Q20 22 34 28' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style-2df1eff663.css">
 <link rel="stylesheet" href="vendor/photoswipe.css">
 <link rel="stylesheet" href="gallery.css">
-<link rel="stylesheet" href="lightscape-00eb1faf7e.css">
+<link rel="stylesheet" href="lightscape-0c8a728d90.css">
 <meta name="atlas-map-data" content="terrain-362131569c.json">
 <link rel="preload" href="terrain-362131569c.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="app-PMI2WGIW.js">
+<link rel="modulepreload" href="app-I5QGA4D7.js">
 <link rel="modulepreload" href="map-ABLZVFFD.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -25,15 +25,13 @@
     }
   </script>
 </head>
-<body>
+<body data-atlas-view="home">
 <header>
   <a class="brand" href="./" aria-label="西湖空间图志首页"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 19c7-12 14-12 21 0M5 24c8-5 18-5 27-1M8 29c6-3 13-3 21-1"/></svg><span>西湖 · 空间图志</span></a>
   <span class="edition">WEST LAKE / SPATIAL ATLAS</span>
   <div class="header-actions">
     <div id="mobile-search-slot"></div>
-    <button id="lightscape-open" type="button" aria-label="西湖光景" aria-controls="lightscape-dock" aria-expanded="false" disabled>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M5 20h14m-12-4a5 5 0 0 1 10 0M12 4v3M4.4 8.4l2 2m13.2-2-2 2"/></svg><span class="lightscape-entry-wide">西湖光景</span><span class="lightscape-entry-compact">光景</span>
-    </button>
+    <button id="lightscape-map-entry" type="button" aria-controls="lightscape-dock" aria-expanded="false" disabled>附近打卡</button>
     <div class="scene-switcher">
       <button id="scene-options" type="button" aria-label="场景，当前白天" title="切换场景" aria-controls="lighting-options" aria-expanded="false">
         <svg class="scene-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2m7.1.9-1.4 1.4M22 12h-2M4 12H2m3-7.1 1.4 1.4M8 14a5 5 0 1 1 8-5"/><path d="M8.5 20h9a3.5 3.5 0 1 0-.7-6.9A4.2 4.2 0 0 0 9 15a2.6 2.6 0 1 0-.5 5Z"/></svg>
@@ -65,11 +63,20 @@
 </aside>
 <section id="stage" aria-label="西湖三维场景">
 <canvas id="scene" tabindex="0" aria-label="可交互的西湖三维模型。拖动旋转，滚轮或双指缩放；也可使用视角和缩放按钮。"></canvas>
+<section id="nearby-home" aria-labelledby="nearby-home-title">
+  <h1 id="nearby-home-title">西湖哪里适合拍照？</h1>
+  <p>按步行时间和光线推荐，附实拍和建议拍摄时间。</p>
+  <button id="lightscape-open" type="button" aria-controls="lightscape-dock" aria-expanded="false" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>查找附近最佳打卡点</span>
+  </button>
+  <p id="nearby-home-status" role="status" hidden></p>
+  <a id="nearby-full-map" href="?view=map">浏览完整地图<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a>
+</section>
 <div class="stage-top"><div class="segmented" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg></button></div><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
 <div id="labels" aria-label="地图景点"></div>
 <section id="lightscape-heading" aria-labelledby="lightscape-title" hidden>
-  <div class="lightscape-context"><h1 id="lightscape-title" tabindex="-1">西湖光景</h1><span aria-hidden="true" class="lightscape-context-dot"></span><p id="lightscape-sky-label">光照模拟</p></div>
-  <div class="lightscape-map-actions"><button id="lightscape-directory" type="button" aria-label="景点目录" aria-haspopup="dialog" title="景点目录"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>景点</span></button><button id="lightscape-close" type="button" aria-label="返回西湖地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="lightscape-context"><h1 id="lightscape-title" tabindex="-1">附近最佳打卡点</h1></div>
+  <div class="lightscape-map-actions"><button id="lightscape-close" type="button" aria-label="返回首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 </section>
 <div id="lightscape-map-controls" role="group" aria-label="地图视角" hidden>
   <button id="lightscape-zoom-in" type="button" aria-label="放大地图" title="放大地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -87,12 +94,8 @@
 <section id="lightscape-dock" aria-label="出发时间和附近机位" hidden>
   <button id="lightscape-grip" type="button" aria-label="展开机位详情" aria-expanded="false" aria-controls="lightscape-spot-body lightscape-photo" hidden></button>
   <div class="lightscape-console" id="lightscape-settings">
-    <button id="lightscape-settings-toggle" type="button" aria-expanded="false" aria-controls="lightscape-settings-fields"><span id="lightscape-settings-summary">出发设置</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14M9 5v6m6 2v6"/></svg></button>
-    <div id="lightscape-moments" role="group" aria-label="取景时段">
-        <button type="button" data-moment="dawn">日出</button>
-        <button type="button" data-moment="sunset">日落</button>
-        <button type="button" data-moment="island" aria-pressed="false">上岛</button>
-    </div>
+    <button id="lightscape-settings-toggle" type="button" aria-expanded="false" aria-controls="lightscape-settings-fields"><span id="lightscape-settings-summary">出发设置</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+    <button id="lightscape-locate" type="button" aria-label="用我的位置查找附近机位"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>用我的位置</span></button>
     <div id="lightscape-settings-fields">
     <div class="lightscape-controls">
       <div class="lightscape-origin-field">
@@ -110,7 +113,6 @@
           <option value="guozhuang-garden">湖西郭庄</option>
         </select>
       </div>
-      <button id="lightscape-locate" type="button" title="使用当前位置" aria-label="使用当前位置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="2"/></svg></button>
       <label>到访日期<input type="date" id="lightscape-date" required></label>
     </div>
     <div class="lightscape-time-label">
@@ -123,26 +125,35 @@
       <div aria-hidden="true"><span id="lightscape-sunrise"></span><span id="lightscape-sunset"></span></div>
     </div>
     <div class="lightscape-choices">
-      <div id="lightscape-budget" role="group" aria-label="可用时间">
+      <span id="lightscape-budget-label">步行范围</span>
+      <div id="lightscape-budget" role="group" aria-labelledby="lightscape-budget-label">
         <button type="button" data-budget="15" aria-pressed="false">15 分</button>
         <button type="button" data-budget="30" aria-pressed="true">30 分</button>
         <button type="button" data-budget="60" aria-pressed="false">60 分</button>
       </div>
     </div>
-    <p id="lightscape-feedback" role="status" hidden></p>
+    <div class="lightscape-extra-controls">
+      <div id="lightscape-moments" role="group" aria-label="取景时段">
+        <button type="button" data-moment="dawn">日出</button>
+        <button type="button" data-moment="sunset">日落</button>
+        <button type="button" data-moment="island" aria-pressed="false">上岛</button>
+      </div>
+      <button id="lightscape-directory" type="button" aria-haspopup="dialog">全部景点</button>
     </div>
+    </div>
+    <p id="lightscape-feedback" role="status" hidden></p>
   </div>
   <article class="lightscape-spot" aria-labelledby="lightscape-spot-title">
-    <p id="lightscape-panel-status" role="status" hidden>正在计算附近机位…</p>
+    <p id="lightscape-panel-status" role="status" hidden>正在查找附近打卡点…</p>
     <section id="lightscape-explore" aria-label="步行可达的附近机位" hidden>
       <div class="lightscape-explore-heading">
         <h2 id="lightscape-explore-count" tabindex="-1"></h2>
         <button id="lightscape-only-fit" type="button" aria-pressed="false" aria-label="只看宜拍机位">宜拍</button>
-        <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">筛选</button>
+        <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">查看全部</button>
         <button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lightscape-detail-back">附近机位</span></button>
       </div>
       <div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
-      <div id="lightscape-explore-empty" hidden><span>当前没有匹配的机位</span><button id="lightscape-clear-filter" type="button">清除筛选</button></div>
+      <div id="lightscape-explore-empty" hidden><span id="lightscape-empty-message"></span><button id="lightscape-clear-filter" type="button">清除筛选</button><button id="lightscape-adjust-empty" type="button">更改出发设置</button></div>
     </section>
     <figure id="lightscape-photo" role="group" hidden>
       <div class="gallery-stage">
@@ -420,5 +431,5 @@
     <input id="lightscape-share-link" type="text" aria-label="拍摄计划链接" aria-describedby="lightscape-share-help" readonly>
   </form>
 </dialog>
-<script type="module" src="app-PMI2WGIW.js"></script>
+<script type="module" src="app-I5QGA4D7.js"></script>
 </body></html>
