@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="style-2df1eff663.css">
 <link rel="stylesheet" href="vendor/photoswipe.css">
 <link rel="stylesheet" href="gallery.css">
-<link rel="stylesheet" href="lightscape-75a6f25481.css">
+<link rel="stylesheet" href="lightscape-00eb1faf7e.css">
 <meta name="atlas-map-data" content="terrain-362131569c.json">
 <link rel="preload" href="terrain-362131569c.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="app-ZLLV5DWI.js">
+<link rel="modulepreload" href="app-PMI2WGIW.js">
 <link rel="modulepreload" href="map-ABLZVFFD.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -85,6 +85,7 @@
 <div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
 <div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-photo-key" hidden>宜拍</span><span id="lightscape-route-key" hidden>步行路线</span></div>
 <section id="lightscape-dock" aria-label="出发时间和附近机位" hidden>
+  <button id="lightscape-grip" type="button" aria-label="展开机位详情" aria-expanded="false" aria-controls="lightscape-spot-body lightscape-photo" hidden></button>
   <div class="lightscape-console" id="lightscape-settings">
     <button id="lightscape-settings-toggle" type="button" aria-expanded="false" aria-controls="lightscape-settings-fields"><span id="lightscape-settings-summary">出发设置</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14M9 5v6m6 2v6"/></svg></button>
     <div id="lightscape-moments" role="group" aria-label="取景时段">
@@ -146,7 +147,7 @@
     <figure id="lightscape-photo" role="group" hidden>
       <div class="gallery-stage">
         <div class="gallery-viewport"><div class="gallery-track"></div></div>
-        <button class="gallery-control gallery-step gallery-previous" type="button" aria-label="上一张照片">
+        <button class="gallery-control gallery-step gallery-previous" type="button" aria-label="上一张照片" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
         </button>
         <button class="gallery-control gallery-step gallery-next" type="button" aria-label="下一张照片">
@@ -419,5 +420,5 @@
     <input id="lightscape-share-link" type="text" aria-label="拍摄计划链接" aria-describedby="lightscape-share-help" readonly>
   </form>
 </dialog>
-<script type="module" src="app-ZLLV5DWI.js"></script>
+<script type="module" src="app-PMI2WGIW.js"></script>
 </body></html>
