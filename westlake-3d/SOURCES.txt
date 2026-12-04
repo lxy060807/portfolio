@@ -147,6 +147,17 @@ https://www.openstreetmap.org/copyright
 
 Distant terrain: the low-angle web view extends the Copernicus surface model to 120.004–120.278° E and 30.153–30.380° N. The same GLO-30 block supplies the resampled westlake-horizon.json grid. Its low-detail terrain and atmospheric rendering provide visual context beyond the mapped streets.
 
+Night lighting:
+This product was made utilizing VIIRS Nighttime Lights (VNL V2.2) data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines. The 2025 annual masked average radiance grid (15 arc-seconds, CC BY 4.0) is cropped and rounded to 0.1 nW/cm²/sr for the atlas. The browser interpolates those values to guide relative district brightness. Individual streetlamps and windows are simulated on mapped roads and footprints.
+https://eogdata.mines.edu/products/vnl/
+https://doi.org/10.3390/rs13050922
+COG mirror: https://data-geo.baobabtech.app/vnl/v22/2025/average_masked.tif
+
+Scenic illumination follows the coverage reported by the West Lake night lighting restoration and the Baoshi Mountain and Beishan Street project. The scene represents an evening with scenic lighting enabled. The positions of woodland light pools, fixture output, and water reflections are illustrative. Chenghuang Pavilion is a simplified representation at its mapped site, scaled to the 41.6 m height reported by Hangzhou Landscape Architecture Design Institute.
+https://paper.people.com.cn/rmrb/html/2023-09/12/nw.D110000renmrb_20230912_8-15.htm
+https://sdj.alighting.com/Project/show/2084.html
+https://www.hzyly.com/mobile/case-show.aspx?id=534
+
 Genshan Canal Park: the pond outline is OpenStreetMap way 512755466. The dashed links between Tiesha River, the park pond and the Grand Canal indicate the sluice connections documented in the local environmental assessment. Their alignment is schematic.
 https://www.openstreetmap.org/way/512755466
 https://epb.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=7aebf6dfbc064f64a72e9c7044e36e67.pdf#page=24
