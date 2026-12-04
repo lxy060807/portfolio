@@ -170,7 +170,10 @@ Three Pools layout and stone pagoda survey: https://whc.unesco.org/uploads/nomin
 
 Modeling notes:
 Local equirectangular projection centred at 120.142° E, 30.248° N. One browser scene unit equals 1 km. Blender export is converted to metres.
-Sourced heights and floor counts are used where available. Floor counts use a 3 m per floor conversion, and missing building heights are represented at 5.5 m. Landmark towers and rocks use simplified geometry. Vegetation is illustrative.
+The web model uses recorded building heights and floor counts first. Floor counts use a 3 m per floor conversion. Gaps are supplemented with the Hangzhou 2023 band of Papini, Rao and Egger's Building Volume Panel of 106 Chinese Cities (Harvard Dataverse V4.1, CC0 1.0). The roughly 10 m Sentinel-based height estimates are sampled inside the corresponding footprints and rounded to the nearest half metre. The remaining heights use the smaller span of the footprint. Wall finishes, window patterns and selected sloping roofs are modeled indications. Landmark towers and rocks use simplified geometry. Vegetation is illustrative.
+https://doi.org/10.7910/DVN/3LTFEW
+https://doi.org/10.1038/s41597-025-05971-0
+The height supplement is distributed separately as building-height-estimates.json and can be reproduced with scripts/build-building-heights.py.
 The modeled extent is the lake and nearby neighborhoods within the dataset bounding box, not the entire administratively defined scenic area. The model is not for navigation or engineering measurement.
 
 Rendering library:
