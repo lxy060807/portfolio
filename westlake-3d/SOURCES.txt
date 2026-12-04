@@ -149,6 +149,16 @@ Distant terrain: the web view extends the Copernicus surface model to 120.004–
 Distant waterways, arterial roads, land use and selected building footprints use the same OpenFreeMap snapshot as the surrounding map (z13 tiles x 6826–6832, y 3369–3375). Near and far water overlap at the join. Distant building heights are visual estimates, and the low-detail layers fade towards the outer extent.
 Build the derived layer with scripts/build-atlas-horizon.py and the cached tiles listed above.
 
+Woodland rendering:
+The terrain uses photographed surface materials for mossy leaf litter, weathered rock and bark, compressed for the web. Material coverage is blended using the original terrain slope, parks and mapped woodland. Relief affects shading. Trees retain their placement, with modeled understory added within established woodland. The sun-shadow coverage tightens as the viewer approaches the terrain.
+Forest Leaves 02, Rock Pitted Mossy and Bark Brown 01 by Poly Haven, CC0 1.0.
+https://polyhaven.com/a/forest_leaves_02
+https://polyhaven.com/a/rock_pitted_mossy
+https://polyhaven.com/a/bark_brown_01
+Green healthy seamless vegetation leaves foliage dense hedge shrub texture by Sisters.seamless, CC0 1.0. The foliage colour and derived relief maps are adapted from this image.
+https://commons.wikimedia.org/wiki/File:Green_healthy_seamless_vegetation_leaves_foliage_dense_hedge_shrub_texture.jpg
+The scans represent surface appearance. They are not surveys of the West Lake rock, bark or individual trees. Rebuild the web textures with scripts/build-nature-textures.py.
+
 Night lighting:
 This product was made utilizing VIIRS Nighttime Lights (VNL V2.2) data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines. The 2025 annual masked average radiance grid (15 arc-seconds, CC BY 4.0) is cropped and rounded to 0.1 nW/cm²/sr for the atlas. The browser interpolates those values to guide relative district brightness. Individual streetlamps and windows are simulated on mapped roads and footprints.
 https://eogdata.mines.edu/products/vnl/
