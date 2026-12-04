@@ -174,6 +174,31 @@ The web model uses recorded building heights and floor counts first. Floor count
 https://doi.org/10.7910/DVN/3LTFEW
 https://doi.org/10.1038/s41597-025-05971-0
 The height supplement is distributed separately as building-height-estimates.json and can be reproduced with scripts/build-building-heights.py.
+
+Custom architecture:
+The browser models six complexes individually. The mapped plan outlines from OpenStreetMap are identified by way number in atlas-major-footprints.js. Simplified parts include facade articulation, canopies, plaza paving, stepped roof shapes, and the approximate placement of the two Hangzhou Center shafts inside their mapped podium. The models depict exterior architectural features at map scale.
+Huanglong: stadium multipolygon and venue plans, structural drawings, and post-renovation documentation for the two 85 m pylons, east/west canopies, pitch, tracks, gymnasium, and aquatic hall.
+https://www.openstreetmap.org/relation/57180
+https://ptmc.tongji.edu.cn/yyljs/article/pdf/200104X004
+https://www.hangzhou2022.cn/xwzx/jdxw/ttxw/202208/t20220809_51541.shtml
+https://www.hangzhou2022.cn/xwzx/jdxw/ttxw/202204/t20220412_47438.shtml
+West Lake Cultural Square: the curved cultural ensemble and the 170 m, 41-storey Zhejiang Global Center on its mapped tower footprint.
+https://www.ziad.cn/product/14.html
+https://www.openstreetmap.org/way/586065223
+Hangzhou Center: two 130 m towers and their podium.
+https://www.gpchicago.com/architecture/four-seasons-hotel-hangzhou-hangzhou-center/
+https://www.rlb.com/asia/projects/hangzhou-centre/
+Zhejiang Exhibition Hall: the mapped footprint and photographed south elevation. Zhejiang Library: the Shuguang Road branch and entrance references from the architect. Hubin in77: modeled A, C1–C3, D, and E footprints, with a simplified representation of street-facing finishes.
+https://www.openstreetmap.org/way/27752370
+https://www.ziad.cn/product/217.html
+https://www.shzsun.com/news_show.php?id=23
+
+Custom architecture photos (resized for the atlas, CC BY-SA 4.0):
+Huanglong Sports Center Stadium, Feb 2025.jpg — Damingsama: https://commons.wikimedia.org/wiki/File:Huanglong_Sports_Center_Stadium,_Feb_2025.jpg
+Westlake Cultural Square, Hangzhou.jpg — 钉钉: https://commons.wikimedia.org/wiki/File:Westlake_Cultural_Square,_Hangzhou.jpg
+Hangzhou Center Mall Central Square, China, 2024-03-31.jpg — Benteds: https://commons.wikimedia.org/wiki/File:Hangzhou_Center_Mall_Central_Square,_China,_2024-03-31.jpg
+Zhejiang Exhibition Hall 01 2017-02.jpg — 猫猫的日记本: https://commons.wikimedia.org/wiki/File:Zhejiang_Exhibition_Hall_01_2017-02.jpg
+201810 Hubin Intime Mall Section A&D.jpg — Simon Wade: https://commons.wikimedia.org/wiki/File:201810_Hubin_Intime_Mall_Section_A%26D.jpg
 The modeled extent is the lake and nearby neighborhoods within the dataset bounding box, not the entire administratively defined scenic area. The model is not for navigation or engineering measurement.
 
 Rendering library:
