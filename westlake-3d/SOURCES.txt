@@ -145,6 +145,8 @@ https://openmaptiles.org/
 https://openmaptiles.org/docs/schema/#waterway
 https://www.openstreetmap.org/copyright
 
+Distant terrain: the low-angle web view extends the Copernicus surface model to 120.004–120.278° E and 30.153–30.380° N. The same GLO-30 block supplies the resampled westlake-horizon.json grid. Its low-detail terrain and atmospheric rendering provide visual context beyond the mapped streets.
+
 Genshan Canal Park: the pond outline is OpenStreetMap way 512755466. The dashed links between Tiesha River, the park pond and the Grand Canal indicate the sluice connections documented in the local environmental assessment. Their alignment is schematic.
 https://www.openstreetmap.org/way/512755466
 https://epb.hangzhou.gov.cn/module/download/downfile.jsp?classid=0&filename=7aebf6dfbc064f64a72e9c7044e36e67.pdf#page=24
