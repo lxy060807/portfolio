@@ -159,6 +159,12 @@ Green healthy seamless vegetation leaves foliage dense hedge shrub texture by Si
 https://commons.wikimedia.org/wiki/File:Green_healthy_seamless_vegetation_leaves_foliage_dense_hedge_shrub_texture.jpg
 The scans represent surface appearance. They are not surveys of the West Lake rock, bark or individual trees. Rebuild the web textures with scripts/build-nature-textures.py.
 
+Sky and screen-space lighting:
+The web sky approximates Rayleigh and aerosol scattering using solar direction, airmass and phase functions. Two procedural cloud layers respond to the scene's sun direction and weather, and the horizon blends into the terrain fog. The model is based on the rendering principles described by Bruneton and Neyret. It does not use their precomputed scattering tables or depict measured clouds.
+https://diglib.eg.org/items/0af15b7c-795a-4cca-97d3-4cc9b99126e4
+The interactive renderer traces reflected rays and short contact-shadow rays against the current view's depth buffer. Visible shoreline features can reflect in the lake, with atmospheric reflection as the fallback outside the traced view. Mobile uses a smaller render target and fewer ray steps. Flat view and browsers without the required floating-point render target use the standard renderer.
+https://registry.khronos.org/webgl/extensions/EXT_color_buffer_float/
+
 Night lighting:
 This product was made utilizing VIIRS Nighttime Lights (VNL V2.2) data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines. The 2025 annual masked average radiance grid (15 arc-seconds, CC BY 4.0) is cropped and rounded to 0.1 nW/cm²/sr for the atlas. The browser interpolates those values to guide relative district brightness. Individual streetlamps and windows are simulated on mapped roads and footprints.
 https://eogdata.mines.edu/products/vnl/
