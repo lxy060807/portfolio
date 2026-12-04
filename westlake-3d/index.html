@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="style-2df1eff663.css">
 <link rel="stylesheet" href="vendor/photoswipe.css">
 <link rel="stylesheet" href="gallery.css">
-<link rel="stylesheet" href="lightscape-0c8a728d90.css">
+<link rel="stylesheet" href="lightscape-748feaa63f.css">
 <meta name="atlas-map-data" content="terrain-362131569c.json">
 <link rel="preload" href="terrain-362131569c.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="app-I5QGA4D7.js">
+<link rel="modulepreload" href="app-XRHLSG5N.js">
 <link rel="modulepreload" href="map-ABLZVFFD.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -152,6 +152,10 @@
         <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">查看全部</button>
         <button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lightscape-detail-back">附近机位</span></button>
       </div>
+      <div id="lightscape-time-guide" hidden>
+        <p id="lightscape-time-guide-note" role="status"></p>
+        <button id="lightscape-time-guide-action" type="button"></button>
+      </div>
       <div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
       <div id="lightscape-explore-empty" hidden><span id="lightscape-empty-message"></span><button id="lightscape-clear-filter" type="button">清除筛选</button><button id="lightscape-adjust-empty" type="button">更改出发设置</button></div>
     </section>
@@ -180,8 +184,7 @@
       <div class="lightscape-spot-actions">
         <button id="lightscape-route" type="button" aria-expanded="false" aria-controls="lightscape-route-detail" hidden>看步行路线</button>
         <button id="lightscape-edit-route" type="button" aria-expanded="false" aria-controls="lightscape-settings" hidden>调整出发</button>
-        <button id="lightscape-later" type="button" hidden>看稍后的机位</button>
-        <button id="lightscape-go-at" type="button" hidden></button>
+        <button id="lightscape-later" type="button" hidden></button>
         <button id="lightscape-back-to-results" type="button" aria-haspopup="dialog" hidden>返回结果</button>
         <button id="lightscape-recommend" type="button" hidden>回推荐</button>
         <a id="lightscape-evidence" target="_blank" rel="noopener" hidden>取景参考</a>
@@ -431,5 +434,5 @@
     <input id="lightscape-share-link" type="text" aria-label="拍摄计划链接" aria-describedby="lightscape-share-help" readonly>
   </form>
 </dialog>
-<script type="module" src="app-I5QGA4D7.js"></script>
+<script type="module" src="app-XRHLSG5N.js"></script>
 </body></html>
