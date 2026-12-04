@@ -176,7 +176,7 @@ https://doi.org/10.1038/s41597-025-05971-0
 The height supplement is distributed separately as building-height-estimates.json and can be reproduced with scripts/build-building-heights.py.
 
 Custom architecture:
-The browser models six complexes individually. The mapped plan outlines from OpenStreetMap are identified by way number in atlas-major-footprints.js. Simplified parts include facade articulation, canopies, plaza paving, stepped roof shapes, and the approximate placement of the two Hangzhou Center shafts inside their mapped podium. The models depict exterior architectural features at map scale.
+The browser models 24 complexes individually. The original six use OpenStreetMap plan outlines identified by way number in atlas-major-footprints.js. The other 18 use 39 named or spatially matched Overture footprint IDs recorded in atlas-architecture-additions.js, cross-checked with OpenStreetMap and the linked venue or design references. Roof profiles, facade details and heights without published dimensions are simplified estimates for the map scale.
 Huanglong: stadium multipolygon and venue plans, structural drawings, and post-renovation documentation for the two 85 m pylons, east/west canopies, pitch, tracks, gymnasium, and aquatic hall.
 https://www.openstreetmap.org/relation/57180
 https://ptmc.tongji.edu.cn/yyljs/article/pdf/200104X004
@@ -192,13 +192,22 @@ Zhejiang Exhibition Hall: the mapped footprint and photographed south elevation.
 https://www.openstreetmap.org/way/27752370
 https://www.ziad.cn/product/217.html
 https://www.shzsun.com/news_show.php?id=23
+Hangzhou Gymnasium: saddle roof and its documented 80 m span. Zhejiang Art Museum: main exhibition building and folded roof. Wenlan Pavilion: site and principal buildings of the book repository. The map cards link to further references for individual sites.
+https://www.hangzhou2022.cn/sssg/sscg/202203/t20220330_46245.shtml
+https://www.zjskw.gov.cn/art/2021/9/14/art_1229556895_59199.html
+https://wbdl.hzwbzx.cn/house?id=14
 
-Custom architecture photos (resized for the atlas, CC BY-SA 4.0):
+Custom architecture photos (resized for the atlas, CC BY-SA 4.0 unless marked otherwise):
 Huanglong Sports Center Stadium, Feb 2025.jpg — Damingsama: https://commons.wikimedia.org/wiki/File:Huanglong_Sports_Center_Stadium,_Feb_2025.jpg
 Westlake Cultural Square, Hangzhou.jpg — 钉钉: https://commons.wikimedia.org/wiki/File:Westlake_Cultural_Square,_Hangzhou.jpg
 Hangzhou Center Mall Central Square, China, 2024-03-31.jpg — Benteds: https://commons.wikimedia.org/wiki/File:Hangzhou_Center_Mall_Central_Square,_China,_2024-03-31.jpg
 Zhejiang Exhibition Hall 01 2017-02.jpg — 猫猫的日记本: https://commons.wikimedia.org/wiki/File:Zhejiang_Exhibition_Hall_01_2017-02.jpg
 201810 Hubin Intime Mall Section A&D.jpg — Simon Wade: https://commons.wikimedia.org/wiki/File:201810_Hubin_Intime_Mall_Section_A%26D.jpg
+Hangzhou Gymnasium.JPG and Hangzhou Gymnasium 01.JPG — Huandy618, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Hangzhou_Gymnasium.JPG and https://commons.wikimedia.org/wiki/File:Hangzhou_Gymnasium_01.JPG
+Zhejiang Art Museum 02.jpg and Zhejiang Art Museum 03.jpg — Huandy618: https://commons.wikimedia.org/wiki/File:Zhejiang_Art_Museum_02.jpg and https://commons.wikimedia.org/wiki/File:Zhejiang_Art_Museum_03.jpg
+Hangzhou Wenlan Ge 2014.09.28 09-44-02.jpg — Zhangzhugang, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Hangzhou_Wenlan_Ge_2014.09.28_09-44-02.jpg
+Wenlan Pavilion, Hangzhou, 2015-03-22 07.jpg — Siyuwj: https://commons.wikimedia.org/wiki/File:Wenlan_Pavilion,_Hangzhou,_2015-03-22_07.jpg
+20260924 Zhejiang Shengli Juyuan.jpg — Yumeto: https://commons.wikimedia.org/wiki/File:20260924_Zhejiang_Shengli_Juyuan.jpg
 The modeled extent is the lake and nearby neighborhoods within the dataset bounding box, not the entire administratively defined scenic area. The model is not for navigation or engineering measurement.
 
 Rendering library:
