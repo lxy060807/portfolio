@@ -132,6 +132,17 @@ Copernicus DEM GLO-30 Public (COP-DEM_GLO-30-DGED), 2021 release.
 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 Produced using Copernicus WorldDEM-30. The supplied 161×161 DSM grid is smoothed for display; vertical exaggeration is 1.8×. Water is visually flattened. DSM includes some building and canopy heights. No survey accuracy is claimed.
 
+Expanded web map context:
+The web model extends to 120.0944–120.1896° E and 30.2018–30.2942° N. The central 161×161 grid is retained inside the 225×225 terrain. Exterior elevations come from Copernicus DEM GLO-30 Public, accessed on 2026-12-04. The boundary samples transition to the existing grid along the join.
+https://registry.opendata.aws/copernicus-dem/
+Source tile: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N30_00_E120_00_DEM/Copernicus_DSM_COG_10_N30_00_E120_00_DEM.tif
+Preparation inputs: TIFF header saved as data/outer-dem.tif, COG bytes 33455075–36606017 saved as data/outer-dem-tile-8.bin, and the nine z13 vector tiles at x 6828–6830, y 3372–3374 saved as data/map-context-13-{x}-{y}.pbf.
+Exterior roads, lowland water and woodland are clipped from the OpenFreeMap 20261122_124456_pt snapshot, built with © OpenMapTiles using OpenStreetMap data under ODbL 1.0. The derived exterior data is available in westlake-context.json. Nearby walking recommendations use the existing core-area route network.
+https://tiles.openfreemap.org/planet/20261122_124456_pt/{z}/{x}/{y}.pbf
+https://openfreemap.org/quick_start/
+https://openmaptiles.org/
+https://www.openstreetmap.org/copyright
+
 Causeways and stone pagodas:
 Su and Bai Causeway centre lines and bridge way references use OpenStreetMap. Way IDs are recorded in atlas-waterfront.js. The bridge cores, approaches, revetments and planting are simplified to fit the atlas; individual railings and trees are representative.
 Su Causeway heritage record: https://z.hangzhou.com.cn/011xhsy/content/2011-06/21/content_3772923.htm
