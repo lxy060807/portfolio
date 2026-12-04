@@ -145,7 +145,9 @@ https://openmaptiles.org/
 https://openmaptiles.org/docs/schema/#waterway
 https://www.openstreetmap.org/copyright
 
-Distant terrain: the low-angle web view extends the Copernicus surface model to 120.004–120.278° E and 30.153–30.380° N. The same GLO-30 block supplies the resampled westlake-horizon.json grid. Its low-detail terrain and atmospheric rendering provide visual context beyond the mapped streets.
+Distant terrain: the web view extends the Copernicus surface model to 120.004–120.278° E and 30.153–30.380° N. The same GLO-30 block supplies the resampled westlake-horizon.json grid. Elevations, colours and normals interpolate at the inner join.
+Distant waterways, arterial roads, land use and selected building footprints use the same OpenFreeMap snapshot as the surrounding map (z13 tiles x 6826–6832, y 3369–3375). Near and far water overlap at the join. Distant building heights are visual estimates, and the low-detail layers fade towards the outer extent.
+Build the derived layer with scripts/build-atlas-horizon.py and the cached tiles listed above.
 
 Night lighting:
 This product was made utilizing VIIRS Nighttime Lights (VNL V2.2) data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines. The 2025 annual masked average radiance grid (15 arc-seconds, CC BY 4.0) is cropped and rounded to 0.1 nW/cm²/sr for the atlas. The browser interpolates those values to guide relative district brightness. Individual streetlamps and windows are simulated on mapped roads and footprints.
