@@ -10,13 +10,14 @@
 <link rel="stylesheet" href="gallery.css">
 <link rel="stylesheet" href="lightscape-da7fd2f38b.css">
 <link rel="stylesheet" href="edition-125a888999.css">
-<link rel="stylesheet" href="checkin-d2ed59f0f6.css">
+<link rel="stylesheet" href="checkin-1483390ac0.css">
 <link id="atlas-context-data" rel="preload" href="westlake-context-8236bad539.json" data-buildings="context-building-footprints-e787047efe.json" as="fetch" crossorigin fetchpriority="low">
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
+<meta name="atlas-checkin-data" content="checkin-spots-b48cf88156.json">
 <meta name="atlas-map-data" content="terrain-362131569c.json">
 <link rel="preload" href="terrain-362131569c.json" as="fetch" crossorigin>
-<link rel="modulepreload" href="app-Q3FB4UJN.js">
+<link rel="modulepreload" href="app-5QODX7CM.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -86,11 +87,11 @@
   <p id="nearby-home-status" role="status" hidden></p>
   <a id="nearby-full-map" href="?view=map">浏览完整地图<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a>
 </section>
-<div class="stage-top"><div class="segmented" role="group" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg><span>湖畔</span></button></div><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
+<div class="stage-top"><div class="segmented" role="group" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg><span>湖畔</span></button></div><button id="checkin-map-directory" class="surface" type="button" aria-haspopup="dialog">全图点位</button><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
 <div id="labels" aria-label="地图景点"></div>
 <section id="lightscape-heading" aria-labelledby="lightscape-title" hidden>
   <div class="lightscape-context"><h1 id="lightscape-title" tabindex="-1">附近最佳打卡点</h1></div>
-  <div class="lightscape-map-actions"><button id="lightscape-close" type="button" aria-label="返回首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="lightscape-map-actions"><button id="lightscape-directory" type="button" aria-haspopup="dialog">全图点位</button><button id="lightscape-close" type="button" aria-label="返回首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 </section>
 <div id="lightscape-map-controls" role="group" aria-label="地图视角" hidden>
   <button id="lightscape-zoom-in" type="button" aria-label="放大地图" title="放大地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
@@ -102,7 +103,7 @@
   <span id="lightscape-destination-marker" class="lightscape-destination-marker"></span>
   <span id="lightscape-route-end" class="lightscape-route-end" hidden>步道接入点</span>
 </div>
-<div id="lightscape-explore-pins" role="group" aria-label="附近可步行机位" hidden></div>
+<div id="lightscape-explore-pins" role="group" aria-label="附近可达机位" hidden></div><div id="lightscape-catalogue-pins" role="group" aria-label="全图打卡点" hidden></div>
 <div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
 <div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-photo-key" hidden>宜拍</span><span id="lightscape-route-key" hidden>步行路线</span></div>
 <section id="lightscape-dock" aria-label="出发时间和附近机位" hidden>
@@ -164,7 +165,7 @@
         <button type="button" data-moment="sunset">日落</button>
         <button type="button" data-moment="island" aria-pressed="false">上岛</button>
       </div>
-      <button id="lightscape-directory" type="button" aria-haspopup="dialog">全部景点</button>
+      
     </div>
     </div>
     <p id="lightscape-feedback" role="status" hidden></p>
@@ -207,7 +208,7 @@
       <p id="lightscape-spot-time" role="status"></p>
       <p id="lightscape-condition"></p>
       <p id="lightscape-weather" hidden></p>
-      <div class="lightscape-spot-actions">
+      <div class="lightscape-spot-actions"><button id="lightscape-catalogue-back" type="button" hidden>返回附近搜索</button>
         <button id="lightscape-route" type="button" aria-expanded="false" aria-controls="lightscape-route-detail" hidden>看步行路线</button>
         <button id="lightscape-edit-route" type="button" aria-expanded="false" aria-controls="lightscape-settings" hidden>调整出发</button>
         <button id="lightscape-later" type="button" hidden></button>
@@ -434,7 +435,7 @@
   <div class="checkin-directory-head"><h2 id="checkin-directory-title">西湖景点目录</h2><button id="checkin-directory-close" type="button" aria-label="关闭景点目录">关闭</button></div>
   <div class="checkin-directory-toolbar">
     <div class="checkin-directory-scope" role="group" aria-label="搜索范围">
-      <button type="button" data-checkin-scope="reachable" aria-pressed="false">步行可达</button>
+      <button type="button" data-checkin-scope="reachable" aria-pressed="false">范围内可达</button>
       <button type="button" data-checkin-scope="all" aria-pressed="true">全部点位</button>
     </div>
     <button id="checkin-directory-clear" type="button" hidden>清除筛选</button>
@@ -464,5 +465,5 @@
     <input id="lightscape-share-link" type="text" aria-label="拍摄计划链接" aria-describedby="lightscape-share-help" readonly>
   </form>
 </dialog>
-<script type="module" src="app-Q3FB4UJN.js"></script>
+<script type="module" src="app-5QODX7CM.js"></script>
 </body></html>
