@@ -228,6 +228,15 @@ Zhejiang Art Museum 02.jpg and Zhejiang Art Museum 03.jpg — Huandy618: https:/
 Hangzhou Wenlan Ge 2014.09.28 09-44-02.jpg — Zhangzhugang, CC BY-SA 3.0: https://commons.wikimedia.org/wiki/File:Hangzhou_Wenlan_Ge_2014.09.28_09-44-02.jpg
 Wenlan Pavilion, Hangzhou, 2015-03-22 07.jpg — Siyuwj: https://commons.wikimedia.org/wiki/File:Wenlan_Pavilion,_Hangzhou,_2015-03-22_07.jpg
 20260924 Zhejiang Shengli Juyuan.jpg — Yumeto: https://commons.wikimedia.org/wiki/File:20260924_Zhejiang_Shengli_Juyuan.jpg
+Additional check-in photos (resized and compressed to WebP, CC BY-SA 4.0):
+Orioles Singing in the Willows 2025.06.jpg — Shujianyang: https://commons.wikimedia.org/wiki/File:Orioles_Singing_in_the_Willows_2025.06.jpg
+20241018 Tomb of Yu Qian.jpg — Yumeto: https://commons.wikimedia.org/wiki/File:20241018_Tomb_of_Yu_Qian.jpg
+Archway of the Tomb of Yu Qian.jpg — CatOnMars: https://commons.wikimedia.org/wiki/File:Archway_of_the_Tomb_of_Yu_Qian.jpg
+Former Residence of Hu Xueyan 20240729 134858.jpg — HoweyYuan: https://commons.wikimedia.org/wiki/File:Former_Residence_of_Hu_Xueyan_20240729_134858.jpg
+Tomb of Su Xiaoxiao.jpg — 钉钉: https://commons.wikimedia.org/wiki/File:Tomb_of_Su_Xiaoxiao.jpg
+Hangzhou Museum 01 2018-07.jpg — 猫猫的日记本: https://commons.wikimedia.org/wiki/File:Hangzhou_Museum_01_2018-07.jpg
+Check-in gallery captions describe the photo subject. The full-screen viewer links to the photographer's file page and license. Preview thumbnails have been resized and may be cropped in the card.
+
 The modeled extent is the lake and nearby neighborhoods within the dataset bounding box, not the entire administratively defined scenic area. The model is not for navigation or engineering measurement.
 
 Rendering library:

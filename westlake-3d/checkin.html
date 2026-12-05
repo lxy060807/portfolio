@@ -127,12 +127,12 @@
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="lightscape-da7fd2f38b.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-4afd1d3c8d.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-5c348f8136.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-packed-dff80c658a.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-b48cf88156.json">
-<link rel="modulepreload" href="app-PO43IPLJ.js">
+<link rel="modulepreload" href="app-YDDT6FVD.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -328,9 +328,9 @@
       <div class="lightscape-type" id="lightscape-type"></div>
       <div class="lightscape-spot-heading"><h2 id="lightscape-spot-title" tabindex="-1">正在读取西湖路网</h2><button id="lightscape-share" type="button" aria-label="复制拍摄计划链接" title="复制拍摄计划链接" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg></button></div>
       <p id="lightscape-spot-time" role="status"></p>
-      <p id="lightscape-condition"></p>
+      <p id="lightscape-condition"></p><p id="lightscape-photo-missing" hidden>暂无已核实实拍。</p>
       <p id="lightscape-weather" hidden></p>
-      <div class="lightscape-spot-actions"><button id="lightscape-catalogue-back" type="button" hidden>返回附近搜索</button>
+      <div class="lightscape-spot-actions"><button id="lightscape-catalogue-back" type="button" hidden>返回附近搜索</button><button id="lightscape-photo-toggle" type="button" aria-expanded="false" aria-controls="lightscape-photo lightscape-spot-body" hidden></button>
         <button id="lightscape-route" type="button" aria-expanded="false" aria-controls="lightscape-route-detail" hidden>看步行路线</button>
         <button id="lightscape-edit-route" type="button" aria-expanded="false" aria-controls="lightscape-settings" hidden>调整出发</button>
         <button id="lightscape-later" type="button" hidden></button>
@@ -524,7 +524,7 @@
   </article>
 </section>
 <div class="tools"><button id="north" aria-label="朝向正北" title="朝向正北"><svg id="compass" viewBox="0 0 32 32" aria-hidden="true"><path class="needle" d="m16 5 6 18-6-4-6 4Z"/><path d="M16 19v8"/></svg><span>N</span></button><div class="zoom"><button id="zoom-in" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="zoom-out" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div><button id="rotate" aria-label="自动旋转" aria-pressed="false" title="自动旋转"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 7M19 3v5h-5"/></svg></button><button id="capture" aria-label="保存场景图片" title="保存场景图片"><svg viewBox="0 0 24 24"><path d="M4 6h4l2-2h4l2 2h4v14H4Z"/><circle cx="12" cy="12" r="4"/></svg></button></div>
-<footer><span class="hint">拖动旋转 · 滚轮缩放 · 右键平移</span><span class="touch-hint">单指旋转 · 双指缩放</span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture</a> · Copernicus DEM<span id="map-context-credits" hidden><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a></span><span id="night-radiance-credits"> · <a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noreferrer">EOG, Colorado School of Mines</a></span></span></footer>
+<footer><span id="checkin-mobile-credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a><button type="button" aria-expanded="false">其他来源</button></span><span class="hint">拖动旋转 · 滚轮缩放 · 右键平移</span><span class="touch-hint">单指旋转 · 双指缩放</span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture</a> · Copernicus DEM<span id="map-context-credits" hidden><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a></span><span id="night-radiance-credits"> · <a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noreferrer">EOG, Colorado School of Mines</a></span></span></footer>
 <div class="model-note">空间概念模型 · 地形高度 ×1.8</div>
 <div id="mobile-map-tools" aria-label="地图工具"></div>
 <div id="mobile-draft" class="mobile-draft" hidden><span id="mobile-draft-status" role="status"></span><button id="mobile-draft-plan" type="button">查看行程</button></div>
@@ -598,5 +598,5 @@ earlyCheckin.addEventListener('click', () => {
   notice.hidden = false;
 });
 </script>
-<script type="module" src="app-PO43IPLJ.js"></script>
+<script type="module" src="app-YDDT6FVD.js"></script>
 </body></html>
