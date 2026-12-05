@@ -5,12 +5,129 @@
 <meta name="theme-color" content="#172e2c"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
 <title>西湖光景 · 3D 实拍地图</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23245b4d'/%3E%3Cpath d='M6 22Q18 4 30 22M6 28Q20 22 34 28' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style-c51aec36d4.css">
-<link rel="stylesheet" href="vendor/photoswipe.css">
-<link rel="stylesheet" href="gallery.css">
-<link rel="stylesheet" href="lightscape-da7fd2f38b.css">
-<link rel="stylesheet" href="edition-125a888999.css">
-<link rel="stylesheet" href="checkin-712d7104ad.css">
+<style>body.atlas-checkin { margin: 0; }
+#checkin-map-preview { display: none; }
+.atlas-checkin[data-map-loading] {
+  --checkin-header-height: 64px;
+  font: 16px "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: #172e2c;
+  color: #f7f5e8;
+}
+.atlas-checkin[data-map-loading] > header {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  height: calc(var(--checkin-header-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 14px 0;
+  border: 0;
+  background: #172e2c;
+  color: #f7f5e8;
+}
+.atlas-checkin[data-map-loading] .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.atlas-checkin[data-map-loading] .brand svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: #edd3a2;
+  stroke-width: 1.7;
+}
+.atlas-checkin[data-map-loading] > main { display: block; }
+.atlas-checkin[data-map-loading] #stage {
+  position: relative;
+  inset: auto;
+  height: calc(100dvh - var(--checkin-header-height) - env(safe-area-inset-top));
+  min-height: 0;
+  background: #dce7e0;
+  overflow: hidden;
+}
+.atlas-checkin[data-map-loading] #checkin-map-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.atlas-checkin[data-map-loading] #scene { visibility: hidden; }
+.atlas-checkin[data-map-loading] :is(#map-guide, .header-actions) { display: none; }
+.atlas-checkin[data-map-loading] #stage > :not(#scene, #checkin-map-preview, #nearby-home, #loader),
+.atlas-checkin[data-map-loading] dialog:not([open]) { display: none; }
+.atlas-checkin[data-map-loading] #nearby-home {
+  display: block;
+  position: absolute;
+  box-sizing: border-box;
+  left: clamp(12px, 4vw, 62px);
+  bottom: max(12px, min(6vh, 62px), env(safe-area-inset-bottom));
+  z-index: 6;
+  width: min(405px, calc(100% - 24px));
+  padding: 18px 16px 7px;
+  border: 0;
+  border-radius: 16px;
+  color: #f7f5e8;
+  background: #172e2c;
+}
+.atlas-checkin[data-map-loading] #nearby-home h1 {
+  margin: 0;
+  font: 600 1.6rem/1.2 "Songti SC", SimSun, serif;
+}
+.atlas-checkin[data-map-loading] #nearby-home p { margin: 8px 0 13px; color: #b8cdc2; font-size: .875rem; line-height: 1.5; }
+.atlas-checkin[data-map-loading] #lightscape-open {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 9px;
+  background: #edd3a2;
+  color: #203528;
+  font: 650 .95rem "Segoe UI", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+}
+.atlas-checkin[data-map-loading] #nearby-full-map {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  color: #b8cdc2;
+  font-size: .8125rem;
+  text-decoration: none;
+}
+.atlas-checkin[data-map-loading] #nearby-home svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.atlas-checkin[data-map-loading] #loader {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  z-index: 5;
+  display: flex;
+  flex-direction: row;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #f6f3eb;
+  color: #526459;
+  pointer-events: none;
+}
+.atlas-checkin[data-map-loading] #loader strong { margin: 0; font-size: .75rem; }
+.atlas-checkin[data-map-loading] #loader :is(p,.loader-mark) { display: none; }
+@media(max-width:760px) {
+  .atlas-checkin[data-map-loading] { --checkin-header-height: 55px; }
+  .atlas-checkin[data-map-loading] #nearby-home { left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+</style>
+<link rel="stylesheet" href="style-c51aec36d4.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="lightscape-da7fd2f38b.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-712d7104ad.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-packed-dff80c658a.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
