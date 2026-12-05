@@ -127,12 +127,12 @@
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="lightscape-da7fd2f38b.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-712d7104ad.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-4afd1d3c8d.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-packed-dff80c658a.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-b48cf88156.json">
-<link rel="modulepreload" href="app-BITIAZMH.js">
+<link rel="modulepreload" href="app-PO43IPLJ.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -215,12 +215,15 @@
 </div>
 <div id="lightscape-markers" aria-hidden="true" hidden>
   <span id="lightscape-origin-marker" class="lightscape-origin-marker"></span>
-  <span id="lightscape-destination-marker" class="lightscape-destination-marker"></span>
+  <span id="lightscape-destination-marker" class="lightscape-destination-marker"><span id="lightscape-position-hint" hidden></span></span>
   <span id="lightscape-route-end" class="lightscape-route-end" hidden>步道接入点</span>
 </div>
 <div id="lightscape-explore-pins" role="group" aria-label="附近可达机位" hidden></div><div id="lightscape-catalogue-pins" role="group" aria-label="全图打卡点" hidden></div>
 <div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
-<div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-photo-key" hidden>宜拍</span><span id="lightscape-route-key" hidden>步行路线</span></div>
+<div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-photo-key" hidden>宜拍</span><span id="lightscape-route-key" hidden>步行路线</span>
+    <div id="lightscape-distance-legend" hidden><span id="lightscape-distance-basis"></span>
+      <span data-distance-band="near">≤1 公里</span><span data-distance-band="middle">1–3 公里</span><span data-distance-band="far">＞3 公里</span>
+    </div></div>
 <section id="lightscape-dock" aria-label="出发时间和附近机位" hidden>
   <button id="lightscape-grip" type="button" aria-label="展开机位详情" aria-expanded="false" aria-controls="lightscape-spot-body lightscape-photo" hidden></button>
   <div class="lightscape-console" id="lightscape-settings">
@@ -301,7 +304,11 @@
       <div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
       <div id="lightscape-explore-empty" hidden><span id="lightscape-empty-message"></span><button id="lightscape-clear-filter" type="button">清除筛选</button><button id="lightscape-adjust-empty" type="button">调整搜索条件</button></div>
     </section>
-    <figure id="lightscape-photo" role="group" hidden>
+    <nav id="lightscape-spot-nav" aria-label="切换打卡点" hidden>
+      <button id="lightscape-prev-spot" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>上一处</button>
+      <span id="lightscape-spot-index" aria-live="polite"></span>
+      <button id="lightscape-next-spot" type="button">下一处<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+    </nav><figure id="lightscape-photo" role="group" hidden>
       <div class="gallery-stage">
         <div class="gallery-viewport"><div class="gallery-track"></div></div>
         <button class="gallery-control gallery-step gallery-previous" type="button" aria-label="上一张照片" disabled>
@@ -591,5 +598,5 @@ earlyCheckin.addEventListener('click', () => {
   notice.hidden = false;
 });
 </script>
-<script type="module" src="app-BITIAZMH.js"></script>
+<script type="module" src="app-PO43IPLJ.js"></script>
 </body></html>
