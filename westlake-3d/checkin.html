@@ -143,12 +143,12 @@
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="lightscape-da7fd2f38b.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-5c348f8136.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-f2d1689d3f.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-b48cf88156.json">
-<link rel="modulepreload" href="app-5TBSDBST.js">
+<link rel="modulepreload" href="app-LEU6ELXH.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -221,7 +221,7 @@
 <div class="stage-top"><div class="segmented" role="group" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg><span>湖畔</span></button></div><button id="checkin-map-directory" class="surface" type="button" aria-haspopup="dialog">全图点位</button><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
 <div id="labels" aria-label="地图景点"></div>
 <section id="lightscape-heading" aria-labelledby="lightscape-title" hidden>
-  <div class="lightscape-context"><h1 id="lightscape-title" tabindex="-1">附近最佳打卡点</h1></div>
+  <div class="lightscape-context"><h1 id="lightscape-title" tabindex="-1">附近打卡</h1><label id="lightscape-range-control" hidden><span>范围</span><select id="lightscape-map-range" aria-label="附近搜索范围，按路线距离"><option value="">不限</option><option value="1">1 公里</option><option value="2">2 公里</option><option value="3">3 公里</option><option value="5">5 公里</option></select></label></div>
   <div class="lightscape-map-actions"><button id="lightscape-directory" type="button" aria-haspopup="dialog">全图点位</button><button id="lightscape-close" type="button" aria-label="返回首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
 </section>
 <div id="lightscape-map-controls" role="group" aria-label="地图视角" hidden>
@@ -580,14 +580,14 @@
   </div>
   <p id="checkin-directory-origin" hidden></p>
   <div class="checkin-directory-filters">
-    <label>景点或拍摄题材<input id="checkin-directory-query" type="search" placeholder="例如 乌龟潭、看日落" autocomplete="off"></label>
-    <label>区域<select id="checkin-directory-area"><option value="">全部区域</option></select></label>
+    <label>景点或题材<input id="checkin-directory-query" type="search" placeholder="例如 乌龟潭" autocomplete="off"></label>
+    <label><span id="checkin-directory-range-label">范围</span><select id="checkin-directory-radius"><option value="">不限</option><option value="1">1 公里</option><option value="2">2 公里</option><option value="3">3 公里</option><option value="5">5 公里</option></select></label>
   </div>
   <details class="checkin-directory-options">
     <summary id="checkin-directory-extra-label">时段和距离</summary>
     <div class="checkin-directory-filters">
-      <label>拍摄时段<select id="checkin-directory-period"><option value="">全部时段</option><option value="dawn">清晨</option><option value="day">白天</option><option value="sunset">日落</option><option value="night">入夜</option></select></label>
-      <label hidden>直线半径<select id="checkin-directory-radius"><option value="">不限半径</option><option value="1">1 公里</option><option value="2">2 公里</option><option value="3">3 公里</option></select></label>
+      <label>区域<select id="checkin-directory-area"><option value="">全部区域</option></select></label><label>拍摄时段<select id="checkin-directory-period"><option value="">全部时段</option><option value="dawn">清晨</option><option value="day">白天</option><option value="sunset">日落</option><option value="night">入夜</option></select></label>
+      
     </div>
   </details>
   <p id="checkin-directory-status" role="status"></p>
@@ -614,5 +614,5 @@ earlyCheckin.addEventListener('click', () => {
   notice.hidden = false;
 });
 </script>
-<script type="module" src="app-5TBSDBST.js"></script>
+<script type="module" src="app-LEU6ELXH.js"></script>
 </body></html>
