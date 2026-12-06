@@ -276,15 +276,15 @@
 <link rel="stylesheet" href="style-c51aec36d4.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="lightscape-da7fd2f38b.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="lightscape-a4b7221eee.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-e5fe5d3b68.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-bf97986169.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-RA3JNHFJ.js">
+<link rel="modulepreload" href="app-MAITB2IQ.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 </head>
 <body class="atlas-edition atlas-checkin" data-map-loading data-atlas-view="home">
@@ -354,10 +354,15 @@
   <button id="lightscape-zoom-out" type="button" aria-label="缩小地图" title="缩小地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
   <button id="lightscape-recenter" type="button" aria-label="回到出发点" title="回到出发点"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="2"/></svg></button>
 </div>
-<div id="lightscape-markers" aria-hidden="true" hidden>
-  <span id="lightscape-origin-marker" class="lightscape-origin-marker"></span>
-  <span id="lightscape-destination-marker" class="lightscape-destination-marker"><span id="lightscape-position-hint" hidden></span></span>
-  <span id="lightscape-route-end" class="lightscape-route-end" hidden>步道接入点</span>
+<div id="lightscape-markers" hidden>
+  <span id="lightscape-origin-marker" class="lightscape-origin-marker" role="img" aria-label="出发点" hidden>
+    <span class="lightscape-origin-symbol" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5m0 13V22M2 12h3.5m13 0H22"/><circle class="lightscape-origin-core" cx="12" cy="12" r="2"/></svg>
+      <span id="lightscape-origin-label">出发点</span>
+    </span>
+  </span>
+  <span id="lightscape-destination-marker" class="lightscape-destination-marker" aria-hidden="true"><span id="lightscape-position-hint" hidden></span></span>
+  <span id="lightscape-route-end" class="lightscape-route-end" aria-hidden="true" hidden>步道接入点</span>
 </div>
 <div id="lightscape-explore-pins" role="group" aria-label="附近可达机位" hidden></div><div id="lightscape-catalogue-pins" role="group" aria-label="全图打卡点" hidden></div>
 <div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
@@ -864,5 +869,5 @@
   }
 })();
 </script>
-<script type="module" src="app-RA3JNHFJ.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-MAITB2IQ.js" onerror="atlasQuickSearch.fail()"></script>
 </body></html>
