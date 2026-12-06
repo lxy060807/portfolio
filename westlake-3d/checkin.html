@@ -108,15 +108,31 @@
   inset: 12px 12px auto auto;
   z-index: 5;
   display: flex;
-  flex-direction: row;
-  padding: 5px 8px;
-  border-radius: 7px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  width: min(186px,calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
   background: #f6f3eb;
   color: #526459;
   pointer-events: none;
 }
 .atlas-checkin[data-map-loading] #loader strong { margin: 0; font-size: .75rem; }
-.atlas-checkin[data-map-loading] #loader :is(p,.loader-mark) { display: none; }
+.atlas-checkin[data-map-loading] #checkin-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #dae2d9;
+}
+.atlas-checkin #checkin-progress::-webkit-progress-bar { background: #dae2d9; }
+.atlas-checkin #checkin-progress::-webkit-progress-value { background: #287054; }
+.atlas-checkin #checkin-progress::-moz-progress-bar { background: #287054; }
 @media(max-width:760px) {
   .atlas-checkin[data-map-loading] { --checkin-header-height: 55px; }
   .atlas-checkin[data-map-loading] #nearby-home { left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
@@ -128,11 +144,11 @@
 <link rel="stylesheet" href="lightscape-da7fd2f38b.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="checkin-5c348f8136.css" media="print" onload="this.media='all'">
-<meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-packed-dff80c658a.json" as="fetch" crossorigin>
+<meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-b48cf88156.json">
-<link rel="modulepreload" href="app-YDDT6FVD.js">
+<link rel="modulepreload" href="app-IGDF2TR2.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 <script>
     const atlasParams = new URLSearchParams(location.search);
@@ -192,7 +208,7 @@
 </aside>
 <section id="stage" aria-label="西湖三维场景">
 <canvas id="scene" tabindex="0" aria-label="可交互的西湖三维模型。拖动旋转，滚轮或双指缩放；也可使用视角和缩放按钮。"></canvas>
-<img id="checkin-map-preview" src="checkin-preview-35ec4c37e0.webp" width="960" height="608" alt="" fetchpriority="high" decoding="async"><div id="map-periphery" aria-hidden="true"></div>
+<img id="checkin-map-preview" src="checkin-preview-start-00027d74ad.webp" width="640" height="405" alt="" fetchpriority="low" decoding="async"><div id="map-periphery" aria-hidden="true"></div>
 <section id="nearby-home" aria-labelledby="nearby-home-title">
   <h1 id="nearby-home-title">西湖打卡地图</h1>
   <p>选出发点和几公里内的范围，看看哪里适合拍照、怎么去。</p>
@@ -352,7 +368,7 @@
     <p id="lightscape-action-status" role="status" hidden></p>
   </article>
 </section>
-<div id="loader" role="status"><span class="loader-mark"></span><strong>正在展开湖山</strong><p>加载地形、湖岸与建筑模型</p></div>
+<div id="loader" role="status"><strong id="checkin-loading-label">正在读取地图资源</strong><progress id="checkin-progress" value="1" max="4" aria-labelledby="checkin-loading-label"></progress></div>
 <div id="selection" class="selection"><h2>西湖</h2><p>点击地图上的景点，查看实拍照片与周边空间。</p></div>
 <section id="atlas-details" class="atlas-details" aria-label="景点与路线详情" hidden>
   <div class="atlas-close-bar"><button class="atlas-close" id="atlas-close" type="button" aria-label="关闭详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -598,5 +614,5 @@ earlyCheckin.addEventListener('click', () => {
   notice.hidden = false;
 });
 </script>
-<script type="module" src="app-YDDT6FVD.js"></script>
+<script type="module" src="app-IGDF2TR2.js"></script>
 </body></html>
