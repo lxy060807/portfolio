@@ -286,4 +286,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+Named departure search combines the atlas landmarks and check-in catalogue with verified metro station and entrance nodes from the local OpenStreetMap extracts (ODbL 1.0). For example, Longxiangqiao station is node 9442277342 and its C exit is node 5027727108. The file atlas-origin-transport.js records the source nodes and exact mapped coordinates.
+
 

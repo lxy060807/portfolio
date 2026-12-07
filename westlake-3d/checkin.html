@@ -295,13 +295,13 @@
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="lightscape-cef0d19441.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-ffcf4274da.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-f992a03bf2.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-SFOMSY3P.js">
+<link rel="modulepreload" href="app-YHOTEMUS.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 </head>
 <body class="atlas-edition atlas-checkin" data-map-loading data-atlas-view="home">
@@ -397,7 +397,7 @@
       <div class="lightscape-origin-field">
         <div class="lightscape-origin-label">
           <label for="lightscape-origin">出发点</label><div class="checkin-origin-actions"><button id="lightscape-locate" type="button" aria-label="用我的位置查找附近机位"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>用我的位置</span></button>
-          <button id="lightscape-origin-pick" type="button" aria-pressed="false" disabled>地图选点</button></div>
+          <button id="lightscape-origin-pick" type="button" aria-pressed="false" disabled>地图选点</button><button id="lightscape-origin-search-open" type="button" aria-haspopup="dialog" aria-controls="lightscape-origin-search-dialog">搜地名</button></div>
         </div>
         <select id="lightscape-origin">
           <option value="south">净慈寺附近</option>
@@ -780,6 +780,15 @@
   </div>
   <p data-navigation="service-note" hidden></p>
 </dialog>
+<dialog id="lightscape-origin-search-dialog" aria-labelledby="lightscape-origin-search-title">
+  <form method="dialog">
+    <button class="quiet close" type="submit">关闭</button>
+  </form>
+  <h2 id="lightscape-origin-search-title">搜索出发点</h2>
+  <input id="lightscape-origin-query" type="search" aria-label="出发点名称" placeholder="例如 龙翔桥 C 口、雷峰塔" maxlength="60" autocomplete="off">
+  <p id="lightscape-origin-search-status" role="status"></p>
+  <ul id="lightscape-origin-results" aria-label="匹配的出发点"></ul>
+</dialog>
 <script>(() => {
   const $ = id => document.getElementById(id);
   const body = document.body;
@@ -921,5 +930,5 @@
   }
 })();
 </script>
-<script type="module" src="app-SFOMSY3P.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-YHOTEMUS.js" onerror="atlasQuickSearch.fail()"></script>
 </body></html>
