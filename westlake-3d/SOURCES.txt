@@ -245,6 +245,16 @@ https://www.openstreetmap.org/relation/2121620
 https://www.hkx.org.cn/index/kpdj/8810.html
 Bagua Field photograph: zhiyin586@163.com, CC BY 3.0, taken from Zilai Cave on 5 October 2011. Resized and compressed to WebP.
 https://commons.wikimedia.org/wiki/File:杭州.玉皇山.紫来洞（远眺：钱塘江._八卦田）_-_panoramio.jpg
+
+Seasonal check-in suggestions (December 2026):
+Annual viewing windows are approximations from published seasonal observations. Each scene names its source in the check-in card. Suggested photography hours use the selected Hangzhou date, available travel time, calculated sunrise and sunset, and forecast information when available. The ranges do not report live flowering or foliage conditions.
+Taiziwan spring flowers: https://hznews.hangzhou.com.cn/chengshi/content/2026-03/05/content_9186351.htm
+Huagang peonies: https://hznews.hangzhou.com.cn/shehui/content/2026-04/05/content_9201829.htm
+West Lake lotus: https://hznews.hangzhou.com.cn/chengshi/content/2024-05/12/content_8727918.htm
+Autumn osmanthus: https://ori.hangzhou.com.cn/ornews/content/2026-10/09/content_9331319.htm
+Beishan Street foliage: https://hwyst.hangzhou.com.cn/xwfb/content/2026-11/17/content_9372636.htm
+Lingfeng plum blossoms: https://ori.hangzhou.com.cn/ornews/content/2026-01/21/content_9165862.htm
+Gushan plum blossoms: https://jrsh.hangzhou.com.cn/content/2026-01/27/content_9169437.html
 The modeled extent includes West Lake and nearby districts. Map-only landmarks outside the existing route graph are identified in the catalogue. The model is not for engineering measurement.
 
 Rendering library:

@@ -208,6 +208,23 @@
   padding: 0;
   min-inline-size: 0;
 }
+.atlas-checkin[data-early-search] .checkin-spatial-options {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.atlas-checkin[data-early-search] .checkin-spatial-options label { display: grid; gap: 4px; color: #214239; font-size: .75rem; font-weight: 650; }
+.atlas-checkin[data-early-search] .checkin-spatial-options select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid #97aa9d;
+  border-radius: 7px;
+  background: #edf1e9;
+  color: #214239;
+  font: inherit;
+}
 .atlas-checkin[data-early-search] :is(.checkin-options legend, label[for="lightscape-origin"]) {
   color: #214239;
   font-size: .8125rem;
@@ -278,13 +295,13 @@
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="lightscape-a4b7221eee.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-bf97986169.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-a65efffe2b.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-MAITB2IQ.js">
+<link rel="modulepreload" href="app-ZQ3UWTN5.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 </head>
 <body class="atlas-edition atlas-checkin" data-map-loading data-atlas-view="home">
@@ -395,16 +412,20 @@
       
     </div>
     <fieldset id="lightscape-distance" class="checkin-options">
-      <legend>路线距离</legend>
+      <legend>搜索范围</legend>
       <div><label><input type="radio" name="checkin-range" value="1"><span>1 公里</span></label><label><input type="radio" name="checkin-range" value="2" checked><span>2 公里</span></label><label><input type="radio" name="checkin-range" value="3"><span>3 公里</span></label><label><input type="radio" name="checkin-range" value="5"><span>5 公里</span></label></div>
     </fieldset>
+    <div class="checkin-spatial-options">
+      <label>距离口径<select id="lightscape-distance-basis-setting" name="checkin-basis"><option value="direct">直线距离</option><option value="route">路线里程</option></select></label>
+      <label>从出发点看<select id="lightscape-direction" name="checkin-direction"><option value="all">不限方位</option><option value="north">北方向</option><option value="northeast">东北方向</option><option value="east">东方向</option><option value="southeast">东南方向</option><option value="south">南方向</option><option value="southwest">西南方向</option><option value="west">西方向</option><option value="northwest">西北方向</option></select></label>
+    </div>
     <fieldset id="lightscape-transport" class="checkin-options">
       <legend>出行方式</legend>
       <div><label><input type="radio" name="checkin-mode" value="auto" checked><span>自动推荐</span></label>
       <label><input type="radio" name="checkin-mode" value="walk"><span>步行</span></label>
       <label><input type="radio" name="checkin-mode" value="bike"><span>骑行</span></label></div>
     </fieldset>
-    <details class="checkin-time"><summary>出发时间 · <span id="lightscape-departure-label">现在</span></summary>
+    <details class="checkin-time"><summary>到访日期与出发时间 · <span id="lightscape-departure-label">现在</span></summary>
     <label class="checkin-date">到访日期<input type="date" id="lightscape-date" required></label>
     <div class="lightscape-time-label">
       <label for="lightscape-clock">出发时间</label>
@@ -443,7 +464,7 @@
         <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">查看全部</button>
         <button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lightscape-detail-back">附近机位</span></button>
       </div>
-      <div id="lightscape-time-guide" hidden>
+      <div id="lightscape-nearby-refine" class="checkin-spatial-options"><label>方位<select id="lightscape-direction-quick" aria-label="从出发点筛选方位"><option value="all">不限方位</option><option value="north">北方向</option><option value="northeast">东北方向</option><option value="east">东方向</option><option value="southeast">东南方向</option><option value="south">南方向</option><option value="southwest">西南方向</option><option value="west">西方向</option><option value="northwest">西北方向</option></select></label><span id="lightscape-nearby-route-note" role="status" hidden></span></div><div id="lightscape-time-guide" hidden>
         <p id="lightscape-time-guide-note" role="status"></p>
         <button id="lightscape-time-guide-action" type="button"></button>
       </div>
@@ -741,6 +762,7 @@
   const close = $('checkin-early-back');
   const submit = $('lightscape-search-submit');
   const origin = $('lightscape-origin');
+  const basis = $('lightscape-distance-basis-setting'), direction = $('lightscape-direction');
   const notice = $('checkin-early-status');
   const params = new URLSearchParams(location.search);
   const events = new AbortController();
@@ -776,6 +798,8 @@
     const last = JSON.parse(localStorage.getItem('westlake-lightscape-plan-guided'));
     if (last && params.get('plan') !== '1') {
       if (Array.from(origin.options).some(option => option.value === last.origin)) origin.value = last.origin;
+      if (Array.from(basis.options).some(option => option.value === last.distanceBasis)) basis.value = last.distanceBasis;
+      if (Array.from(direction.options).some(option => option.value === last.direction)) direction.value = last.direction;
       for (const field of ['range','mode']) {
         const radio = Array.from(dock.querySelectorAll('[name="checkin-' + field + '"]'))
           .find(input => input.value === String(last[field]));
@@ -836,6 +860,8 @@
         origin:origin.value,
         range:dock.querySelector('[name="checkin-range"]:checked').value,
         mode:dock.querySelector('[name="checkin-mode"]:checked').value,
+        basis:basis.value,
+        direction:direction.value,
         focus:dock.contains(document.activeElement) ? document.activeElement : null,
         edited,
         submitted
@@ -869,5 +895,5 @@
   }
 })();
 </script>
-<script type="module" src="app-MAITB2IQ.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-ZQ3UWTN5.js" onerror="atlasQuickSearch.fail()"></script>
 </body></html>
