@@ -293,15 +293,15 @@
 <link rel="stylesheet" href="style-c51aec36d4.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="lightscape-a4b7221eee.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="lightscape-cef0d19441.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-a65efffe2b.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-ffcf4274da.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-ZQ3UWTN5.js">
+<link rel="modulepreload" href="app-SFOMSY3P.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 </head>
 <body class="atlas-edition atlas-checkin" data-map-loading data-atlas-view="home">
@@ -498,6 +498,7 @@
       <p id="lightscape-condition"></p><p id="lightscape-photo-missing" hidden>暂无已核实实拍。</p>
       <p id="lightscape-weather" hidden></p>
       <div class="lightscape-spot-actions"><button id="lightscape-catalogue-back" type="button" hidden>返回附近搜索</button><button id="lightscape-photo-toggle" type="button" aria-expanded="false" aria-controls="lightscape-photo lightscape-spot-body" hidden></button>
+        <button id="lightscape-navigate" type="button" aria-haspopup="dialog" hidden>去导航</button>
         <button id="lightscape-route" type="button" aria-expanded="false" aria-controls="lightscape-route-detail" hidden>看步行路线</button>
         <button id="lightscape-edit-route" type="button" aria-expanded="false" aria-controls="lightscape-settings" hidden>调整出发</button>
         <button id="lightscape-later" type="button" hidden></button>
@@ -514,7 +515,7 @@
       </dl>
       <p id="lightscape-route-approach"></p><ol id="lightscape-route-legs" aria-label="分段出行方式" hidden></ol>
       <p id="lightscape-route-note"></p>
-      <div class="lightscape-route-actions"><button id="lightscape-trip-add" type="button">加入行程</button><button id="lightscape-continue" type="button">从这里出发</button><button id="lightscape-trip-review" type="button" hidden>查看行程</button></div>
+      <div class="lightscape-route-actions"><button id="lightscape-route-navigate" type="button" aria-haspopup="dialog">去导航</button><button id="lightscape-trip-add" type="button">加入行程</button><button id="lightscape-continue" type="button">从这里出发</button><button id="lightscape-trip-review" type="button" hidden>查看行程</button></div>
     </section>
     <p id="lightscape-action-status" role="status" hidden></p>
   </article>
@@ -754,6 +755,31 @@
     <input id="lightscape-share-link" type="text" aria-label="拍摄计划链接" aria-describedby="lightscape-share-help" readonly>
   </form>
 </dialog>
+<dialog id="lightscape-navigation-dialog" aria-labelledby="lightscape-navigation-title">
+  <form method="dialog">
+    <button class="quiet close" type="submit">关闭</button>
+  </form>
+  <h2 id="lightscape-navigation-title" data-navigation="title"></h2>
+  <dl class="lightscape-navigation-points">
+    <div data-navigation="start-row"><dt>起点</dt><dd data-navigation="start"></dd></div>
+    <div><dt>地图目的地</dt><dd data-navigation="end"></dd></div>
+  </dl>
+  <p data-navigation="note" hidden></p>
+  <fieldset data-navigation="modes" class="checkin-options">
+    <legend>出行方式</legend>
+    <div><label><input type="radio" name="navigation-mode" value="walk" checked><span>步行</span></label>
+    <label><input type="radio" name="navigation-mode" value="bike"><span>骑行</span></label></div>
+  </fieldset>
+  <div class="lightscape-navigation-links">
+    <a data-navigation="amap" target="_blank" rel="noopener noreferrer">高德地图</a>
+    <a data-navigation="baidu" target="_blank" rel="noopener noreferrer">百度地图</a>
+  </div>
+  <div class="lightscape-navigation-web" data-navigation="web" hidden>
+    <a data-navigation="amapWeb" target="_blank" rel="noopener noreferrer">高德网页版</a>
+    <a data-navigation="baiduWeb" target="_blank" rel="noopener noreferrer">百度网页版</a>
+  </div>
+  <p data-navigation="service-note" hidden></p>
+</dialog>
 <script>(() => {
   const $ = id => document.getElementById(id);
   const body = document.body;
@@ -895,5 +921,5 @@
   }
 })();
 </script>
-<script type="module" src="app-ZQ3UWTN5.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-SFOMSY3P.js" onerror="atlasQuickSearch.fail()"></script>
 </body></html>
