@@ -331,13 +331,13 @@
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="lightscape-cef0d19441.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-9342975a13.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-22f78c7942.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-OBLXFBE5.js">
+<link rel="modulepreload" href="app-E2RNWH2J.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 </head>
 <body class="atlas-edition atlas-checkin" data-map-loading data-atlas-view="home">
@@ -500,15 +500,15 @@
         <h2 id="lightscape-explore-count" tabindex="-1"></h2>
         <button id="lightscape-only-fit" type="button" aria-pressed="false" aria-label="只看宜拍机位">宜拍</button>
         <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">查看全部</button>
-        <button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lightscape-detail-back">附近机位</span></button>
+        <button id="lightscape-refine-settings" type="button" aria-expanded="false" aria-controls="lightscape-settings-fields" aria-label="调整搜索条件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg><span>条件</span></button><button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lightscape-detail-back">附近机位</span></button>
       </div>
-      <div id="lightscape-nearby-refine" class="checkin-spatial-options"><label>方位<select id="lightscape-direction-quick" aria-label="从出发点筛选方位"><option value="all">不限方位</option><option value="north">北方向</option><option value="northeast">东北方向</option><option value="east">东方向</option><option value="southeast">东南方向</option><option value="south">南方向</option><option value="southwest">西南方向</option><option value="west">西方向</option><option value="northwest">西北方向</option></select></label><span id="lightscape-nearby-route-note" role="status" hidden></span></div><div id="lightscape-time-guide" hidden>
+      <div id="checkin-results-scroll" tabindex="0" role="region" aria-label="可滑动的附近机位列表"><div class="checkin-results-refinements"><div id="lightscape-nearby-refine" class="checkin-spatial-options"><label><span>方位</span><select id="lightscape-direction-quick" aria-label="从出发点筛选方位"><option value="all">不限方位</option><option value="north">北方向</option><option value="northeast">东北方向</option><option value="east">东方向</option><option value="southeast">东南方向</option><option value="south">南方向</option><option value="southwest">西南方向</option><option value="west">西方向</option><option value="northwest">西北方向</option></select></label><span id="lightscape-nearby-route-note" role="status" hidden></span></div><div id="lightscape-time-guide" hidden>
         <p id="lightscape-time-guide-note" role="status"></p>
         <button id="lightscape-time-guide-action" type="button"></button>
       </div>
-      <div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
+      </div><div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
       <div id="lightscape-explore-empty" hidden><span id="lightscape-empty-message"></span><button id="lightscape-clear-filter" type="button">清除筛选</button><button id="lightscape-adjust-empty" type="button">调整搜索条件</button></div>
-    </section>
+    </div></section>
     <nav id="lightscape-spot-nav" aria-label="切换打卡点" hidden>
       <button id="lightscape-prev-spot" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>上一处</button>
       <span id="lightscape-spot-index" aria-live="polite"></span>
@@ -730,7 +730,7 @@
   </article>
 </section>
 <div class="tools"><button id="north" aria-label="朝向正北" title="朝向正北"><svg id="compass" viewBox="0 0 32 32" aria-hidden="true"><path class="needle" d="m16 5 6 18-6-4-6 4Z"/><path d="M16 19v8"/></svg><span>N</span></button><div class="zoom"><button id="zoom-in" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="zoom-out" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div><button id="rotate" aria-label="自动旋转" aria-pressed="false" title="自动旋转"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 7M19 3v5h-5"/></svg></button><button id="capture" aria-label="保存场景图片" title="保存场景图片"><svg viewBox="0 0 24 24"><path d="M4 6h4l2-2h4l2 2h4v14H4Z"/><circle cx="12" cy="12" r="4"/></svg></button></div>
-<footer><span id="checkin-mobile-credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a><button type="button" aria-expanded="false">其他来源</button></span><span class="hint">拖动旋转 · 滚轮缩放 · 右键平移</span><span class="touch-hint">单指旋转 · 双指缩放</span><span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture</a> · Copernicus DEM<span id="map-context-credits" hidden><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a></span><span id="night-radiance-credits"> · <a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noreferrer">EOG, Colorado School of Mines</a></span></span></footer>
+<footer><span id="checkin-mobile-credits"><button type="button" aria-label="地图来源" aria-expanded="false" aria-controls="checkin-credit-sources"><span aria-hidden="true">©</span></button></span><span class="hint">拖动旋转 · 滚轮缩放 · 右键平移</span><span class="touch-hint">单指旋转 · 双指缩放</span><span id="checkin-credit-sources">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture</a> · Copernicus DEM<span id="map-context-credits" hidden><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a></span><span id="night-radiance-credits"> · <a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noreferrer">EOG, Colorado School of Mines</a></span></span></footer>
 <div class="model-note">空间概念模型 · 地形高度 ×1.8</div>
 <div id="mobile-map-tools" aria-label="地图工具"></div>
 <div id="mobile-draft" class="mobile-draft" hidden><span id="mobile-draft-status" role="status"></span><button id="mobile-draft-plan" type="button">查看行程</button></div>
@@ -968,5 +968,5 @@
   }
 })();
 </script>
-<script type="module" src="app-OBLXFBE5.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-E2RNWH2J.js" onerror="atlasQuickSearch.fail()"></script>
 </body></html>
