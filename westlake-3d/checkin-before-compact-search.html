@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172e2c"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
+<title>西湖光景 · 3D 实拍地图</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23245b4d'/%3E%3Cpath d='M6 22Q18 4 30 22M6 28Q20 22 34 28' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
+<style>body.atlas-checkin { margin: 0; }
+#checkin-map-preview { display: none; }
+.atlas-checkin[data-map-loading] {
+  --checkin-header-height: 64px;
+  font: 16px "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: #172e2c;
+  color: #f7f5e8;
+}
+.atlas-checkin[data-map-loading] > header {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  height: calc(var(--checkin-header-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 14px 0;
+  border: 0;
+  background: #172e2c;
+  color: #f7f5e8;
+}
+.atlas-checkin[data-map-loading] .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.atlas-checkin[data-map-loading] .brand svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: #edd3a2;
+  stroke-width: 1.7;
+}
+.atlas-checkin[data-map-loading] > main { display: block; }
+.atlas-checkin[data-map-loading] #stage {
+  position: relative;
+  inset: auto;
+  height: calc(100dvh - var(--checkin-header-height) - env(safe-area-inset-top));
+  min-height: 0;
+  background: #dce7e0;
+  overflow: hidden;
+}
+.atlas-checkin[data-map-loading] #checkin-map-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.atlas-checkin[data-map-loading] #scene { visibility: hidden; }
+.atlas-checkin[data-map-loading] :is(#map-guide, .header-actions) { display: none; }
+.atlas-checkin[data-map-loading] #stage > :not(#scene, #checkin-map-preview, #nearby-home, #loader),
+.atlas-checkin[data-map-loading] dialog:not([open]) { display: none; }
+.atlas-checkin[data-map-loading] #nearby-home {
+  display: block;
+  position: absolute;
+  box-sizing: border-box;
+  left: clamp(12px, 4vw, 62px);
+  bottom: max(12px, min(6vh, 62px), env(safe-area-inset-bottom));
+  z-index: 6;
+  width: min(405px, calc(100% - 24px));
+  padding: 18px 16px 7px;
+  border: 0;
+  border-radius: 16px;
+  color: #f7f5e8;
+  background: #172e2c;
+}
+.atlas-checkin[data-map-loading] #nearby-home h1 {
+  margin: 0;
+  font: 600 1.6rem/1.2 "Songti SC", SimSun, serif;
+}
+.atlas-checkin[data-map-loading] #nearby-home p { margin: 8px 0 13px; color: #b8cdc2; font-size: .875rem; line-height: 1.5; }
+.atlas-checkin[data-map-loading] #lightscape-open {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 9px;
+  background: #edd3a2;
+  color: #203528;
+  font: 650 .95rem "Segoe UI", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+}
+.atlas-checkin[data-map-loading] #nearby-full-map {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  color: #b8cdc2;
+  font-size: .8125rem;
+  text-decoration: none;
+}
+.atlas-checkin[data-map-loading] #nearby-home svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.atlas-checkin[data-map-loading] #loader {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  width: min(186px,calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f6f3eb;
+  color: #526459;
+  pointer-events: none;
+}
+.atlas-checkin[data-map-loading] #loader strong { margin: 0; font-size: .75rem; }
+.atlas-checkin[data-map-loading] #loader :is(button, a) { pointer-events: auto; }
+.atlas-checkin[data-map-loading] #checkin-progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #dae2d9;
+}
+.atlas-checkin #checkin-progress::-webkit-progress-bar { background: #dae2d9; }
+.atlas-checkin #checkin-progress::-webkit-progress-value { background: #287054; }
+.atlas-checkin #checkin-progress::-moz-progress-bar { background: #287054; }
+@media(max-width:760px) {
+  .atlas-checkin[data-map-loading] { --checkin-header-height: 55px; }
+  .atlas-checkin[data-map-loading] #nearby-home { left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+
+#checkin-early-back,
+#checkin-early-status { display: none; }
+
+.atlas-checkin[data-early-search] #stage { touch-action: auto; }
+.atlas-checkin[data-map-loading] > main { min-height: 0; }
+.atlas-checkin[data-early-search] #stage > #nearby-home { display: none; }
+.atlas-checkin[data-early-search] #stage > #lightscape-dock {
+  display: block;
+  position: absolute;
+  z-index: 6;
+  inset: auto auto max(12px, env(safe-area-inset-bottom)) clamp(12px, 4vw, 62px);
+  width: min(405px, calc(100% - 24px));
+  max-height: calc(100% - 88px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  box-sizing: border-box;
+  border-radius: 16px;
+  color: #214239;
+  background: #f8f8f0;
+}
+
+.atlas-checkin[data-early-search] #lightscape-dock .lightscape-console { padding: 14px; }
+.atlas-checkin[data-early-search] #lightscape-dock :is(
+  .lightscape-spot, #lightscape-settings-toggle, .checkin-origin-actions,
+  .checkin-time, .lightscape-range, .lightscape-choices, .lightscape-extra-controls
+) { display: none; }
+
+.atlas-checkin[data-early-search] #lightscape-search-title {
+  margin: 0 62px 12px 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  color: inherit;
+  font: 650 1.125rem/1.3 "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.atlas-checkin[data-early-search] #checkin-early-back {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  min-height: 44px;
+  min-width: 48px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.atlas-checkin[data-early-search] #lightscape-origin {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 1px solid #97aa9d;
+  border-radius: 7px;
+  color: #214239;
+  background: #fff;
+  font: inherit;
+}
+
+.atlas-checkin[data-early-search] .checkin-options {
+  border: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.atlas-checkin[data-early-search] .checkin-spatial-options {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.atlas-checkin[data-early-search] .checkin-spatial-options label { display: grid; gap: 4px; color: #214239; font-size: .75rem; font-weight: 650; }
+.atlas-checkin[data-early-search] .checkin-spatial-options select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid #97aa9d;
+  border-radius: 7px;
+  background: #edf1e9;
+  color: #214239;
+  font: inherit;
+}
+.atlas-checkin[data-early-search] :is(.checkin-options legend, label[for="lightscape-origin"]) {
+  color: #214239;
+  font-size: .8125rem;
+  font-weight: 650;
+}
+.atlas-checkin[data-early-search] .checkin-options legend { margin-bottom: 5px; padding: 0; }
+.atlas-checkin[data-early-search] .checkin-options > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 5px;
+}
+.atlas-checkin[data-early-search] .checkin-options label { position: relative; }
+.atlas-checkin[data-early-search] .checkin-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.atlas-checkin[data-early-search] .checkin-options span {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 1px solid #97aa9d;
+  border-radius: 7px;
+  color: #214239;
+  background: #edf1e9;
+  font-size: .8125rem;
+  text-align: center;
+}
+.atlas-checkin[data-early-search] .checkin-options input:checked + span {
+  color: #fff;
+  border-color: #245b4d;
+  background: #245b4d;
+}
+.atlas-checkin[data-early-search] .checkin-options input:focus-visible + span {
+  outline: 2px solid #245b4d;
+  outline-offset: 2px;
+}
+.atlas-checkin[data-early-search] #lightscape-search-submit {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #245b4d;
+  font: 650 .95rem "Segoe UI", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+}
+.atlas-checkin[data-early-search] #lightscape-search-submit[aria-disabled="true"] { opacity: .75; }
+.atlas-checkin[data-early-search] #checkin-early-status:not([hidden]) {
+  display: block;
+  margin: 6px 0 0;
+  font-size: .8125rem;
+}
+@media(max-width:760px) {
+  .atlas-checkin[data-early-search] #stage > #lightscape-dock {
+    display: flex;
+    flex-direction: column;
+    inset-inline: 10px;
+    width: auto;
+    max-height: min(39%,300px);
+    overflow: hidden;
+  }
+  .atlas-checkin[data-early-search] #lightscape-dock .lightscape-console,
+  .atlas-checkin[data-early-search] #lightscape-settings-fields {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .atlas-checkin[data-early-search] #lightscape-dock .lightscape-console { padding: 0 10px 8px; }
+  .atlas-checkin[data-early-search] .checkin-settings-heading { flex: none; }
+  .atlas-checkin[data-early-search] #lightscape-search-title { min-height: 44px; margin-bottom: 0; font-size: .9375rem; }
+  .atlas-checkin[data-early-search] #checkin-early-back { top: 0; font-size: .8125rem; }
+  .atlas-checkin[data-early-search] .checkin-settings-scroll { min-height: 0; overflow-y: auto; padding: 5px 2px; }
+  .atlas-checkin[data-early-search] #lightscape-search-submit { flex: none; margin-top: 6px; }
+}
+
+@media(max-width:760px) {
+  .atlas-checkin[data-atlas-view="home"]:not(.lightscape-mode,[data-early-search]) #stage #nearby-home {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    gap: 4px 10px;
+    width: auto;
+    inset-inline: max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right));
+    bottom: max(7px,env(safe-area-inset-bottom));
+    padding: 7px;
+  }
+  .atlas-checkin[data-atlas-view="home"] #nearby-home :is(h1,p:not([id])) { display: none; }
+  .atlas-checkin[data-atlas-view="home"] #nearby-home #lightscape-open { min-height: 44px; font-size: .8125rem; }
+  .atlas-checkin[data-atlas-view="home"] #nearby-home #nearby-full-map { font-size: .75rem; }
+  .atlas-checkin[data-atlas-view="home"] #nearby-home #nearby-home-status { grid-column: 1 / -1; }
+}
+</style>
+<link rel="stylesheet" href="style-c51aec36d4.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="lightscape-cef0d19441.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-22f78c7942.css" media="print" onload="this.media='all'">
+<meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
+<meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
+<meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
+<meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
+<meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
+<link rel="modulepreload" href="app-E2RNWH2J.js">
+<link rel="modulepreload" href="map-B6X57AKZ.js">
+</head>
+<body class="atlas-edition atlas-checkin" data-map-loading data-atlas-view="home">
+<header>
+  <a class="brand" href="./checkin.html" aria-label="西湖光景地图"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 19c7-12 14-12 21 0M5 24c8-5 18-5 27-1M8 29c6-3 13-3 21-1"/></svg></span><span>西湖光景</span></a>
+  <div id="edition-nav"></div>
+  <div class="header-actions">
+    <div id="mobile-search-slot"></div>
+    <a id="edition-previous" href="./checkin-before-panels.html?nearby=1">前一版</a>
+    <button id="lightscape-map-entry" type="button" aria-controls="lightscape-dock" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5h4m10 0h4v4m0 6v4h-4M7 19H3v-4"/><circle cx="12" cy="12" r="3.5"/></svg><span>附近打卡</span></button>
+    <div class="scene-switcher">
+      <button id="scene-options" type="button" aria-label="场景，当前白天" title="切换场景" aria-controls="lighting-options" aria-expanded="false">
+        <svg class="scene-icon" data-scene-icon="day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
+        <svg class="scene-icon" data-scene-icon="night" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.1A8.6 8.6 0 0 1 9 4.1 8.4 8.4 0 1 0 20 15.1Z"/></svg>
+        <svg class="scene-icon" data-scene-icon="rain" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15h12a3.7 3.7 0 0 0-.4-7.4A5.6 5.6 0 0 0 7 8.7 3.2 3.2 0 0 0 6 15Zm2 3-1 3m6-3-1 3m6-3-1 3"/></svg>
+        <svg class="scene-icon" data-scene-icon="snow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9 5l3 3 3-3M9 19l3-3 3 3M4 11l4-1-1-4m10 12-1-4 4-1M7 18l1-4-4-1m16-2-4-1 1-4"/></svg>
+        <span id="scene-current">白天</span>
+        <svg class="scene-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </button>
+      <div id="lighting-options" class="lighting-options" role="group" aria-label="场景天气与光照" hidden>
+        <button type="button" data-light="day" aria-pressed="true">白天</button>
+        <button type="button" data-light="night" aria-pressed="false">夜景</button>
+        <button type="button" data-light="rain" aria-pressed="false">雨天</button>
+        <button type="button" data-light="snow" aria-pressed="false">雪天</button>
+      </div>
+    </div>
+    <button id="about-open" type="button" class="about-button" aria-haspopup="dialog" aria-label="模型说明与高清渲染" title="模型说明与高清渲染"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button>
+  </div>
+</header>
+<main>
+<aside id="map-guide" aria-label="西湖地图导览">
+  <button type="button" class="edition-cover" data-edition-place="changqiao" aria-label="查看长桥公园" disabled>
+    <img src="./photos/checkin-lake-skyline-thumb.webp" alt="" loading="lazy">
+    <span class="edition-cover-caption"><strong>西湖 · 湖城夜色</strong><span>实拍取景</span></span>
+    <span class="edition-cover-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5"/></svg></span>
+  </button>
+<section class="locations" aria-labelledby="location-heading"><div class="location-heading"><h1 id="location-heading">沿湖导览</h1><button type="button" id="place-index-open" aria-label="搜索景点、建筑或餐厅" title="搜索景点、建筑或餐厅" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>搜索景点、建筑或餐厅</span></button></div><div id="places"></div></section>
+<button id="route-open" class="route-open" aria-label="宝石山登山入口" title="宝石山登山入口" aria-expanded="false" aria-controls="atlas-details"><span class="route-symbol" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 7-11 4 6 3-4 4 9zM8.5 10.5l1.5 2 1.5-2"/></svg><span class="route-label">宝石山登山入口 <small id="entrance-count"></small></span></button>
+<button id="mobile-layers" class="surface" aria-label="地图图层" title="地图图层" aria-expanded="false" aria-controls="spatial-layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg><span class="layer-toggle-label">地图图层</span></button>
+<section id="spatial-layers" class="layers" aria-labelledby="layer-heading"><h2 id="layer-heading">空间图层</h2><label><span>建筑与地标</span><input type="checkbox" id="layer-buildings" checked></label><label><span>林木与绿地</span><input type="checkbox" id="layer-trees" checked></label><label><span>道路与堤桥</span><input type="checkbox" id="layer-roads" checked></label><label><span>地名标注</span><input type="checkbox" id="layer-labels" checked></label><label><span>餐厅标注</span><input type="checkbox" id="layer-dining"></label><ul class="dining-price-key" aria-label="餐厅参考人均价图例" hidden></ul></section>
+<nav class="atlas-navigation" aria-label="地图、附近打卡和行程">
+  <button id="mobile-map" type="button" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></svg>地图</button>
+  <button id="trip-open" class="trip-open" type="button" aria-expanded="false" aria-controls="atlas-details"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/></svg><span class="trip-title-wide">路线规划</span><span class="trip-title-mobile">行程</span><span id="trip-count" hidden></span></button>
+</nav>
+
+</aside>
+<section id="stage" aria-label="西湖三维场景">
+<canvas id="scene" tabindex="0" aria-label="可交互的西湖三维模型。拖动旋转，滚轮或双指缩放；也可使用视角和缩放按钮。"></canvas>
+<img id="checkin-map-preview" src="checkin-preview-start-00027d74ad.webp" width="640" height="405" alt="" fetchpriority="low" decoding="async"><div id="map-periphery" aria-hidden="true"></div>
+<section id="nearby-home" aria-labelledby="nearby-home-title">
+  <h1 id="nearby-home-title">西湖打卡地图</h1>
+  <p>选出发点和几公里内的范围，看看哪里适合拍照、怎么去。</p>
+  <button id="lightscape-open" type="button" aria-controls="lightscape-dock" aria-expanded="false" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>查找附近最佳打卡点</span>
+  </button>
+  <p id="nearby-home-status" role="status" hidden></p>
+  <a id="nearby-full-map" href="?view=map">浏览完整地图<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a>
+</section>
+<div class="stage-top"><div class="segmented" role="group" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg><span>湖畔</span></button></div><button id="checkin-map-directory" class="surface" type="button" aria-haspopup="dialog">全图点位</button><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
+<div id="labels" aria-label="地图景点"></div>
+<section id="lightscape-heading" aria-labelledby="lightscape-title" hidden>
+  <div class="lightscape-context"><h1 id="lightscape-title" tabindex="-1">附近打卡</h1><label id="lightscape-range-control" hidden><span>范围</span><select id="lightscape-map-range" aria-label="附近搜索范围，按路线距离"><option value="">不限</option><option value="1">1 公里</option><option value="2">2 公里</option><option value="3">3 公里</option><option value="5">5 公里</option></select></label></div>
+  <div class="lightscape-map-actions"><button id="lightscape-directory" type="button" aria-haspopup="dialog">全图点位</button><button id="lightscape-close" type="button" aria-label="返回首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+</section>
+<div id="lightscape-map-controls" role="group" aria-label="地图视角" hidden>
+  <button id="lightscape-zoom-in" type="button" aria-label="放大地图" title="放大地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button id="lightscape-zoom-out" type="button" aria-label="缩小地图" title="缩小地图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <button id="lightscape-recenter" type="button" aria-label="回到出发点" title="回到出发点"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="2"/></svg></button>
+</div>
+<div id="lightscape-markers" hidden>
+  <span id="lightscape-origin-marker" class="lightscape-origin-marker" role="img" aria-label="出发点" hidden>
+    <span class="lightscape-origin-symbol" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v3.5m0 13V22M2 12h3.5m13 0H22"/><circle class="lightscape-origin-core" cx="12" cy="12" r="2"/></svg>
+      <span id="lightscape-origin-label">出发点</span>
+    </span>
+  </span>
+  <span id="lightscape-destination-marker" class="lightscape-destination-marker" aria-hidden="true"><span id="lightscape-position-hint" hidden></span></span>
+  <span id="lightscape-route-end" class="lightscape-route-end" aria-hidden="true" hidden>步道接入点</span>
+</div>
+<div id="lightscape-explore-pins" role="group" aria-label="附近可达机位" hidden></div><div id="lightscape-catalogue-pins" role="group" aria-label="全图打卡点" hidden></div>
+<div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
+<div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-photo-key" hidden>宜拍</span><span id="lightscape-route-key" hidden>步行路线</span>
+    <div id="lightscape-distance-legend" hidden><span id="lightscape-distance-basis"></span>
+      <span data-distance-band="near">≤1 公里</span><span data-distance-band="middle">1–3 公里</span><span data-distance-band="far">＞3 公里</span>
+    </div></div>
+<section id="lightscape-dock" aria-label="出发时间和附近机位" hidden>
+  <button id="lightscape-grip" type="button" aria-label="展开机位详情" aria-expanded="false" aria-controls="lightscape-spot-body lightscape-photo" hidden></button>
+  <div class="lightscape-console" id="lightscape-settings">
+    <button id="lightscape-settings-toggle" type="button" aria-expanded="false" aria-controls="lightscape-settings-fields"><span class="checkin-summary"><strong id="lightscape-search-from"></strong><span id="lightscape-settings-summary">出发设置</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+    
+    <button id="lightscape-quick-submit" type="button" hidden>查找打卡点</button><div id="lightscape-settings-fields"><div class="checkin-settings-heading"><h2 id="lightscape-search-title" tabindex="-1">设置搜索条件</h2><button id="checkin-early-back" type="button">收起</button></div><div class="checkin-settings-scroll" tabindex="0" role="region" aria-label="搜索选项">
+    <div class="lightscape-controls">
+      <div class="lightscape-origin-field">
+        <div class="lightscape-origin-label">
+          <label for="lightscape-origin">出发点</label><div class="checkin-origin-actions"><button id="lightscape-locate" type="button" aria-label="用我的位置查找附近机位"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>用我的位置</span></button>
+          <button id="lightscape-origin-pick" type="button" aria-pressed="false" disabled>地图选点</button><button id="lightscape-origin-search-open" type="button" aria-haspopup="dialog" aria-controls="lightscape-origin-search-dialog">搜地名</button></div>
+        </div>
+        <select id="lightscape-origin">
+          <option value="south">净慈寺附近</option>
+          <option value="north">西泠桥附近</option>
+          <option value="west">苏堤南口</option>
+          <option value="east">集贤亭附近</option>
+          <option value="broken-bridge">白堤断桥</option>
+          <option value="changqiao-xiying">南岸长桥</option>
+          <option value="guozhuang-garden">湖西郭庄</option>
+        </select>
+      </div>
+      
+    </div>
+    <fieldset id="lightscape-distance" class="checkin-options">
+      <legend>搜索范围</legend>
+      <div><label><input type="radio" name="checkin-range" value="1"><span>1 公里</span></label><label><input type="radio" name="checkin-range" value="2" checked><span>2 公里</span></label><label><input type="radio" name="checkin-range" value="3"><span>3 公里</span></label><label><input type="radio" name="checkin-range" value="5"><span>5 公里</span></label></div>
+    </fieldset>
+    <div class="checkin-spatial-options">
+      <label>距离口径<select id="lightscape-distance-basis-setting" name="checkin-basis"><option value="direct">直线距离</option><option value="route">路线里程</option></select></label>
+      <label>从出发点看<select id="lightscape-direction" name="checkin-direction"><option value="all">不限方位</option><option value="north">北方向</option><option value="northeast">东北方向</option><option value="east">东方向</option><option value="southeast">东南方向</option><option value="south">南方向</option><option value="southwest">西南方向</option><option value="west">西方向</option><option value="northwest">西北方向</option></select></label>
+    </div>
+    <fieldset id="lightscape-transport" class="checkin-options">
+      <legend>出行方式</legend>
+      <div><label><input type="radio" name="checkin-mode" value="auto" checked><span>自动推荐</span></label>
+      <label><input type="radio" name="checkin-mode" value="walk"><span>步行</span></label>
+      <label><input type="radio" name="checkin-mode" value="bike"><span>骑行</span></label></div>
+    </fieldset>
+    <details class="checkin-time"><summary>到访日期与出发时间 · <span id="lightscape-departure-label">现在</span></summary>
+    <label class="checkin-date">到访日期<input type="date" id="lightscape-date" required></label>
+    <div class="lightscape-time-label">
+      <label for="lightscape-clock">出发时间</label>
+      <input id="lightscape-clock" type="time" value="16:00" required>
+      <button class="lightscape-text-button" id="lightscape-now" type="button">现在</button>
+    </div>
+    </details><div class="lightscape-range">
+      <input id="lightscape-time" type="range" min="0" max="1439" value="960" aria-label="出发时间轴">
+      <div aria-hidden="true"><span id="lightscape-sunrise"></span><span id="lightscape-sunset"></span></div>
+    </div>
+    <div class="lightscape-choices">
+      <span id="lightscape-budget-label">步行范围</span>
+      <div id="lightscape-budget" role="group" aria-labelledby="lightscape-budget-label">
+        <button type="button" data-budget="15" aria-pressed="false">15 分</button>
+        <button type="button" data-budget="30" aria-pressed="true">30 分</button>
+        <button type="button" data-budget="60" aria-pressed="false">60 分</button>
+      </div>
+    </div>
+    <div class="lightscape-extra-controls">
+      <div id="lightscape-moments" role="group" aria-label="取景时段">
+        <button type="button" data-moment="dawn">日出</button>
+        <button type="button" data-moment="sunset">日落</button>
+        <button type="button" data-moment="island" aria-pressed="false">上岛</button>
+      </div>
+      
+    </div>
+    </div>
+    <button id="lightscape-search-submit" type="button">查找打卡点</button><p id="checkin-early-status" role="status" hidden></p>
+    </div>
+    <p id="lightscape-feedback" role="status" hidden></p>
+  </div>
+  <article class="lightscape-spot" aria-labelledby="lightscape-spot-title">
+    <p id="lightscape-panel-status" role="status" hidden>正在查找附近打卡点…</p>
+    <section id="lightscape-explore" aria-label="范围内的附近打卡点" hidden>
+      <div class="lightscape-explore-heading">
+        <h2 id="lightscape-explore-count" tabindex="-1"></h2>
+        <button id="lightscape-only-fit" type="button" aria-pressed="false" aria-label="只看宜拍机位">宜拍</button>
+        <button id="lightscape-explore-list" type="button" aria-haspopup="dialog">查看全部</button>
+        <button id="lightscape-refine-settings" type="button" aria-expanded="false" aria-controls="lightscape-settings-fields" aria-label="调整搜索条件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg><span>条件</span></button><button id="lightscape-detail-toggle" type="button" aria-expanded="true" aria-controls="lightscape-spot-body lightscape-photo lightscape-route-detail" aria-label="收起机位详情" title="收起机位详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span class="lightscape-detail-back">附近机位</span></button>
+      </div>
+      <div id="checkin-results-scroll" tabindex="0" role="region" aria-label="可滑动的附近机位列表"><div class="checkin-results-refinements"><div id="lightscape-nearby-refine" class="checkin-spatial-options"><label><span>方位</span><select id="lightscape-direction-quick" aria-label="从出发点筛选方位"><option value="all">不限方位</option><option value="north">北方向</option><option value="northeast">东北方向</option><option value="east">东方向</option><option value="southeast">东南方向</option><option value="south">南方向</option><option value="southwest">西南方向</option><option value="west">西方向</option><option value="northwest">西北方向</option></select></label><span id="lightscape-nearby-route-note" role="status" hidden></span></div><div id="lightscape-time-guide" hidden>
+        <p id="lightscape-time-guide-note" role="status"></p>
+        <button id="lightscape-time-guide-action" type="button"></button>
+      </div>
+      </div><div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
+      <div id="lightscape-explore-empty" hidden><span id="lightscape-empty-message"></span><button id="lightscape-clear-filter" type="button">清除筛选</button><button id="lightscape-adjust-empty" type="button">调整搜索条件</button></div>
+    </div></section>
+    <nav id="lightscape-spot-nav" aria-label="切换打卡点" hidden>
+      <button id="lightscape-prev-spot" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>上一处</button>
+      <span id="lightscape-spot-index" aria-live="polite"></span>
+      <button id="lightscape-next-spot" type="button">下一处<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+    </nav><figure id="lightscape-photo" role="group" hidden>
+      <div class="gallery-stage">
+        <div class="gallery-viewport"><div class="gallery-track"></div></div>
+        <button class="gallery-control gallery-step gallery-previous" type="button" aria-label="上一张照片" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <button class="gallery-control gallery-step gallery-next" type="button" aria-label="下一张照片">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+        <span class="lightscape-photo-indicator" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+          <span class="gallery-count"></span>
+        </span>
+      </div>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <div class="lightscape-spot-body" id="lightscape-spot-body">
+      <div class="lightscape-type" id="lightscape-type"></div>
+      <div class="lightscape-spot-heading"><h2 id="lightscape-spot-title" tabindex="-1">正在读取西湖路网</h2><button id="lightscape-share" type="button" aria-label="复制拍摄计划链接" title="复制拍摄计划链接" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg></button></div>
+      <p id="lightscape-spot-time" role="status"></p>
+      <p id="lightscape-condition"></p><p id="lightscape-photo-missing" hidden>暂无已核实实拍。</p>
+      <p id="lightscape-weather" hidden></p>
+      <div class="lightscape-spot-actions"><button id="lightscape-catalogue-back" type="button" hidden>返回附近搜索</button><button id="lightscape-photo-toggle" type="button" aria-expanded="false" aria-controls="lightscape-photo lightscape-spot-body" hidden></button>
+        <button id="lightscape-navigate" type="button" aria-haspopup="dialog" hidden>去导航</button>
+        <button id="lightscape-route" type="button" aria-expanded="false" aria-controls="lightscape-route-detail" hidden>看步行路线</button>
+        <button id="lightscape-edit-route" type="button" aria-expanded="false" aria-controls="lightscape-settings" hidden>调整出发</button>
+        <button id="lightscape-later" type="button" hidden></button>
+        <button id="lightscape-back-to-results" type="button" aria-haspopup="dialog" hidden>返回结果</button>
+        <button id="lightscape-recommend" type="button" hidden>回推荐</button>
+        <a id="lightscape-evidence" target="_blank" rel="noopener" hidden>取景参考</a>
+        <button id="lightscape-retry" type="button" hidden>重试</button>
+      </div>
+    </div>
+    <section id="lightscape-route-detail" aria-label="到达机位的路线详情" hidden>
+      <dl class="lightscape-route-summary">
+        <div><dt>从</dt><dd id="lightscape-route-start"></dd></div>
+        <div><dt>到</dt><dd id="lightscape-route-arrival"></dd></div>
+      </dl>
+      <p id="lightscape-route-approach"></p><ol id="lightscape-route-legs" aria-label="分段出行方式" hidden></ol>
+      <p id="lightscape-route-note"></p>
+      <div class="lightscape-route-actions"><button id="lightscape-route-navigate" type="button" aria-haspopup="dialog">去导航</button><button id="lightscape-trip-add" type="button">加入行程</button><button id="lightscape-continue" type="button">从这里出发</button><button id="lightscape-trip-review" type="button" hidden>查看行程</button></div>
+    </section>
+    <p id="lightscape-action-status" role="status" hidden></p>
+  </article>
+</section>
+<div id="loader" role="status"><strong id="checkin-loading-label">正在读取地图资源</strong><progress id="checkin-progress" value="1" max="4" aria-labelledby="checkin-loading-label"></progress></div>
+<div id="selection" class="selection"><h2>西湖</h2><p>点击地图上的景点，查看实拍照片与周边空间。</p></div>
+<section id="atlas-details" class="atlas-details" aria-label="景点与路线详情" hidden>
+  <div class="atlas-close-bar"><button class="atlas-close" id="atlas-close" type="button" aria-label="关闭详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <article id="place-panel" hidden>
+    <div class="place-head">
+      <div class="place-heading">
+        <h2 id="place-title" tabindex="-1"></h2>
+        <p id="place-kind" class="atlas-meta"></p>
+      </div>
+      <div class="place-primary"><button id="place-trip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>加入行程</span></button></div>
+    </div>
+    <p id="place-travel-note" class="atlas-meta" hidden></p>
+    <div id="place-gallery" class="place-gallery" role="group">
+      <figure class="gallery-figure">
+        <div class="gallery-stage">
+          <div class="gallery-viewport"><div class="gallery-track"></div></div>
+          <button id="gallery-expand" class="gallery-control gallery-expand" type="button" aria-label="全屏查看照片" title="全屏查看照片">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+            <span aria-hidden="true">大图</span>
+          </button>
+          <button id="gallery-previous" class="gallery-control gallery-step gallery-previous" type="button" aria-label="上一张照片">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <button id="gallery-next" class="gallery-control gallery-step gallery-next" type="button" aria-label="下一张照片">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <span class="gallery-count" id="gallery-count" aria-label="照片进度"></span>
+        </div>
+        <figcaption id="place-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div id="gallery-thumbnails" class="gallery-thumbnails" role="group" aria-label="选择照片"></div>
+    </div>
+    <div class="atlas-content place-content">
+      <div id="waterfront-choices" class="waterfront-choices" role="group" hidden></div>
+      <p id="place-description" class="atlas-copy"></p>
+      <div id="place-dining" hidden>
+        <dl class="dining-facts">
+          <div><dt>参考人均</dt><dd id="dining-price"></dd></div>
+          <div><dt>携程综合评分</dt><dd id="dining-score"></dd></div>
+          <div><dt>地址</dt><dd id="dining-address"></dd></div>
+          <div><dt>参考营业时间</dt><dd id="dining-hours"></dd></div>
+        </dl>
+        <p class="dining-source-note">价格、评分和营业时间来自携程公开页面，核对于 2026-11-25。营业安排以门店为准。</p>
+      </div>
+      <div class="atlas-actions">
+        <button id="place-trail" type="button" hidden>查看登山路线</button>
+        <a id="place-source" target="_blank" rel="noreferrer">景点资料</a>
+        <a id="place-coordinate" target="_blank" rel="noreferrer" hidden>定位依据</a>
+      </div>
+      <div class="atlas-credits"><a id="photo-credit" target="_blank" rel="noreferrer"></a><a id="photo-license" target="_blank" rel="noreferrer"></a></div>
+    </div>
+  </article>
+  <article id="trail-panel" class="atlas-content" hidden>
+    <h2 id="trail-title" tabindex="-1">宝石山登山入口</h2>
+    <div id="trail-choices" class="trail-choices" aria-label="选择登山入口"></div>
+    <p id="trail-overview-note" class="atlas-copy">点击入口查看完整线路。灰线表示多条路线共用的路段。</p>
+    <div id="trail-selection" hidden>
+      <h3 id="trail-name"></h3>
+      <p id="trail-distance" class="route-distance"></p>
+      <ol class="trail-steps" id="trail-steps"></ol>
+      <p id="trail-note" class="atlas-copy"></p>
+      <div class="atlas-actions"><a id="trail-source" target="_blank" rel="noreferrer">路线参考</a></div>
+    </div>
+  </article>
+  <article id="trip-panel" class="atlas-content" hidden>
+    <h2 id="trip-title" tabindex="-1">行程</h2>
+    <form id="trip-form">
+      <div class="trip-stop-tools trip-draft-tools">
+        <button id="trip-place-add" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>添加地点</button>
+        <button id="trip-map-open" type="button" title="在地图上选" aria-label="在地图上选"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zm6-3v15m6-12v15"/></svg><span>在地图上选</span></button>
+        <button id="trip-dining-open" type="button" aria-haspopup="dialog">找餐厅</button>
+      </div>
+      <div id="trip-visit">
+        <label class="trip-stop-field trip-visit-select"><span>加景点</span><select id="trip-visit-add"><option value="">选择想去的景点</option></select></label>
+        <ul id="trip-visit-list" aria-label="已选景点" hidden></ul>
+        <p id="trip-empty-hint" class="atlas-meta">选至少 2 个景点或餐厅。</p>
+      </div>
+      <div id="trip-ordered" class="trip-stops" hidden>
+        <label class="trip-stop-field"><span>起点</span><select name="start" required><option value="">选起点</option></select></label>
+        <ol id="trip-waypoints" aria-label="途经点" hidden></ol>
+        <div class="trip-stop-tools">
+          <button id="trip-add" type="button">＋ 添加途经点</button>
+          <button id="trip-swap" type="button">反转顺序</button>
+        </div>
+        <label class="trip-stop-field"><span>终点</span><select name="finish" required><option value="">选终点</option></select></label>
+      </div>
+      <details id="trip-preferences" open>
+      <summary>偏好</summary>
+      <div class="trip-preference-fields">
+      <fieldset class="trip-order">
+        <legend>游览顺序</legend>
+        <label><input type="radio" name="order" value="visit" checked>自动排序</label>
+        <label><input type="radio" name="order" value="ordered">手动排序</label>
+      </fieldset>
+      <label id="trip-first-setting" class="trip-stop-field" hidden><span>第一站</span><select id="trip-first" name="firstStop"><option value="">自动安排</option></select></label>
+      <fieldset class="trip-modes">
+        <legend>出行方式</legend>
+        <label><input type="radio" name="mode" value="auto" checked><span>自动推荐</span></label>
+        <label><input type="radio" name="mode" value="walk"><span>步行</span></label>
+        <label><input type="radio" name="mode" value="bike"><span>骑行</span></label>
+      </fieldset>
+      <label class="trip-meal-duration">每个景点停留
+        <select name="visitMinutes"><option value="15">15 分钟</option><option value="30" selected>30 分钟</option><option value="45">45 分钟</option><option value="60">60 分钟</option></select>
+      </label>
+      <label id="trip-meal-duration" class="trip-meal-duration" hidden>每餐预留
+        <select name="mealMinutes">
+          <option value="30">30 分钟</option>
+          <option value="45" selected>45 分钟</option>
+          <option value="60">60 分钟</option>
+          <option value="90">90 分钟</option>
+        </select>
+      </label>
+      <button type="button" data-trip-clear disabled>清除路线</button>
+      <p class="trip-note">自动推荐会比较步行和普通自行车的预计用时，并避开已知禁骑路段。临时封路及自行车供应请以现场为准。</p>
+      <p class="trip-sources"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">道路数据</a><a href="https://hznews.hangzhou.com.cn/chengshi/content/2018-05/02/content_6862048_3.htm" target="_blank" rel="noreferrer">堤桥禁骑</a><a href="https://zzhz.zjol.com.cn/hz/csxw/201909/t20190926_11086961.shtml" target="_blank" rel="noreferrer">湖滨通行规定</a></p>
+      </div>
+      </details>
+      <button type="submit" id="trip-plan" disabled>规划路线</button>
+    </form>
+    <div id="trip-map-picker" hidden>
+      <div id="trip-map-auto" class="trip-stop-tools" hidden>
+        <button type="button" id="trip-map-back">返回</button>
+        <button type="button" id="trip-map-plan" disabled>规划路线</button>
+      </div>
+      <div id="trip-map-manual" class="trip-map-roles" role="group" aria-label="选择站点类型">
+        <button type="button" data-trip-role="start" aria-pressed="false">起点</button>
+        <button type="button" data-trip-role="via" aria-pressed="false">途经点</button>
+        <button type="button" data-trip-role="finish" aria-pressed="false">终点</button>
+        <button type="button" id="trip-map-done">完成</button>
+      </div>
+      <div class="trip-map-feedback">
+        <p id="trip-map-hint" role="status"></p>
+        <button id="trip-map-dining" type="button" aria-pressed="false">餐厅标注</button>
+        <button type="button" data-trip-clear disabled>清除路线</button>
+      </div>
+      <ul class="dining-price-key" aria-label="餐厅参考人均价图例" hidden></ul>
+    </div>
+    <p id="trip-status" class="atlas-copy" role="status" aria-live="polite"></p>
+    <button id="trip-undo-clear" type="button" hidden>撤销清除</button>
+    <div id="trip-result" hidden>
+      <p id="trip-endpoints"></p>
+      <strong id="trip-total-time"></strong>
+      <p id="trip-summary" aria-live="polite"></p>
+      <dl id="trip-time" class="trip-time" aria-label="预计时间分配">
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>路上</dt><dd id="trip-travel-time"></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-6 6-11a6 6 0 0 0-12 0c0 5 6 11 6 11Z"/><circle cx="12" cy="10" r="2"/></svg>游览</dt><dd id="trip-visit-time"></dd></div>
+        <div><dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18m11-18c-3 2-4 6-4 10h4m0-10v18"/></svg>用餐</dt><dd id="trip-meal-time"></dd></div>
+      </dl>
+      <ol id="trip-visit-order" aria-label="推荐游览顺序" hidden></ol>
+      <div class="trip-result-tools">
+        <button id="trip-alternate" type="button">改骑行</button>
+        <button id="trip-edit" type="button" aria-label="修改地点" title="修改地点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Zm10-12 3 3"/></svg><span>修改地点</span></button>
+        <button id="trip-fit" type="button" aria-label="查看全程" title="查看全程"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg><span>查看全程</span></button>
+        <button type="button" data-trip-clear aria-label="清除路线" title="清除路线" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-10 0V4h4v3m4 0-1 13H7L6 7m4 4v5m4-5v5"/></svg><span>清除路线</span></button>
+      </div>
+      <section id="trip-meals" class="trip-meals" aria-labelledby="trip-meal-heading" hidden>
+        <h3 id="trip-meal-heading">用餐安排</h3>
+        <p id="trip-meal-summary"></p>
+        <ul id="trip-meal-stops"></ul>
+      </section>
+      <ul id="trip-mode-key" class="trip-mode-key" aria-label="路线颜色" hidden>
+        <li class="trip-key-walk">步行</li>
+        <li class="trip-key-bike">骑行</li>
+      </ul>
+      <p id="trip-mode-note" class="atlas-copy" hidden></p>
+      <ol id="trip-parts"></ol>
+      <p id="trip-connection" class="atlas-copy" hidden>各站以景点附近能接通的已知道路为准。</p>
+    </div>
+  </article>
+</section>
+<div class="tools"><button id="north" aria-label="朝向正北" title="朝向正北"><svg id="compass" viewBox="0 0 32 32" aria-hidden="true"><path class="needle" d="m16 5 6 18-6-4-6 4Z"/><path d="M16 19v8"/></svg><span>N</span></button><div class="zoom"><button id="zoom-in" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="zoom-out" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div><button id="rotate" aria-label="自动旋转" aria-pressed="false" title="自动旋转"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 7M19 3v5h-5"/></svg></button><button id="capture" aria-label="保存场景图片" title="保存场景图片"><svg viewBox="0 0 24 24"><path d="M4 6h4l2-2h4l2 2h4v14H4Z"/><circle cx="12" cy="12" r="4"/></svg></button></div>
+<footer><span id="checkin-mobile-credits"><button type="button" aria-label="地图来源" aria-expanded="false" aria-controls="checkin-credit-sources"><span aria-hidden="true">©</span></button></span><span class="hint">拖动旋转 · 滚轮缩放 · 右键平移</span><span class="touch-hint">单指旋转 · 双指缩放</span><span id="checkin-credit-sources">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture</a> · Copernicus DEM<span id="map-context-credits" hidden><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">© OpenMapTiles</a></span><span id="night-radiance-credits"> · <a href="https://eogdata.mines.edu/products/vnl/" target="_blank" rel="noreferrer">EOG, Colorado School of Mines</a></span></span></footer>
+<div class="model-note">空间概念模型 · 地形高度 ×1.8</div>
+<div id="mobile-map-tools" aria-label="地图工具"></div>
+<div id="mobile-draft" class="mobile-draft" hidden><span id="mobile-draft-status" role="status"></span><button id="mobile-draft-plan" type="button">查看行程</button></div>
+</section>
+</main>
+<dialog id="place-index" aria-labelledby="place-index-title">
+  <div class="place-index-heading"><h2 id="place-index-title">查找地点</h2><button id="place-index-close" class="quiet" type="button">关闭</button></div>
+  <p id="place-index-count" class="atlas-meta" role="status" hidden></p>
+  <div class="place-category" role="group" aria-label="地点类别">
+    <button type="button" data-directory="sights" aria-pressed="true">景点</button>
+    <button type="button" data-directory="architecture" aria-pressed="false">建筑</button>
+    <button type="button" data-directory="dining" aria-pressed="false">餐厅</button>
+  </div>
+  <label for="place-query">地点名称或区域</label>
+  <input id="place-query" type="search" placeholder="例如 花港观鱼、里西湖" autocomplete="off" autofocus>
+  <label id="place-budget-filter" hidden>参考人均
+    <select id="place-budget" name="budget">
+      <option value="">不限</option>
+      <option value="50">¥50 以内</option>
+      <option value="100">¥100 以内</option>
+      <option value="150">¥150 以内</option>
+      <option value="250">¥250 以内</option>
+    </select>
+  </label>
+  <p id="place-index-empty" role="status" hidden>没有找到匹配的地点。</p>
+  <div id="place-results"></div>
+</dialog>
+<dialog id="about"><button id="about-close" class="quiet close" autofocus>关闭</button><h2>关于这座空间模型</h2><p><a href="./checkin-before-panels.html?nearby=1">打开前一版地图</a></p><p>本作品呈现西湖湖体及周边街区的空间关系，是供设计探索与作品集展示的概念模型。</p><section id="render-downloads" aria-labelledby="render-title"><h3 id="render-title">高清渲染</h3><div class="render-actions"><a href="renders/westlake-day.jpg" target="_blank" rel="noopener">查看日光航拍大图</a><a href="renders/westlake-sky.jpg" target="_blank" rel="noopener">查看湖畔晴空大图</a><a href="renders/westlake-rain.jpg" download>下载雨天 JPG</a><a href="renders/westlake-snow.jpg" download>下载雪天 JPG</a><a href="renders/westlake-night.jpg" target="_blank" rel="noopener">查看夜景渲染</a></div><p>夜景中点击「西湖全景」可进入高空俯瞰机位。街区明暗参考 2025 年 VIIRS 卫星夜光。北山街、环湖景点与宝石山树冠照明参考<a href="https://sdj.alighting.com/Project/show/2084.html" target="_blank" rel="noreferrer">亮化改造工程</a>。夜景展示景观照明开启时的效果，单盏路灯和窗灯为示意。湖畔机位可同时查看天空与湖面。日景参考杭州西湖春季 15:30 的太阳位置，并使用大气散射天空补光。屋面颜色和植被细节为材质演绎。雨景与雪景是模拟天气，分别取自湖畔和断桥机位。</p></section><dl><dt>湖岸、岛屿与宝石山步道</dt><dd>使用 OpenStreetMap 平面几何。宝石山六条线路沿已有街巷、台阶和山脊游步道绘制。黄龙洞牌坊为定位参考，登山标线从后山口开始。蛤蟆峰图钉为附近观景区域参考点。</dd><dt>山体与地形</dt><dd>来自 Copernicus GLO-30 的重采样 DSM 网格。显示高度夸张 1.8 倍，并进行平滑与湖面处理。DSM 包含部分植被与建筑影响。</dd><dt>建筑、地标与树木</dt><dd>建筑采用 Overture Maps 与 OpenStreetMap 轮廓，保留位置、朝向和主要外形。优先采用已记录的高度和层数，缺项参考杭州 2023 年遥感高度数据。其余楼高按轮廓估算，窗格、立面材质和部分屋顶形态为示意。塔、岩石和植被为简化模型。</dd><dt>可编辑文件</dt><dd>Blender 包含白天与夜景两个渲染场景。两套灯光共用地图对象和航拍相机。GLB 适用于其他三维工具。</dd></dl><div id="about-downloads"></div><p class="source">数据整理：<a href="https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json" target="_blank" rel="noreferrer">FeelsLike_demo 公开空间数据</a>。<br>OSM 与 Overture 建筑图层按 ODbL 1.0 提供。<a href="westlake.json" download>西湖基底数据</a> · <a href="building-footprints.json" download>建筑轮廓数据</a>。<br>地形：© DLR e.V. 2010–2014 / © Airbus Defence and Space GmbH 2014–2018，欧盟与 ESA 通过 Copernicus 提供。<a href="SOURCES.txt">完整来源说明</a>。</p></dialog>
+<dialog id="checkin-directory" aria-labelledby="checkin-directory-title">
+  <div class="checkin-directory-head"><h2 id="checkin-directory-title">西湖景点目录</h2><button id="checkin-directory-close" type="button" aria-label="关闭景点目录">关闭</button></div>
+  <div class="checkin-directory-toolbar">
+    <div class="checkin-directory-scope" role="group" aria-label="搜索范围">
+      <button type="button" data-checkin-scope="reachable" aria-pressed="false">范围内可达</button>
+      <button type="button" data-checkin-scope="all" aria-pressed="true">全部点位</button>
+    </div>
+    <button id="checkin-directory-clear" type="button" hidden>清除筛选</button>
+  </div>
+  <p id="checkin-directory-origin" hidden></p>
+  <div class="checkin-directory-filters">
+    <label>景点或题材<input id="checkin-directory-query" type="search" placeholder="例如 乌龟潭" autocomplete="off"></label>
+    <label><span id="checkin-directory-range-label">范围</span><select id="checkin-directory-radius"><option value="">不限</option><option value="1">1 公里</option><option value="2">2 公里</option><option value="3">3 公里</option><option value="5">5 公里</option></select></label>
+  </div>
+  <details class="checkin-directory-options">
+    <summary id="checkin-directory-extra-label">时段和距离</summary>
+    <div class="checkin-directory-filters">
+      <label>区域<select id="checkin-directory-area"><option value="">全部区域</option></select></label><label>拍摄时段<select id="checkin-directory-period"><option value="">全部时段</option><option value="dawn">清晨</option><option value="day">白天</option><option value="sunset">日落</option><option value="night">入夜</option></select></label>
+      
+    </div>
+  </details>
+  <p id="checkin-directory-status" role="status"></p>
+  <ul id="checkin-directory-results"></ul>
+  <button id="checkin-directory-retry" type="button" hidden>重新加载</button>
+  <button id="checkin-directory-apply" type="button" hidden>应用到地图</button>
+</dialog>
+<dialog id="lightscape-share-dialog" aria-labelledby="lightscape-share-title">
+  <form method="dialog">
+    <button class="quiet close" type="submit">关闭</button>
+    <h2 id="lightscape-share-title">分享拍摄计划</h2>
+    <p id="lightscape-share-help">复制链接，即可打开这个机位和到访时间。</p>
+    <input id="lightscape-share-link" type="text" aria-label="拍摄计划链接" aria-describedby="lightscape-share-help" readonly>
+  </form>
+</dialog>
+<dialog id="lightscape-navigation-dialog" aria-labelledby="lightscape-navigation-title">
+  <form method="dialog">
+    <button class="quiet close" type="submit">关闭</button>
+  </form>
+  <h2 id="lightscape-navigation-title" data-navigation="title"></h2>
+  <dl class="lightscape-navigation-points">
+    <div data-navigation="start-row"><dt>起点</dt><dd data-navigation="start"></dd></div>
+    <div><dt>地图目的地</dt><dd data-navigation="end"></dd></div>
+  </dl>
+  <p data-navigation="note" hidden></p>
+  <fieldset data-navigation="modes" class="checkin-options">
+    <legend>出行方式</legend>
+    <div><label><input type="radio" name="navigation-mode" value="walk" checked><span>步行</span></label>
+    <label><input type="radio" name="navigation-mode" value="bike"><span>骑行</span></label></div>
+  </fieldset>
+  <div class="lightscape-navigation-links">
+    <a data-navigation="amap" target="_blank" rel="noopener noreferrer">高德地图</a>
+    <a data-navigation="baidu" target="_blank" rel="noopener noreferrer">百度地图</a>
+  </div>
+  <div class="lightscape-navigation-web" data-navigation="web" hidden>
+    <a data-navigation="amapWeb" target="_blank" rel="noopener noreferrer">高德网页版</a>
+    <a data-navigation="baiduWeb" target="_blank" rel="noopener noreferrer">百度网页版</a>
+  </div>
+  <p data-navigation="service-note" hidden></p>
+</dialog>
+<dialog id="lightscape-origin-search-dialog" aria-labelledby="lightscape-origin-search-title">
+  <form method="dialog">
+    <button class="quiet close" type="submit">关闭</button>
+  </form>
+  <h2 id="lightscape-origin-search-title">搜索出发点</h2>
+  <input id="lightscape-origin-query" type="search" aria-label="出发点名称" placeholder="例如 龙翔桥 C 口、雷峰塔" maxlength="60" autocomplete="off">
+  <p id="lightscape-origin-search-status" role="status"></p>
+  <ul id="lightscape-origin-results" aria-label="匹配的出发点"></ul>
+</dialog>
+<script>(() => {
+  const $ = id => document.getElementById(id);
+  const body = document.body;
+  const open = $('lightscape-open');
+  const dock = $('lightscape-dock');
+  const close = $('checkin-early-back');
+  const submit = $('lightscape-search-submit');
+  const origin = $('lightscape-origin');
+  const basis = $('lightscape-distance-basis-setting'), direction = $('lightscape-direction');
+  const notice = $('checkin-early-status');
+  const params = new URLSearchParams(location.search);
+  const events = new AbortController();
+  let searching = false;
+  let submitted = false;
+  let failed = false;
+  const edited = new Set();
+
+  function showSearch() {
+    body.setAttribute('data-early-search', '');
+    dock.setAttribute('data-settings-open', '');
+    dock.hidden = false;
+    open.setAttribute('aria-expanded', 'true');
+    $('lightscape-search-title').focus({preventScroll:true});
+  }
+
+  function closeSearch() {
+    body.removeAttribute('data-early-search');
+    dock.removeAttribute('data-settings-open');
+    dock.hidden = true;
+    submitted = false;
+    submit.removeAttribute('aria-disabled');
+    notice.hidden = true;
+    open.setAttribute('aria-expanded', 'false');
+    open.focus({preventScroll:true});
+  }
+
+  function listen(element, event, callback) {
+    element.addEventListener(event, callback, {capture:true, signal:events.signal});
+  }
+
+  try {
+    const last = JSON.parse(localStorage.getItem('westlake-lightscape-plan-guided'));
+    if (last && params.get('plan') !== '1') {
+      if (Array.from(origin.options).some(option => option.value === last.origin)) origin.value = last.origin;
+      if (Array.from(basis.options).some(option => option.value === last.distanceBasis)) basis.value = last.distanceBasis;
+      if (Array.from(direction.options).some(option => option.value === last.direction)) direction.value = last.direction;
+      for (const field of ['range','mode']) {
+        const radio = Array.from(dock.querySelectorAll('[name="checkin-' + field + '"]'))
+          .find(input => input.value === String(last[field]));
+        if (radio) radio.checked = true;
+      }
+    }
+  } catch {}
+
+  function prefetchRecommendations() {
+    if (searching) return;
+    searching = true;
+    for (const name of ['atlas-route-data','atlas-checkin-data']) {
+      const content = document.querySelector('meta[name="' + name + '"]')?.content;
+      if (!content) continue;
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'fetch';
+      link.crossOrigin = 'anonymous';
+      link.href = content;
+      link.fetchPriority = 'low';
+      document.head.append(link);
+    }
+  }
+
+  open.disabled = false;
+  listen(open, 'click', event => {
+    event.stopImmediatePropagation();
+    showSearch();
+  });
+  listen(close, 'click', closeSearch);
+  listen(dock, 'keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    event.preventDefault();
+    closeSearch();
+  });
+  listen(dock, 'change', event => {
+    edited.add(event.target === origin ? 'origin' : event.target.name.replace(/^checkin-/, ''));
+    if (!submitted) return;
+    submitted = false;
+    submit.removeAttribute('aria-disabled');
+    notice.hidden = true;
+  });
+  listen(submit, 'click', event => {
+    event.stopImmediatePropagation();
+    if (submitted) return;
+    submitted = true;
+    submit.setAttribute('aria-disabled', 'true');
+    notice.textContent = '正在准备路线，搜索条件已保留。';
+    notice.hidden = false;
+    prefetchRecommendations();
+  });
+
+  window.atlasQuickSearch = {
+    take() {
+      events.abort();
+      if (!body.hasAttribute('data-early-search')) return null;
+      const selection = {
+        origin:origin.value,
+        range:dock.querySelector('[name="checkin-range"]:checked').value,
+        mode:dock.querySelector('[name="checkin-mode"]:checked').value,
+        basis:basis.value,
+        direction:direction.value,
+        focus:dock.contains(document.activeElement) ? document.activeElement : null,
+        edited,
+        submitted
+      };
+      body.removeAttribute('data-early-search');
+      submit.removeAttribute('aria-disabled');
+      notice.hidden = true;
+      return selection;
+    },
+    fail() {
+      if (failed) return;
+      failed = true;
+      events.abort();
+      submit.removeAttribute('aria-disabled');
+      submit.textContent = '重试加载';
+      notice.textContent = '地图暂时未能加载。';
+      notice.hidden = false;
+      close.addEventListener('click', closeSearch);
+      for (const button of [open,submit]) button.addEventListener('click', event => {
+        event.stopImmediatePropagation();
+        location.reload();
+      }, {capture:true});
+      $('nearby-home-status').textContent = '地图暂时未能加载，点击重试。';
+      $('nearby-home-status').hidden = false;
+    }
+  };
+
+  if (params.get('nearby') === '1' || params.get('lightscape') === '1') {
+    if (params.get('plan') === '1') prefetchRecommendations();
+    else if (!matchMedia('(max-width: 760px)').matches) showSearch();
+  }
+})();
+</script>
+<script type="module" src="app-E2RNWH2J.js" onerror="atlasQuickSearch.fail()"></script>
+</body></html>
