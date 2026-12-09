@@ -312,13 +312,13 @@
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="lightscape-f01ed8603b.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-bf1e2a6810.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-780b713895.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-4d17687442.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-DWLVDBT4.js">
+<link rel="modulepreload" href="app-WENGRZEU.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 </head>
 <body class="atlas-edition atlas-checkin" data-map-loading data-atlas-view="home">
@@ -401,9 +401,11 @@
 <div id="lightscape-explore-pins" role="group" aria-label="附近可达机位" hidden></div><div id="lightscape-catalogue-pins" role="group" aria-label="全图打卡点" hidden></div>
 <div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
 <div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-photo-key" hidden>宜拍</span><span id="lightscape-route-key" hidden>步行路线</span>
-    <div id="lightscape-distance-legend" hidden><span id="lightscape-distance-basis"></span>
-      <span data-distance-band="near">≤1 公里</span><span data-distance-band="middle">1–3 公里</span><span data-distance-band="far">＞3 公里</span>
-    </div></div>
+    <details id="lightscape-distance-legend" hidden><summary>距离图例</summary>
+      <div class="checkin-legend-content"><span id="lightscape-distance-basis"></span>
+        <span data-distance-band="near">≤1 公里</span><span data-distance-band="middle">1–3 公里</span><span data-distance-band="far">＞3 公里</span>
+      </div>
+    </details></div>
 <section id="lightscape-dock" aria-label="出发时间和附近机位" hidden>
   <button id="lightscape-grip" type="button" aria-label="展开机位详情" aria-expanded="false" aria-controls="lightscape-spot-body lightscape-photo" hidden></button>
   <div class="lightscape-console" id="lightscape-settings">
@@ -826,6 +828,8 @@
 
   function showDistance() {
     const value = radius.value + ' 公里';
+    const percentage = 100 * (radius.valueAsNumber - Number(radius.min)) / (Number(radius.max) - Number(radius.min));
+    radius.style.setProperty('--checkin-range-position', percentage + '%');
     $('lightscape-distance-value').value = value;
     radius.setAttribute('aria-valuetext', value);
   }
@@ -964,5 +968,5 @@
   }
 })();
 </script>
-<script type="module" src="app-DWLVDBT4.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-WENGRZEU.js" onerror="atlasQuickSearch.fail()"></script>
 </body></html>
