@@ -287,7 +287,43 @@
   font-size: .8125rem;
 }
 @media(max-width:760px) {
-  .atlas-checkin[data-early-search] #stage > #lightscape-dock { left: 12px; }
+  .atlas-checkin[data-early-search] #stage > #lightscape-dock {
+    display: flex;
+    flex-direction: column;
+    inset-inline: 10px;
+    width: auto;
+    max-height: min(39%,300px);
+    overflow: hidden;
+  }
+  .atlas-checkin[data-early-search] #lightscape-dock .lightscape-console,
+  .atlas-checkin[data-early-search] #lightscape-settings-fields {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .atlas-checkin[data-early-search] #lightscape-dock .lightscape-console { padding: 0 10px 8px; }
+  .atlas-checkin[data-early-search] .checkin-settings-heading { flex: none; }
+  .atlas-checkin[data-early-search] #lightscape-search-title { min-height: 44px; margin-bottom: 0; font-size: .9375rem; }
+  .atlas-checkin[data-early-search] #checkin-early-back { top: 0; font-size: .8125rem; }
+  .atlas-checkin[data-early-search] .checkin-settings-scroll { min-height: 0; overflow-y: auto; padding: 5px 2px; }
+  .atlas-checkin[data-early-search] #lightscape-search-submit { flex: none; margin-top: 6px; }
+}
+
+@media(max-width:760px) {
+  .atlas-checkin[data-atlas-view="home"]:not(.lightscape-mode,[data-early-search]) #stage #nearby-home {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    gap: 4px 10px;
+    width: auto;
+    inset-inline: max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right));
+    bottom: max(7px,env(safe-area-inset-bottom));
+    padding: 7px;
+  }
+  .atlas-checkin[data-atlas-view="home"] #nearby-home :is(h1,p:not([id])) { display: none; }
+  .atlas-checkin[data-atlas-view="home"] #nearby-home #lightscape-open { min-height: 44px; font-size: .8125rem; }
+  .atlas-checkin[data-atlas-view="home"] #nearby-home #nearby-full-map { font-size: .75rem; }
+  .atlas-checkin[data-atlas-view="home"] #nearby-home #nearby-home-status { grid-column: 1 / -1; }
 }
 </style>
 <link rel="stylesheet" href="style-c51aec36d4.css" media="print" onload="this.media='all'">
@@ -295,13 +331,13 @@
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="lightscape-cef0d19441.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-125a888999.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-982216cc58.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="checkin-9342975a13.css" media="print" onload="this.media='all'">
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-YHOTEMUS.js">
+<link rel="modulepreload" href="app-OBLXFBE5.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 </head>
 <body class="atlas-edition atlas-checkin" data-map-loading data-atlas-view="home">
@@ -392,7 +428,7 @@
   <div class="lightscape-console" id="lightscape-settings">
     <button id="lightscape-settings-toggle" type="button" aria-expanded="false" aria-controls="lightscape-settings-fields"><span class="checkin-summary"><strong id="lightscape-search-from"></strong><span id="lightscape-settings-summary">出发设置</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
     
-    <div id="lightscape-settings-fields"><h2 id="lightscape-search-title" tabindex="-1">设置搜索条件</h2><button id="checkin-early-back" type="button">返回</button>
+    <button id="lightscape-quick-submit" type="button" hidden>查找打卡点</button><div id="lightscape-settings-fields"><div class="checkin-settings-heading"><h2 id="lightscape-search-title" tabindex="-1">设置搜索条件</h2><button id="checkin-early-back" type="button">收起</button></div><div class="checkin-settings-scroll" tabindex="0" role="region" aria-label="搜索选项">
     <div class="lightscape-controls">
       <div class="lightscape-origin-field">
         <div class="lightscape-origin-label">
@@ -436,7 +472,7 @@
       <input id="lightscape-time" type="range" min="0" max="1439" value="960" aria-label="出发时间轴">
       <div aria-hidden="true"><span id="lightscape-sunrise"></span><span id="lightscape-sunset"></span></div>
     </div>
-    <button id="lightscape-search-submit" type="button">查找打卡点</button><p id="checkin-early-status" role="status" hidden></p><div class="lightscape-choices">
+    <div class="lightscape-choices">
       <span id="lightscape-budget-label">步行范围</span>
       <div id="lightscape-budget" role="group" aria-labelledby="lightscape-budget-label">
         <button type="button" data-budget="15" aria-pressed="false">15 分</button>
@@ -452,6 +488,8 @@
       </div>
       
     </div>
+    </div>
+    <button id="lightscape-search-submit" type="button">查找打卡点</button><p id="checkin-early-status" role="status" hidden></p>
     </div>
     <p id="lightscape-feedback" role="status" hidden></p>
   </div>
@@ -926,9 +964,9 @@
 
   if (params.get('nearby') === '1' || params.get('lightscape') === '1') {
     if (params.get('plan') === '1') prefetchRecommendations();
-    else showSearch();
+    else if (!matchMedia('(max-width: 760px)').matches) showSearch();
   }
 })();
 </script>
-<script type="module" src="app-YHOTEMUS.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-OBLXFBE5.js" onerror="atlasQuickSearch.fail()"></script>
 </body></html>
