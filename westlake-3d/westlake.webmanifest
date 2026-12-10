@@ -1,0 +1,16 @@
+{
+  "id": "./checkin.html",
+  "name": "西湖光景",
+  "short_name": "西湖光景",
+  "description": "从西湖地图出发，探索附近机位和适合拍摄的光景时段。",
+  "lang": "zh-CN",
+  "start_url": "./checkin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F7F2",
+  "theme_color": "#25483D",
+  "icons": [
+    { "src": "westlake-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "westlake-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
