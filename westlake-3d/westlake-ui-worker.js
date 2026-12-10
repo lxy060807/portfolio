@@ -1,7 +1,7 @@
 /* This cache is limited to locally hosted interface artwork and fonts. */
-const cacheName = 'westlake-ui-v2';
+const cacheName = 'westlake-ui-v3';
 const scope = new URL(self.registration.scope);
-const interfaceAsset = /^(?:fonts\/(?:noto-sans-sc|noto-serif-sc|inter)\.woff2|westlake-icon-(?:192|512)\.png|westlake-v2(?:-[a-f0-9]+)?\.css)$/;
+const interfaceAsset = /^(?:fonts\/(?:noto-sans-sc|noto-serif-sc|inter)\.woff2|westlake-icon-(?:192|512)\.png|westlake-v[23](?:-[a-f0-9]+)?\.css)$/;
 
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('westlake-ui-') && key !== cacheName).map(key => caches.delete(key)))));

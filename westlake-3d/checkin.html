@@ -318,19 +318,20 @@
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-GI3RJXFM.js">
+<link rel="modulepreload" href="app-YPHE3QXH.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 <link rel="stylesheet" href="westlake-v2-74d5804822.css" media="print" onload="this.media='all'">
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
+<link rel="stylesheet" href="westlake-v3-61fdc9f9a1.css">
 </head>
-<body class="atlas-edition atlas-checkin westlake-v2" data-map-loading data-atlas-view="home">
+<body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
 <header>
   <a class="brand" href="./checkin.html" aria-label="西湖光景地图"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 19c7-12 14-12 21 0M5 24c8-5 18-5 27-1M8 29c6-3 13-3 21-1"/></svg></span><span class="westlake-wordmark">西湖光景<small>WESTLAKE</small></span></a>
   <div id="edition-nav"></div><nav id="westlake-nav" aria-label="主导航"><button type="button" data-westlake-nav="map" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><span>地图</span></button><button type="button" data-westlake-nav="explore" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>探索</span></button><button type="button" data-westlake-nav="scene" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18M5 20h14M7 16a5 5 0 0 1 10 0M12 4v3m-7 3 2 2m12-2-2 2"/></svg><span>光景</span></button><button type="button" data-westlake-nav="trip" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h8a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h8"/></svg><span>行程</span></button></nav><div id="westlake-utility"><label><span>界面主题</span><select id="westlake-theme" aria-label="界面主题"><option value="auto">随场景</option><option value="light">浅色</option><option value="dark">深色</option></select></label><button id="westlake-immersive" type="button" aria-label="进入沉浸全景" title="沉浸全景" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button></div>
   <div class="header-actions">
     <div id="mobile-search-slot"></div>
-    <a id="edition-previous" href="./checkin-before-v2.html">前一版</a>
+    <a id="edition-previous" href="./checkin-before-v3.html">前一版</a>
     <button id="lightscape-map-entry" type="button" aria-controls="lightscape-dock" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V5h4m10 0h4v4m0 6v4h-4M7 19H3v-4"/><circle cx="12" cy="12" r="3.5"/></svg><span>附近打卡</span></button>
     <div class="scene-switcher">
       <button id="scene-options" type="button" aria-label="场景，当前白天" title="切换场景" aria-controls="lighting-options" aria-expanded="false">
@@ -372,21 +373,21 @@
 <canvas id="scene" tabindex="0" aria-label="可交互的西湖三维模型。拖动旋转，滚轮或双指缩放；也可使用视角和缩放按钮。"></canvas>
 <img id="checkin-map-preview" src="checkin-preview-start-00027d74ad.webp" width="640" height="405" alt="" fetchpriority="low" decoding="async"><div id="map-periphery" aria-hidden="true"></div>
 <section id="nearby-home" aria-labelledby="nearby-home-title">
-  <h1 id="nearby-home-title">寻一处风景，<br>赴一场光影。</h1>
-  <p>从你的位置出发，找值得抵达的风景。</p>
+  <h1 id="nearby-home-title">山水之间，<br>自有光景。</h1>
+  <p>找一处适合此刻的西湖机位。</p>
   <button id="lightscape-open" type="button" aria-controls="lightscape-dock" aria-expanded="false" disabled>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>探索附近机位</span>
   </button>
   <p id="nearby-home-status" role="status" hidden></p>
   <a id="nearby-full-map" href="?view=map">浏览完整地图<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg></a>
 </section>
-<figure id="westlake-home-photo"><img src="photos/checkin-match-jixian-sunset-thumb.webp" width="320" height="200" alt="集贤亭在西湖日落中的剪影" loading="lazy" decoding="async"><figcaption>集贤亭 · 西湖日落</figcaption></figure><p id="westlake-network" role="status" hidden>网络已断开。部分地图、实拍和路线可能暂不可用。</p>
+<div id="westlake-entry-veil" hidden aria-hidden="true"><span></span><span></span><span></span></div><button id="westlake-entry-skip" type="button" hidden>跳过开场</button><figure id="westlake-home-photo"><img src="photos/checkin-match-jixian-sunset-thumb.webp" width="320" height="200" alt="集贤亭在西湖日落中的剪影" loading="lazy" decoding="async"><figcaption><button id="westlake-home-spot" type="button">集贤亭 · 西湖日落 <span>查看机位</span></button></figcaption></figure><p id="westlake-network" role="status" hidden>网络已断开。部分地图、实拍和路线可能暂不可用。</p>
 <section id="westlake-scenes" aria-labelledby="westlake-scenes-title" hidden>
   <div class="westlake-scene-head"><h2 id="westlake-scenes-title" tabindex="-1">光景预览</h2><button id="westlake-scenes-close" type="button" aria-label="收起光景控制"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-  <p>场景模拟 · 非实时天气</p>
+  <p>天气场景模拟 · 非实时天气</p><div class="westlake-solar"><label for="westlake-solar-time">光景时轴</label><output for="westlake-solar-time" id="westlake-solar-readout">16:00</output><input id="westlake-solar-time" type="range" min="0" max="1439" step="1" value="960"><p id="westlake-solar-note">按杭州当天日照估算</p><div><button type="button" data-sun-moment="sunrise">日出</button><button type="button" data-sun-moment="noon">正午</button><button type="button" data-sun-moment="sunset">日落</button></div></div>
   <fieldset><legend>光照与天气</legend><div><button type="button" data-westlake-scene="day" aria-pressed="true">白天</button><button type="button" data-westlake-scene="night" aria-pressed="false">夜景</button><button type="button" data-westlake-scene="rain" aria-pressed="false">雨天</button><button type="button" data-westlake-scene="snow" aria-pressed="false">雪天</button></div></fieldset>
   <fieldset><legend>观察视角</legend><div><button type="button" data-westlake-camera="perspective" aria-pressed="true">3D</button><button type="button" data-westlake-camera="top" aria-pressed="false">2D</button><button type="button" data-westlake-camera="sky" aria-pressed="false">湖畔</button></div></fieldset>
-</section>
+<button type="button" id="westlake-immersive-lake">进入沉浸湖畔</button></section>
 <button id="westlake-immersive-exit" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>退出全景</button><div class="stage-top"><div class="segmented" role="group" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg><span>湖畔</span></button></div><button id="checkin-map-directory" class="surface" type="button" aria-haspopup="dialog">全图点位</button><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
 <div id="labels" aria-label="地图景点"></div>
 <section id="lightscape-heading" aria-labelledby="lightscape-title" hidden>
@@ -448,7 +449,7 @@
     <div id="lightscape-transport" class="checkin-transport-field"><label for="lightscape-mode-select">出行方式</label><select id="lightscape-mode-select" name="checkin-mode"><option value="auto">自动推荐</option><option value="walk">步行</option><option value="bike">骑行</option></select><div id="westlake-modes" role="group" aria-label="出行方式" hidden><button type="button" data-mode="auto" aria-pressed="true">自动</button><button type="button" data-mode="walk" aria-pressed="false">步行</button><button type="button" data-mode="bike" aria-pressed="false">骑行</button></div></div>
     <details id="lightscape-more" class="checkin-more"><summary><span>更多条件</span><small id="lightscape-more-summary">方位、时间</small></summary>
     <div class="checkin-spatial-options">
-      <label>距离计算<select id="lightscape-distance-basis-setting" name="checkin-basis"><option value="direct">直线距离</option><option value="route">路线里程</option></select></label>
+      <label>步行用时<select id="westlake-walk-minutes"><option value="0">不限用时</option><option value="15">15 分钟内</option><option value="30">30 分钟内</option><option value="45">45 分钟内</option></select></label><label>距离计算<select id="lightscape-distance-basis-setting" name="checkin-basis"><option value="direct">直线距离</option><option value="route">路线里程</option></select></label>
       <label>出发方向<select id="lightscape-direction" name="checkin-direction"><option value="all">不限方位</option><option value="north">北方向</option><option value="northeast">东北方向</option><option value="east">东方向</option><option value="southeast">东南方向</option><option value="south">南方向</option><option value="southwest">西南方向</option><option value="west">西方向</option><option value="northwest">西北方向</option></select></label>
     </div>
     <details class="checkin-time"><summary>到访日期与出发时间 · <span id="lightscape-departure-label">现在</span></summary>
@@ -496,10 +497,10 @@
         <p id="lightscape-time-guide-note" role="status"></p>
         <button id="lightscape-time-guide-action" type="button"></button>
       </div>
-      </div><div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
+      </div><button id="westlake-feature" type="button" hidden><img alt="" width="448" height="224"><span><small>实拍机位</small><strong></strong><span></span></span></button><div id="lightscape-explore-options" role="group" aria-label="选择机位"></div>
       <nav id="westlake-result-pages" aria-label="附近结果分页" hidden><button id="westlake-page-prev" type="button">上一组</button><span id="westlake-page-range" aria-live="polite"></span><button id="westlake-page-next" type="button">下一组</button></nav><div id="lightscape-explore-empty" hidden><span id="lightscape-empty-message"></span><button id="lightscape-clear-filter" type="button">清除筛选</button><button id="lightscape-adjust-empty" type="button">调整搜索条件</button></div>
     </div></section>
-    <nav id="lightscape-spot-nav" aria-label="切换打卡点" hidden>
+    <button id="westlake-spot-window" type="button" aria-label="展开地点详情" hidden><img alt="" width="80" height="64"><span><strong></strong><small></small></span><span aria-hidden="true">›</span></button><nav id="lightscape-spot-nav" aria-label="切换打卡点" hidden>
       <button id="lightscape-prev-spot" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>上一处</button>
       <span id="lightscape-spot-index" aria-live="polite"></span>
       <button id="lightscape-next-spot" type="button">下一处<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
@@ -523,7 +524,7 @@
       <div class="lightscape-type" id="lightscape-type"></div>
       <div class="lightscape-spot-heading"><h2 id="lightscape-spot-title" tabindex="-1">正在读取西湖路网</h2><button id="lightscape-share" type="button" aria-label="复制拍摄计划链接" title="复制拍摄计划链接" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg></button></div>
       <p id="lightscape-spot-time" role="status"></p>
-      <p id="lightscape-condition"></p><p id="lightscape-photo-missing" class="westlake-photo-placeholder" hidden>暂无已核实实拍</p>
+      <p id="lightscape-condition"></p><p id="lightscape-photo-missing" class="westlake-photo-placeholder" hidden>暂无已核实实拍</p><p id="westlake-spot-description" hidden></p>
       <p id="lightscape-weather" hidden></p>
       <div class="lightscape-spot-actions"><button id="lightscape-catalogue-back" type="button" hidden>返回附近搜索</button><button id="lightscape-photo-toggle" type="button" aria-expanded="false" aria-controls="lightscape-photo lightscape-spot-body" hidden></button>
         <button id="lightscape-navigate" type="button" aria-haspopup="dialog" hidden>去导航</button>
@@ -635,7 +636,7 @@
         </div>
         <label class="trip-stop-field"><span>终点</span><select name="finish" required><option value="">选终点</option></select></label>
       </div>
-      <details id="trip-preferences" open>
+      <div id="westlake-journal" aria-label="行程实景" hidden></div><div class="westlake-trip-share"><button id="westlake-trip-share" type="button" hidden>分享行程</button><p id="westlake-trip-share-status" role="status" hidden></p></div><details id="trip-preferences" open>
       <summary>偏好</summary>
       <div class="trip-preference-fields">
       <fieldset class="trip-order">
@@ -748,7 +749,7 @@
   <p id="place-index-empty" role="status" hidden>没有找到匹配的地点。</p>
   <div id="place-results"></div>
 </dialog>
-<dialog id="about"><button id="about-close" class="quiet close" autofocus>关闭</button><h2>关于这座空间模型</h2><p><a href="./checkin-before-v2.html">打开前一版地图</a></p><p>本作品呈现西湖湖体及周边街区的空间关系，是供设计探索与作品集展示的概念模型。</p><section id="render-downloads" aria-labelledby="render-title"><h3 id="render-title">高清渲染</h3><div class="render-actions"><a href="renders/westlake-day.jpg" target="_blank" rel="noopener">查看日光航拍大图</a><a href="renders/westlake-sky.jpg" target="_blank" rel="noopener">查看湖畔晴空大图</a><a href="renders/westlake-rain.jpg" download>下载雨天 JPG</a><a href="renders/westlake-snow.jpg" download>下载雪天 JPG</a><a href="renders/westlake-night.jpg" target="_blank" rel="noopener">查看夜景渲染</a></div><p>夜景中点击「西湖全景」可进入高空俯瞰机位。街区明暗参考 2025 年 VIIRS 卫星夜光。北山街、环湖景点与宝石山树冠照明参考<a href="https://sdj.alighting.com/Project/show/2084.html" target="_blank" rel="noreferrer">亮化改造工程</a>。夜景展示景观照明开启时的效果，单盏路灯和窗灯为示意。湖畔机位可同时查看天空与湖面。日景参考杭州西湖春季 15:30 的太阳位置，并使用大气散射天空补光。屋面颜色和植被细节为材质演绎。雨景与雪景是模拟天气，分别取自湖畔和断桥机位。</p></section><dl><dt>湖岸、岛屿与宝石山步道</dt><dd>使用 OpenStreetMap 平面几何。宝石山六条线路沿已有街巷、台阶和山脊游步道绘制。黄龙洞牌坊为定位参考，登山标线从后山口开始。蛤蟆峰图钉为附近观景区域参考点。</dd><dt>山体与地形</dt><dd>来自 Copernicus GLO-30 的重采样 DSM 网格。显示高度夸张 1.8 倍，并进行平滑与湖面处理。DSM 包含部分植被与建筑影响。</dd><dt>建筑、地标与树木</dt><dd>建筑采用 Overture Maps 与 OpenStreetMap 轮廓，保留位置、朝向和主要外形。优先采用已记录的高度和层数，缺项参考杭州 2023 年遥感高度数据。其余楼高按轮廓估算，窗格、立面材质和部分屋顶形态为示意。塔、岩石和植被为简化模型。</dd><dt>可编辑文件</dt><dd>Blender 包含白天与夜景两个渲染场景。两套灯光共用地图对象和航拍相机。GLB 适用于其他三维工具。</dd></dl><div id="about-downloads"></div><p class="source">数据整理：<a href="https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json" target="_blank" rel="noreferrer">FeelsLike_demo 公开空间数据</a>。<br>OSM 与 Overture 建筑图层按 ODbL 1.0 提供。<a href="westlake.json" download>西湖基底数据</a> · <a href="building-footprints.json" download>建筑轮廓数据</a>。<br>地形：© DLR e.V. 2010–2014 / © Airbus Defence and Space GmbH 2014–2018，欧盟与 ESA 通过 Copernicus 提供。<a href="SOURCES.txt">完整来源说明</a>。</p></dialog>
+<dialog id="about"><button id="about-close" class="quiet close" autofocus>关闭</button><h2>关于这座空间模型</h2><p><a href="./checkin-before-v3.html">打开前一版地图</a></p><p>本作品呈现西湖湖体及周边街区的空间关系，是供设计探索与作品集展示的概念模型。</p><section id="render-downloads" aria-labelledby="render-title"><h3 id="render-title">高清渲染</h3><div class="render-actions"><a href="renders/westlake-day.jpg" target="_blank" rel="noopener">查看日光航拍大图</a><a href="renders/westlake-sky.jpg" target="_blank" rel="noopener">查看湖畔晴空大图</a><a href="renders/westlake-rain.jpg" download>下载雨天 JPG</a><a href="renders/westlake-snow.jpg" download>下载雪天 JPG</a><a href="renders/westlake-night.jpg" target="_blank" rel="noopener">查看夜景渲染</a></div><p>夜景中点击「西湖全景」可进入高空俯瞰机位。街区明暗参考 2025 年 VIIRS 卫星夜光。北山街、环湖景点与宝石山树冠照明参考<a href="https://sdj.alighting.com/Project/show/2084.html" target="_blank" rel="noreferrer">亮化改造工程</a>。夜景展示景观照明开启时的效果，单盏路灯和窗灯为示意。湖畔机位可同时查看天空与湖面。日景参考杭州西湖春季 15:30 的太阳位置，并使用大气散射天空补光。屋面颜色和植被细节为材质演绎。雨景与雪景是模拟天气，分别取自湖畔和断桥机位。</p></section><dl><dt>湖岸、岛屿与宝石山步道</dt><dd>使用 OpenStreetMap 平面几何。宝石山六条线路沿已有街巷、台阶和山脊游步道绘制。黄龙洞牌坊为定位参考，登山标线从后山口开始。蛤蟆峰图钉为附近观景区域参考点。</dd><dt>山体与地形</dt><dd>来自 Copernicus GLO-30 的重采样 DSM 网格。显示高度夸张 1.8 倍，并进行平滑与湖面处理。DSM 包含部分植被与建筑影响。</dd><dt>建筑、地标与树木</dt><dd>建筑采用 Overture Maps 与 OpenStreetMap 轮廓，保留位置、朝向和主要外形。优先采用已记录的高度和层数，缺项参考杭州 2023 年遥感高度数据。其余楼高按轮廓估算，窗格、立面材质和部分屋顶形态为示意。塔、岩石和植被为简化模型。</dd><dt>可编辑文件</dt><dd>Blender 包含白天与夜景两个渲染场景。两套灯光共用地图对象和航拍相机。GLB 适用于其他三维工具。</dd></dl><div id="about-downloads"></div><p class="source">数据整理：<a href="https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json" target="_blank" rel="noreferrer">FeelsLike_demo 公开空间数据</a>。<br>OSM 与 Overture 建筑图层按 ODbL 1.0 提供。<a href="westlake.json" download>西湖基底数据</a> · <a href="building-footprints.json" download>建筑轮廓数据</a>。<br>地形：© DLR e.V. 2010–2014 / © Airbus Defence and Space GmbH 2014–2018，欧盟与 ESA 通过 Copernicus 提供。<a href="SOURCES.txt">完整来源说明</a>。</p></dialog>
 <dialog id="checkin-directory" aria-labelledby="checkin-directory-title">
   <div class="checkin-directory-head"><h2 id="checkin-directory-title">西湖景点目录</h2><button id="checkin-directory-close" type="button" aria-label="关闭景点目录">关闭</button></div>
   <div class="checkin-directory-toolbar">
@@ -978,5 +979,6 @@
   }
 })();
 </script>
-<script type="module" src="app-GI3RJXFM.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-YPHE3QXH.js" onerror="atlasQuickSearch.fail()"></script>
+<dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 </body></html>

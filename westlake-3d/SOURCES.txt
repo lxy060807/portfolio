@@ -289,3 +289,12 @@ SOFTWARE.
 Named departure search combines the atlas landmarks and check-in catalogue with verified metro station and entrance nodes from the local OpenStreetMap extracts (ODbL 1.0). For example, Longxiangqiao station is node 9442277342 and its C exit is node 5027727108. The file atlas-origin-transport.js records the source nodes and exact mapped coordinates.
 
 
+
+Westlake V3.1 adds two Wikimedia Commons photographs with resized WebP derivatives under the original CC BY-SA 4.0 license. Attribution and links appear in the gallery.
+
+- 宝石山造像, 2022-09-25 01.jpg, Siyuwj, photographed 2022-09-25.
+  https://commons.wikimedia.org/wiki/File:%E5%AE%9D%E7%9F%B3%E5%B1%B1%E9%80%A0%E5%83%8F,_2022-09-25_01.jpg
+- 云栖竹径入口的牌坊.jpg, Simon Wade, photographed 2015-05-14.
+  https://commons.wikimedia.org/wiki/File:%E4%BA%91%E6%A0%96%E7%AB%B9%E5%BE%84%E5%85%A5%E5%8F%A3%E7%9A%84%E7%89%8C%E5%9D%8A.jpg
+
+3D location previews use the atlas geometry and the source and layer credits above. Representational detail depends on the resolution and area coverage of the map model.
