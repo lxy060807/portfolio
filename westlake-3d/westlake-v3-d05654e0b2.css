@@ -1,0 +1,863 @@
+/* West Lake V3.1 — Song Celadon & Modern Spatial Editorial Visual System.
+   The lake remains the primary canvas; tactile glass, unified typography, and
+   calibrated breathing room frame every control and reading surface. */
+.westlake-v3.atlas-checkin {
+  --wl-pine: #1f4439;
+  --wl-pine-hover: #17342b;
+  --wl-paper: #f6f6f1;
+  --wl-white: #fcfcfa;
+  --wl-reed: #ebefe8;
+  --wl-ink: #1b2722;
+  --wl-moss: #5a6c63;
+  --wl-rule: rgb(31 68 57 / 11%);
+  --wl-brass: #a98957;
+  --wl-accent-text: #745324;
+  --wl-accent-surface: #f2eadc;
+  --wl-focus: #2f6550;
+  --wl-font: Inter, 'Westlake Sans', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --wl-display: 'Westlake Serif', 'Noto Serif SC', 'Songti SC', serif;
+  --wl-glass-light: rgb(247 248 243 / 58%);
+  --wl-glass-medium: rgb(248 249 245 / 80%);
+  --wl-glass-heavy: rgb(250 250 246 / 94%);
+  --wl-glass-dark: rgb(18 32 31 / 82%);
+  --wl-glass-rim: rgb(255 255 255 / 78%);
+  --wl-glass-edge: rgb(27 56 46 / 9%);
+  --wl-glass-depth: 0 12px 32px rgb(19 42 35 / 10%), 0 2px 6px rgb(19 42 35 / 5%), inset 0 1px rgb(255 255 255 / 65%);
+  --wl-glass-shallow: 14px;
+  --wl-glass-medium-blur: 22px;
+  --wl-glass-deep: 28px;
+  --wl-glass-saturation: 118%;
+  --wl-home-wash: rgb(236 243 236 / 92%);
+  --wl-sheet-radius: 26px;
+  --wl-sheet-settle: cubic-bezier(.2,0,0,1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+.westlake-v3.atlas-checkin[data-ui-theme=dark] {
+  --wl-background: #0f1b1c;
+  --wl-surface: #152323;
+  --wl-elevated: #1d302f;
+  --wl-secondary: #243938;
+  --wl-text: #eef3ee;
+  --wl-muted: #98b0a7;
+  --wl-border: rgb(196 226 212 / 12%);
+  --wl-primary: #d8e5d9;
+  --wl-hover: #e6efe6;
+  --wl-on-primary: #142621;
+  --wl-accent: #d4bc8b;
+  --wl-accent-text: #e2cca0;
+  --wl-accent-surface: #343228;
+  --wl-focus: #c2d8c9;
+  --wl-glass-light: var(--wl-glass-dark);
+  --wl-glass-medium: var(--wl-glass-dark);
+  --wl-glass-heavy: rgb(21 35 35 / 93%);
+  --wl-glass-rim: rgb(214 239 227 / 16%);
+  --wl-glass-edge: rgb(186 220 205 / 12%);
+  --wl-glass-depth: 0 14px 36px rgb(0 0 0 / 42%), 0 2px 8px rgb(0 0 0 / 24%), inset 0 1px rgb(220 245 234 / 12%);
+  --wl-home-wash: rgb(17 32 31 / 88%);
+}
+
+/* Unified typography — reserve bundled Westlake Serif strictly for ritual display headings
+   covered by the subset; unify all spot titles, panels, controls, and dialogs on --wl-font. */
+.westlake-v3,
+.westlake-v3 :is(h2,h3,h4,p,li,dt,dd,label,button,a,input,select,textarea,summary,dialog,.map-label,.place,.atlas-content h2,.place-heading h2,#lightscape-spot-title,#westlake-spot-window strong,#trip-total-time,.edition-cover-caption strong) {
+  font-family: var(--wl-font);
+}
+.westlake-v3 .westlake-wordmark {
+  display: grid; gap: 3px; align-content: center;
+  font: 600 1.0625rem/1.05 var(--wl-display); letter-spacing: .04em;
+}
+.westlake-v3 .westlake-wordmark small {
+  font: 600 .6rem/1 var(--wl-font); letter-spacing: .18em; color: var(--wl-muted); opacity: .88;
+}
+.westlake-v3 #location-heading {
+  font: 500 1.45rem/1.24 var(--wl-display); letter-spacing: -.015em; color: var(--wl-text);
+}
+
+/* Header & floating glass chrome */
+.westlake-v3.atlas-checkin > header {
+  border-bottom: 1px solid var(--wl-glass-edge);
+  background: var(--wl-glass-heavy);
+}
+.westlake-v3.atlas-checkin > header .brand {
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.westlake-v3.atlas-checkin :is(#westlake-nav,#westlake-origin-pill,#westlake-time-pill,#westlake-search-pill,#westlake-more-open,#westlake-home-photo,#westlake-scenes,#lightscape-map-controls,.lightscape-map-actions,.lightscape-context,#mobile-map-tools > button,.stage-top .segmented,.stage-top .surface,.tools > button,.tools .zoom) {
+  border: 1px solid var(--wl-glass-rim);
+  background-color: var(--wl-glass-medium);
+  box-shadow: var(--wl-glass-depth);
+  transition: background-color var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease), color var(--wl-hover-time) var(--wl-ease), transform var(--wl-press) var(--wl-ease), box-shadow var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3.atlas-checkin :is(#westlake-nav,#westlake-origin-pill,#westlake-time-pill,#westlake-search-pill,#westlake-more-open,#westlake-scenes,#westlake-home-photo,.stage-top .segmented,.stage-top .surface,.tools > button,.tools .zoom) {
+  -webkit-backdrop-filter: blur(var(--wl-glass-medium-blur)) saturate(var(--wl-glass-saturation));
+  backdrop-filter: blur(var(--wl-glass-medium-blur)) saturate(var(--wl-glass-saturation));
+}
+.westlake-v3.atlas-checkin > header .header-actions { display: none; }
+.westlake-v3.atlas-checkin :is(#westlake-origin-pill,#westlake-time-pill) {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 40px; min-height: 40px; padding: 0 11px; border-radius: 999px;
+  color: var(--wl-text); font-size: .8125rem; font-weight: 500; white-space: nowrap;
+}
+.westlake-v3.atlas-checkin #westlake-origin-pill {
+  max-width: 176px;
+}
+.westlake-v3.atlas-checkin #westlake-origin-pill-text {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.westlake-v3.atlas-checkin :is(#westlake-origin-pill,#westlake-time-pill) svg {
+  width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.westlake-v3.atlas-checkin :is(#westlake-origin-pill,#westlake-time-pill) svg.wl-caret {
+  width: 13px; height: 13px; opacity: .7;
+}
+.westlake-v3.atlas-checkin #westlake-time-pill[aria-expanded=true] {
+  background-color: var(--wl-primary); color: var(--wl-on-primary); border-color: transparent;
+}
+.westlake-v3.atlas-checkin #westlake-time-pill[aria-expanded=true]:hover {
+  background-color: var(--wl-hover); color: var(--wl-on-primary);
+}
+.westlake-v3.atlas-checkin :is(#westlake-search-pill,#westlake-more-open) {
+  display: inline-grid; place-items: center; flex: none;
+  width: 40px; height: 40px; min-width: 40px; min-height: 40px; border-radius: 999px; color: var(--wl-text);
+}
+.westlake-v3.atlas-checkin :is(#westlake-search-pill,#westlake-more-open) svg {
+  width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.westlake-v3.atlas-checkin :is(#westlake-origin-pill,#westlake-time-pill,#westlake-search-pill,#westlake-more-open):not([aria-expanded=true]):hover {
+  background-color: var(--wl-glass-heavy);
+}
+.westlake-v3.atlas-checkin #westlake-trip-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--wl-accent); color: #fff; font-style: normal; font-size: .6875rem; font-weight: 700; line-height: 1;
+}
+.westlake-v3.atlas-checkin #westlake-trip-badge[hidden] { display: none; }
+/* Hide redundant stacked map-top bars in explore mode — unified into single top bar + bottom quick chips */
+.westlake-v3.atlas-checkin.lightscape-mode :is(#lightscape-heading,#lightscape-map-key,#lightscape-nearby-refine) { display: none !important; }
+.westlake-v3.atlas-checkin[data-westlake-immersive] :is(#westlake-origin-pill,#westlake-time-pill,#westlake-search-pill,#westlake-more-open) { display: none; }
+.westlake-v3.atlas-checkin :is(#lightscape-map-controls,.lightscape-map-actions,.lightscape-context) {
+  background-color: var(--wl-glass-heavy);
+  border-radius: 12px;
+}
+.westlake-v3.atlas-checkin #westlake-utility { gap: 6px; }
+.westlake-v3.atlas-checkin > header .header-actions { gap: 6px; }
+.westlake-v3.atlas-checkin #westlake-utility label {
+  display: inline-flex; align-items: center;
+}
+.westlake-v3.atlas-checkin :is(select,#lightscape-dock select,#trip-panel select,#checkin-directory select,#lightscape-map-range,#westlake-theme) {
+  appearance: none; -webkit-appearance: none;
+  height: 44px; min-height: 44px; padding: 11px 28px 11px 11px;
+  border-radius: 10px; font-size: .875rem; line-height: 20px; vertical-align: middle;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235a6c63' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; background-size: 14px 14px;
+}
+.westlake-v3.atlas-checkin select::picker-icon { display: none; }
+.westlake-v3.atlas-checkin[data-ui-theme=dark] :is(select,#lightscape-dock select,#trip-panel select,#checkin-directory select,#lightscape-map-range,#westlake-theme) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2398b0a7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+}
+.westlake-v3.atlas-checkin #westlake-theme {
+  display: inline-flex; align-items: center;
+  padding: 11px 28px 11px 12px;
+  border-radius: 12px; font-size: .8125rem; font-weight: 500;
+  color: var(--wl-text);
+}
+.westlake-v3.atlas-checkin #lightscape-map-range {
+  min-width: 76px; padding: 11px 24px 11px 10px;
+  font-size: .8125rem; font-weight: 600; background-position: right 7px center;
+}
+.westlake-v3.atlas-checkin .header-actions :is(#place-index-open,#about-open) {
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 12px; color: var(--wl-text);
+}
+.westlake-v3.atlas-checkin .header-actions :is(#place-index-open,#about-open):hover {
+  background-color: var(--wl-glass-heavy);
+}
+.westlake-v3 #westlake-nav button[aria-current]::after { display: none; }
+.westlake-v3 #westlake-nav svg { width: 17px; height: 17px; stroke-width: 1.65; }
+
+/* Map stage controls unified onto V3 semantic tokens */
+.westlake-v3.atlas-checkin .stage-top .segmented {
+  padding: 3px; gap: 3px; border-radius: 14px;
+}
+.westlake-v3.atlas-checkin .stage-top .segmented button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 40px; padding: 0 14px; border-radius: 10px;
+  background: transparent; color: var(--wl-muted); font-size: .8125rem; font-weight: 500;
+}
+.westlake-v3.atlas-checkin .stage-top .segmented button:hover { color: var(--wl-text); background: var(--wl-glass-light); }
+.westlake-v3.atlas-checkin .stage-top .segmented button.active {
+  background: var(--wl-primary); color: var(--wl-on-primary); font-weight: 600;
+  box-shadow: 0 2px 8px rgb(19 42 35 / 16%);
+}
+.westlake-v3.atlas-checkin .stage-top .surface {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 14px; border-radius: 12px;
+  color: var(--wl-text); font-size: .8125rem; font-weight: 500;
+}
+.westlake-v3.atlas-checkin .stage-top .surface:hover { background-color: var(--wl-glass-heavy); }
+.westlake-v3.atlas-checkin .tools { gap: 10px; }
+.westlake-v3.atlas-checkin .tools > button,
+.westlake-v3.atlas-checkin .tools .zoom { border-radius: 12px; overflow: hidden; }
+.westlake-v3.atlas-checkin .tools button {
+  background: transparent; color: var(--wl-text);
+}
+.westlake-v3.atlas-checkin .tools button:hover { background: var(--wl-secondary); }
+.westlake-v3.atlas-checkin .tools button[aria-pressed=true] {
+  background: var(--wl-primary); color: var(--wl-on-primary);
+}
+.westlake-v3.atlas-checkin .tools .zoom button + button { border-top: 1px solid var(--wl-glass-edge); }
+
+/* Editorial home view */
+.westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-early-search]) #stage::after {
+  position: absolute; inset: 0; z-index: 1; content: ""; pointer-events: none;
+  background: linear-gradient(95deg,var(--wl-home-wash) 0%,transparent 46%), linear-gradient(180deg,var(--wl-home-wash) 0%,transparent 24%);
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-early-search]) > header {
+  position: absolute; inset: 0 0 auto; height: var(--atlas-header); background: none; border: 0; box-shadow: none; pointer-events: none;
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home] header > * { pointer-events: auto; }
+.westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-early-search]) main { height: 100dvh; }
+.westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-early-search]) #stage #nearby-home {
+  z-index: 3; inset: 30% auto auto clamp(32px,6vw,108px); width: min(40vw,520px); padding: 0;
+  background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-home h1 {
+  color: var(--wl-text); font: 500 clamp(2.5rem,5.2vw,4.85rem)/1.16 var(--wl-display); letter-spacing: -.028em;
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-home p {
+  margin: 18px 0 24px; color: var(--wl-muted); font-size: 1rem; letter-spacing: .02em; line-height: 1.6;
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-home p[hidden] { display:none; }
+.westlake-v3.atlas-checkin[data-atlas-view=home] #stage #lightscape-open {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; vertical-align: middle;
+  width: auto; min-width: 164px; min-height: 48px; padding: 0 20px; border-radius: 13px;
+  font-size: .875rem; font-weight: 600; letter-spacing: .01em;
+  box-shadow: 0 10px 24px rgb(19 42 35 / 22%), inset 0 1px rgb(255 255 255 / 18%);
+  transition: background-color var(--wl-hover-time) var(--wl-ease), transform var(--wl-press) var(--wl-ease), box-shadow var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home] #stage #lightscape-open:hover {
+  background: var(--wl-hover); transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgb(19 42 35 / 26%), inset 0 1px rgb(255 255 255 / 20%);
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-full-map {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; vertical-align: middle; white-space: nowrap;
+  width: auto; min-height: 48px; margin-inline-start: 10px; padding: 0 16px;
+  background: var(--wl-glass-heavy); border: 1px solid var(--wl-glass-rim); border-radius: 13px;
+  box-shadow: var(--wl-glass-depth); font-size: .875rem; font-weight: 500;
+  transition: background-color var(--wl-hover-time) var(--wl-ease), transform var(--wl-press) var(--wl-ease);
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-full-map:hover { transform: translateY(-1px); }
+.westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-map-loading],[data-early-search]) #westlake-home-photo {
+  z-index:3; width:clamp(168px,20vw,296px); bottom:8%; right:4vw; border-radius:18px;
+}
+.westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-map-loading],[data-early-search]) #westlake-home-photo:hover {
+  transform: translateY(-2px);
+}
+.westlake-v3 #westlake-home-photo figcaption { padding:0; }
+.westlake-v3 #westlake-home-spot {
+  width:100%; min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:0 14px; background:none; color:var(--wl-text); font-size:.8125rem; font-weight:500; text-align:left;
+}
+.westlake-v3 #westlake-home-spot span { color:var(--wl-muted); font-size:.75rem; white-space:nowrap; }
+.westlake-v3 #westlake-home-spot::after { content:""; position:absolute; inset:0; }
+.westlake-v3[data-atlas-view=home]:not(.lightscape-mode) #stage footer { z-index:4; top:auto; bottom:14px; }
+.westlake-v3[data-atlas-view=home]:not(.lightscape-mode) #stage .tools { top:96px; bottom:auto; }
+.westlake-v3 #westlake-entry-skip {
+  position:absolute; z-index:5; top:88px; right:var(--wl-inset); min-height:44px; padding:0 15px;
+  color:var(--wl-text); background:var(--wl-glass-heavy); border:1px solid var(--wl-glass-rim); border-radius:12px;
+  box-shadow:var(--wl-glass-depth); font-size:.8125rem; font-weight:500;
+}
+.westlake-v3 #westlake-entry-veil { position:absolute; inset:0; z-index:2; overflow:hidden; pointer-events:none; }
+.westlake-v3.atlas-checkin[data-map-loading] #stage > :is(#westlake-entry-skip,#westlake-entry-veil):not([hidden]) { display:block; visibility:visible; }
+.westlake-v3 #westlake-entry-veil span {
+  position:absolute; left:50%; top:48%; width:clamp(320px,46vw,900px); aspect-ratio:2.25;
+  translate:-50% -50%; border:1px solid rgb(245 255 241 / 58%); border-radius:50%;
+  animation: westlake-water-ring 1.6s var(--wl-sheet-settle) both;
+}
+.westlake-v3 #westlake-entry-veil span:nth-child(2) { animation-delay:100ms; }
+.westlake-v3 #westlake-entry-veil span:nth-child(3) { animation-delay:200ms; }
+@keyframes westlake-water-ring { from { transform:scale(.37); opacity:0; } 22% { opacity:.72; } to { transform:scale(1.17); opacity:0; } }
+@keyframes westlake-enter-copy { from { transform:translateY(12px); opacity:.58; } to { transform:none; opacity:1; } }
+.westlake-v3[data-westlake-entry] #nearby-home :is(h1,p) { animation:westlake-enter-copy .55s var(--wl-sheet-settle) .35s both; }
+.westlake-v3[data-westlake-entry] .brand-mark { animation:westlake-enter-copy .4s var(--wl-sheet-settle) both; }
+
+/* Scene / Solar preview floating popover anchored under the top time pill */
+.westlake-v3 #westlake-scenes {
+  inset: calc(var(--atlas-header) + 10px) var(--wl-inset) auto auto;
+  width: min(336px, calc(100% - 24px));
+  padding: 18px 20px 20px; border-radius: 20px; z-index: calc(var(--wl-z-shell) + 2);
+}
+.westlake-v3 .westlake-solar-moments {
+  grid-column: 1/-1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+}
+.westlake-v3 .westlake-scene-head { margin-bottom: 4px; }
+.westlake-v3 .westlake-scene-head h2 { font-size: 1.125rem; font-weight: 650; letter-spacing: -.015em; }
+.westlake-v3 #westlake-scenes p { margin: 0 0 12px; font-size: .75rem; line-height: 1.5; }
+.westlake-v3 .westlake-solar {
+  display:grid; grid-template-columns:auto auto; align-items:center; justify-content:space-between; gap:8px 10px;
+  padding:14px 0; border-top:1px solid var(--wl-glass-edge); border-bottom:1px solid var(--wl-glass-edge);
+}
+.westlake-v3 .westlake-solar label { font-size: .8125rem; font-weight: 600; color: var(--wl-text); }
+.westlake-v3 .westlake-solar output { font-size: .9375rem; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--wl-primary); }
+.westlake-v3 .westlake-solar input { grid-column:1/-1; width:100%; min-height:36px; accent-color:var(--wl-primary); margin:0; border-radius:999px; }
+.westlake-v3 .westlake-solar > div:not(.westlake-solar-moments) { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.westlake-v3 .westlake-solar > div button {
+  min-height:38px; border-radius:10px; border:1px solid var(--wl-glass-edge);
+  background:var(--wl-secondary); color:var(--wl-text); font-size:.8125rem; font-weight:500;
+  transition:background-color var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 .westlake-solar > div button:hover { background:var(--wl-border); }
+.westlake-v3 .westlake-solar p { grid-column:1/-1; margin:0; font-size:.75rem; color:var(--wl-muted); }
+.westlake-v3 #westlake-scenes fieldset { margin: 14px 0 0; }
+.westlake-v3 #westlake-scenes legend { margin-bottom: 7px; font-size: .75rem; font-weight: 600; letter-spacing: .02em; }
+.westlake-v3 #westlake-scenes fieldset > div { gap: 6px; }
+.westlake-v3 #westlake-scenes [aria-pressed] {
+  border: 1px solid var(--wl-glass-edge); border-radius: 10px; font-weight: 500;
+}
+.westlake-v3 #westlake-scenes [aria-pressed=true] {
+  border-color: transparent; font-weight: 600;
+}
+.westlake-v3 #westlake-immersive-lake {
+  display:block; width:100%; margin-top:16px; min-height:46px; border-radius:12px;
+  background:var(--wl-primary); color:var(--wl-on-primary); font-size:.875rem; font-weight:600; letter-spacing:.01em;
+  box-shadow:0 6px 16px rgb(19 42 35 / 16%);
+  transition:background-color var(--wl-hover-time) var(--wl-ease), transform var(--wl-press) var(--wl-ease);
+}
+.westlake-v3 #westlake-immersive-lake:hover { background:var(--wl-hover); transform:translateY(-1px); }
+
+/* Explore, Results, Spot Peek & Detail */
+.westlake-v3.atlas-checkin .lightscape-explore-heading {
+  gap: 8px; padding-block: 2px;
+}
+.westlake-v3.atlas-checkin #lightscape-explore-count {
+  font-size: 1.125rem; font-weight: 650; letter-spacing: -.015em;
+}
+.westlake-v3.atlas-checkin #lightscape-refine-settings {
+  display: inline-flex; align-items: center; gap: 5px; flex: none; white-space: nowrap;
+  min-height: 38px; padding: 0 11px; border-radius: 10px;
+  border: 1px solid var(--wl-glass-edge); background: var(--wl-secondary); font-size: .8125rem; font-weight: 500;
+}
+.westlake-v3 :is(#westlake-feature,#westlake-spot-window) { border:0; text-align:left; }
+.westlake-v3 #westlake-feature {
+  width:100%; position:relative; display:grid; min-height:118px; margin-block:8px 12px; padding:0; overflow:hidden; isolation:isolate;
+  color:#fff; background:#1c3d35; border-radius:16px; box-shadow:0 8px 22px rgb(16 32 28 / 18%);
+}
+.westlake-v3 #westlake-feature img { grid-area:1/1; width:100%; aspect-ratio:2.45; height:100%; min-height:118px; object-fit:cover; transition:transform .38s var(--wl-ease); }
+.westlake-v3 #westlake-feature:hover img { transform:scale(1.03); }
+.westlake-v3 #westlake-feature > span {
+  grid-area:1/1; align-self:end; z-index:1; display:grid; gap:4px; padding:30px 15px 13px;
+  background:linear-gradient(180deg,transparent 0%,rgb(11 23 20 / 50%) 46%,rgb(11 23 20 / 92%) 100%);
+}
+.westlake-v3 #westlake-feature strong { font-size:1.0625rem; font-weight:650; line-height:1.28; letter-spacing:-.015em; }
+.westlake-v3 #westlake-feature small {
+  width:fit-content; margin-bottom:2px; padding:2px 9px; border-radius:999px;
+  background:rgb(16 32 28 / 60%); border:1px solid rgb(255 255 255 / 24%);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  color:#eef6f0; font-size:.6875rem; font-weight:500; letter-spacing:.03em;
+}
+.westlake-v3 #westlake-feature > span > span { font-size:.75rem; color:rgb(238 246 240 / 85%); }
+/* Seasonal context banner & single-row quick filter chips */
+.westlake-v3 #westlake-now-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; margin: 2px 0 8px; border-radius: 12px;
+  background: var(--wl-accent-surface); color: var(--wl-accent-text);
+  font-size: .78rem; font-weight: 500; line-height: 1.4;
+}
+.westlake-v3 #westlake-now-context {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.westlake-v3 #westlake-now-locate {
+  flex: none; padding: 3px 9px; min-height: 28px; border-radius: 999px;
+  background: var(--wl-glass-heavy); border: 1px solid var(--wl-glass-edge);
+  color: var(--wl-text); font-size: .72rem; font-weight: 600;
+}
+.westlake-v3 #westlake-quick-chips {
+  display: flex; align-items: center; gap: 6px;
+  overflow-x: auto; scrollbar-width: none; padding: 2px 0 8px; margin-bottom: 2px;
+}
+.westlake-v3 #westlake-quick-chips::-webkit-scrollbar { display: none; }
+.westlake-v3 #westlake-quick-chips button {
+  flex: none; min-height: 34px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--wl-glass-edge); background: var(--wl-secondary); color: var(--wl-text);
+  font-size: .78rem; font-weight: 500; white-space: nowrap;
+  transition: background-color var(--wl-hover-time) var(--wl-ease), color var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 #westlake-quick-chips button:hover { background: var(--wl-border); }
+.westlake-v3 #westlake-quick-chips button[aria-pressed=true] {
+  background: var(--wl-primary); color: var(--wl-on-primary); border-color: transparent; font-weight: 600;
+}
+.westlake-v3 #lightscape-dock:not([data-spot-collapsed]) :is(#westlake-now-banner,#westlake-quick-chips,#westlake-feature) { display: none; }
+
+/* More / Legacy tools dialog */
+.westlake-v3 #westlake-more-dialog {
+  max-width: 440px; width: calc(100% - 28px); padding: 20px 22px 24px;
+  background: var(--wl-surface); color: var(--wl-text);
+}
+.westlake-v3 .wl-more-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px;
+}
+.westlake-v3 .wl-more-head h2 { margin: 0; font-size: 1.15rem; font-weight: 650; color: var(--wl-text); }
+.westlake-v3 .wl-more-close {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+  background: var(--wl-secondary); color: var(--wl-text); font-size: 1.25rem; line-height: 1;
+}
+.westlake-v3 .wl-more-intro { margin: 0 0 16px; font-size: .8125rem; line-height: 1.55; color: var(--wl-muted); }
+.westlake-v3 .wl-more-group + .wl-more-group { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--wl-glass-edge); }
+.westlake-v3 .wl-more-group h3 { margin: 0 0 10px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--wl-muted); }
+.westlake-v3 .wl-more-actions { display: grid; gap: 8px; }
+.westlake-v3 .wl-more-actions button {
+  display: grid; gap: 2px; width: 100%; padding: 11px 14px; border-radius: 13px; text-align: left;
+  background: var(--wl-secondary); border: 1px solid var(--wl-glass-edge); color: var(--wl-text);
+  transition: background-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 .wl-more-actions button:hover { background: var(--wl-border); }
+.westlake-v3 .wl-more-actions strong { font-size: .875rem; font-weight: 600; }
+.westlake-v3 .wl-more-actions span { font-size: .75rem; color: var(--wl-muted); }
+.westlake-v3 .wl-more-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.westlake-v3 .wl-more-controls label { display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--wl-text); }
+.westlake-v3 .wl-more-controls label > span { position: static; width: auto; height: auto; clip-path: none; overflow: visible; }
+.westlake-v3 .wl-more-controls #westlake-immersive { display: none; }
+.westlake-v3 .wl-more-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.westlake-v3 .wl-more-links :is(button,a) {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px;
+  background: var(--wl-secondary); border: 1px solid var(--wl-glass-edge);
+  color: var(--wl-text); font-size: .78rem; font-weight: 500; text-decoration: none;
+}
+
+.westlake-v3 #lightscape-dock:not([data-spot-collapsed]) #westlake-feature { display:none; }
+.westlake-v3.atlas-checkin #lightscape-dock[data-spot-collapsed] #lightscape-explore-options { gap: 6px; }
+.westlake-v3.atlas-checkin #lightscape-explore-options .lightscape-explore-option {
+  padding: 10px 12px; border-radius: 14px; border: 1px solid transparent;
+  transition: background-color var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3.atlas-checkin #lightscape-explore-options .lightscape-explore-option:hover {
+  background: var(--wl-secondary);
+}
+.westlake-v3.atlas-checkin #lightscape-explore-options .lightscape-explore-option[aria-pressed=true] {
+  background: rgb(169 137 87 / 11%); border-color: rgb(169 137 87 / 62%);
+}
+.westlake-v3.atlas-checkin[data-ui-theme=dark] #lightscape-explore-options .lightscape-explore-option[aria-pressed=true] {
+  background: rgb(212 188 139 / 12%); border-color: rgb(212 188 139 / 48%);
+}
+.westlake-v3.atlas-checkin .lightscape-explore-option .checkin-result-copy { gap: 3px; }
+.westlake-v3.atlas-checkin .lightscape-explore-option .checkin-result-copy > strong {
+  font-size: .9375rem; font-weight: 600; line-height: 1.32; letter-spacing: -.01em; color: var(--wl-text);
+}
+.westlake-v3.atlas-checkin .lightscape-explore-option .checkin-result-travel {
+  font-size: .78rem; line-height: 1.4; color: var(--wl-muted);
+}
+.westlake-v3.atlas-checkin .lightscape-explore-option .checkin-result-light {
+  font-size: .75rem; line-height: 1.35;
+}
+.westlake-v3.atlas-checkin .lightscape-explore-option .checkin-result-thumb img {
+  width: 74px; height: 48px; object-fit: cover; border-radius: 9px; border: 1px solid var(--wl-glass-edge);
+}
+.westlake-v3 #lightscape-distance-slider { border-radius:999px; accent-color:var(--wl-primary); }
+
+/* Spot window & detail typography/actions */
+.westlake-v3 .westlake-scene-thumb[data-scene-thumb] {
+  display:block; position:relative; width:74px; height:48px; overflow:hidden; border-radius:9px;
+  border:1px solid var(--wl-glass-edge); background-color:var(--wl-secondary); background-repeat:no-repeat;
+}
+.westlake-v3 .westlake-scene-thumb[data-scene-thumb][data-sprite-ready]::after {
+  content:"3D"; position:absolute; inset:auto 4px 4px auto; padding:1px 5px; border-radius:999px;
+  background:rgb(16 32 30 / 88%); border:1px solid rgb(255 255 255 / 22%); color:#f0f6f2; font-size:9px; font-weight:600; letter-spacing:.03em;
+}
+.westlake-v3 .westlake-scene-thumb[data-scene-thumb][hidden] { display:none; }
+.westlake-v3 #westlake-spot-window {
+  grid-column:1/-1; display:grid; grid-template-columns:82px 1fr 22px; align-items:center; column-gap:12px;
+  width:100%; padding:0 12px 0 0; overflow:hidden; color:var(--wl-text);
+  background:var(--wl-secondary); border:1px solid var(--wl-glass-edge); border-radius:14px;
+  transition:background-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 #westlake-spot-window:hover { background:var(--wl-border); }
+.westlake-v3 #westlake-spot-window img { width:82px; height:64px; object-fit:cover; }
+.westlake-v3 #westlake-spot-window strong,.westlake-v3 #westlake-spot-window small { display:block; }
+.westlake-v3 #westlake-spot-window strong { font-size:1.02rem; font-weight:650; line-height:1.28; letter-spacing:-.015em; }
+.westlake-v3 #westlake-spot-window small { margin-top:3px; color:var(--wl-muted); font-size:.75rem; }
+.westlake-v3 :is(#westlake-feature,#westlake-spot-window,#westlake-home-photo,#westlake-journal)[hidden] { display:none!important; }
+.westlake-v3.atlas-checkin #lightscape-spot-title {
+  font-size: 1.5rem; font-weight: 650; line-height: 1.24; letter-spacing: -.022em; color: var(--wl-text);
+}
+.westlake-v3 #westlake-spot-description {
+  margin-block: 6px 2px; font-size: .9rem; line-height: 1.65; color: var(--wl-muted);
+}
+.westlake-v3.atlas-checkin .lightscape-spot-actions {
+  gap: 8px; margin-top: 10px;
+}
+.westlake-v3.atlas-checkin .lightscape-spot-actions :is(button,a),
+.westlake-v3.atlas-checkin .lightscape-route-actions button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 14px; border-radius: 11px;
+  font-size: .8125rem; font-weight: 500;
+  transition: background-color var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3.atlas-checkin .lightscape-spot-actions :is(#lightscape-route,#lightscape-photo-toggle,#lightscape-detail-toggle) {
+  border: 1px solid var(--wl-glass-edge); background: var(--wl-secondary); color: var(--wl-text);
+}
+.westlake-v3.atlas-checkin :is(.lightscape-spot-actions #lightscape-navigate,.lightscape-route-actions #lightscape-route-navigate) {
+  padding: 0 18px; border-radius: 11px; font-weight: 600;
+  box-shadow: 0 6px 14px rgb(19 42 35 / 16%);
+}
+.westlake-v3.atlas-checkin .lightscape-route-actions { gap: 8px; margin-top: 12px; }
+.westlake-v3 :is(#place-title,#trail-title,.atlas-content h2,#lightscape-title,#lightscape-search-title):focus,
+.westlake-v3 :is(#place-title,#trail-title,.atlas-content h2,#lightscape-title,#lightscape-search-title):focus-visible { outline: none; }
+.westlake-v3 #lightscape-photo {
+  border-radius:16px; overflow:hidden; border:1px solid var(--wl-glass-edge); background:var(--wl-secondary);
+}
+.westlake-v3.atlas-checkin #lightscape-photo { min-height:0; }
+.westlake-v3.atlas-checkin #lightscape-photo .gallery-stage { position:relative; inset:auto; height:auto; aspect-ratio:1.58; }
+.westlake-v3.atlas-checkin #lightscape-photo figcaption {
+  position:relative; inset:auto; height:auto; padding:10px 14px; white-space:normal;
+  background:var(--wl-secondary); border-top:1px solid var(--wl-glass-edge);
+  color:var(--wl-text); font-size:.78rem; line-height:1.5;
+}
+.westlake-v3 .gallery-evidence-source { display:block; margin-block-start:4px; color:var(--wl-muted); font-size:.72rem; }
+.westlake-v3 #lightscape-photo .gallery-viewport { height:100%; }
+
+/* Route metrics editorial grid */
+.westlake-v3 .westlake-route-metrics {
+  gap: 0; margin-block: 14px; padding: 12px 4px;
+  border: 1px solid var(--wl-glass-edge); border-radius: 14px; background: var(--wl-secondary);
+}
+.westlake-v3 .westlake-route-metrics > div { padding: 2px 12px; }
+.westlake-v3 .westlake-route-metrics > div + div { border-left: 1px solid var(--wl-glass-edge); }
+.westlake-v3 .westlake-route-metrics dt { font-size: .72rem; letter-spacing: .02em; margin-bottom: 3px; }
+.westlake-v3 .westlake-route-metrics dd { font-size: 1.0625rem; font-weight: 650; letter-spacing: -.01em; color: var(--wl-text); }
+
+/* Place detail monograph panel (#place-panel & #place-gallery) */
+.westlake-v3 .atlas-details[data-mode="place"] {
+  --gallery-edge: 20px;
+  --gallery-ink: var(--wl-text);
+  --gallery-line: var(--wl-glass-edge);
+  --gallery-accent: var(--wl-primary);
+  --gallery-frame: var(--wl-secondary);
+}
+.westlake-v3 .atlas-details[data-mode="place"] .atlas-close {
+  top: 18px; right: 16px; width: 38px; height: 38px;
+  background: var(--wl-secondary); color: var(--wl-text); border: 1px solid var(--wl-glass-edge);
+}
+.westlake-v3 .atlas-details[data-mode="place"] .atlas-close svg { width: 16px; height: 16px; }
+.westlake-v3 .place-head {
+  padding: 18px 64px 14px 20px; align-items: start; gap: 10px;
+}
+.westlake-v3 .place-head .place-heading h2 {
+  font-size: 1.6rem; font-weight: 650; line-height: 1.22; letter-spacing: -.025em; color: var(--wl-text);
+}
+.westlake-v3 .place-head .atlas-meta {
+  margin: 5px 0 0; font-size: .78rem; letter-spacing: .04em; color: var(--wl-muted);
+}
+.westlake-v3 .place-head #place-trip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 38px; height: 38px; padding: 0 14px; border-radius: 999px;
+  background: var(--wl-primary); color: var(--wl-on-primary);
+  font-size: .78rem; font-weight: 600; letter-spacing: .01em;
+  box-shadow: 0 4px 12px rgb(19 42 35 / 16%);
+  transition: background-color var(--wl-hover-time) var(--wl-ease), transform var(--wl-press) var(--wl-ease);
+}
+.westlake-v3 .place-head #place-trip:hover { background: var(--wl-hover); transform: translateY(-1px); }
+.westlake-v3 .place-head #place-trip svg { width: 15px; height: 15px; }
+.westlake-v3 #place-travel-note { margin: 0 20px 12px; font-size: .8125rem; color: var(--wl-muted); }
+.westlake-v3 #place-gallery {
+  margin-inline: 20px; border: 0; border-radius: 0; background: transparent; overflow: visible;
+}
+.westlake-v3 #place-gallery .gallery-stage {
+  border-radius: 16px; border: 1px solid var(--wl-glass-edge);
+  box-shadow: 0 12px 28px rgb(19 42 35 / 12%);
+}
+.westlake-v3 #place-gallery .gallery-open { height: auto; aspect-ratio: 1.5; }
+.westlake-v3 #place-gallery .gallery-control {
+  background: rgb(14 27 25 / 56%); border: 1px solid rgb(255 255 255 / 22%); color: #f6faf7;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.westlake-v3 #place-gallery .gallery-control:hover { background: rgb(14 27 25 / 80%); }
+.westlake-v3 #place-gallery .gallery-step { width: 34px; height: 34px; border-radius: 999px; }
+.westlake-v3 #place-gallery .gallery-step svg { width: 16px; height: 16px; }
+.westlake-v3 #place-gallery .gallery-expand {
+  top: 10px; right: 10px; height: 32px; padding: 0 12px; gap: 5px; border-radius: 999px;
+  font-size: .72rem; font-weight: 500; letter-spacing: .02em;
+}
+.westlake-v3 #place-gallery .gallery-expand svg { width: 14px; height: 14px; }
+.westlake-v3 #place-gallery .gallery-count {
+  right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px;
+  background: rgb(14 27 25 / 58%); border: 1px solid rgb(255 255 255 / 18%);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: #f6faf7; font: 500 .72rem/1.2 var(--wl-font); font-variant-numeric: tabular-nums;
+}
+.westlake-v3 #place-caption {
+  margin: 10px 2px 8px; min-height: 0; font-size: .78rem; line-height: 1.48; color: var(--wl-muted);
+}
+.westlake-v3 #place-gallery .gallery-thumbnails {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  padding: 0; margin: 0; overflow: visible;
+}
+.westlake-v3 #place-gallery .gallery-thumbnail {
+  width: 100%; height: 50px; padding: 0; overflow: hidden;
+  border-radius: 10px; border: 2px solid transparent; background: var(--wl-secondary);
+  opacity: .76; transition: opacity var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease), transform var(--wl-press) var(--wl-ease);
+}
+.westlake-v3 #place-gallery .gallery-thumbnail img { border-radius: 8px; }
+.westlake-v3 #place-gallery .gallery-thumbnail:hover { opacity: 1; background: var(--wl-secondary); }
+.westlake-v3 #place-gallery .gallery-thumbnail[aria-current="true"] {
+  opacity: 1; border-color: var(--wl-primary); background: transparent;
+  box-shadow: 0 4px 10px rgb(19 42 35 / 16%);
+}
+.westlake-v3 .atlas-content.place-content { padding: 16px 20px 24px; }
+.westlake-v3 .waterfront-choices {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 2px 0 16px;
+}
+.westlake-v3 .waterfront-choices button {
+  min-height: 38px; padding: 0 8px; border-radius: 10px;
+  border: 1px solid var(--wl-glass-edge); background: var(--wl-secondary); color: var(--wl-text);
+  font-size: .8125rem; font-weight: 500;
+  transition: background-color var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease), color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 .waterfront-choices button:hover { background: var(--wl-border); }
+.westlake-v3 .waterfront-choices button[aria-pressed="true"] {
+  background: var(--wl-primary); border-color: transparent; color: var(--wl-on-primary); font-weight: 600;
+  box-shadow: 0 4px 12px rgb(19 42 35 / 16%);
+}
+.westlake-v3 #place-description {
+  margin: 0 0 18px; font-size: .875rem; line-height: 1.78; color: var(--wl-text); opacity: .9;
+}
+.westlake-v3 .place-content .atlas-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px;
+}
+.westlake-v3 .place-content .atlas-actions :is(a,button) {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--wl-glass-edge); background: var(--wl-secondary); color: var(--wl-text);
+  font-size: .75rem; font-weight: 500; text-decoration: none;
+  transition: background-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 .place-content .atlas-actions :is(a,button):hover { background: var(--wl-border); }
+.westlake-v3 .place-content .atlas-credits {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  border-top: 1px solid var(--wl-glass-edge); padding-top: 12px;
+  font-size: .72rem; color: var(--wl-muted);
+}
+.westlake-v3 .place-content .atlas-credits a {
+  text-decoration: none; border-bottom: 1px solid var(--wl-glass-edge); padding-bottom: 1px;
+  transition: color var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 .place-content .atlas-credits a:hover { color: var(--wl-text); border-color: var(--wl-muted); }
+
+/* Map guide, Trip panel, Journal, Close button, Labels & Dialogs */
+.westlake-v3 .atlas-close {
+  display: inline-grid; place-items: center;
+  background: var(--wl-secondary); color: var(--wl-text); border: 1px solid var(--wl-glass-edge);
+  transition: background-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 .atlas-close:hover { background: var(--wl-border); }
+.westlake-v3 .atlas-content h2 {
+  font-size: 1.375rem; font-weight: 650; line-height: 1.3; letter-spacing: -.02em; color: var(--wl-text);
+}
+.westlake-v3 .atlas-meta { color: var(--wl-muted); }
+.westlake-v3 .atlas-copy { color: var(--wl-text); line-height: 1.72; }
+.westlake-v3 #trip-panel,
+.westlake-v3[data-ui-theme=dark] #trip-panel {
+  --trip-text: var(--wl-text);
+  --trip-input: var(--wl-secondary);
+  --trip-active: var(--wl-elevated);
+  color: var(--wl-text);
+}
+.westlake-v3 .trip-stop-field {
+  grid-template-columns: 5rem minmax(0, 1fr); gap: 10px;
+  font-size: .8125rem; font-weight: 600; color: var(--wl-muted);
+}
+.westlake-v3 .trip-stop-field select {
+  border-color: var(--wl-glass-edge); border-radius: 10px; font-size: .875rem;
+}
+.westlake-v3 :is(.trip-modes,.trip-order) legend {
+  margin-bottom: 7px; font-size: .75rem; font-weight: 600; letter-spacing: .02em; color: var(--wl-muted);
+}
+.westlake-v3 :is(.trip-modes,.trip-order) label {
+  border: 1px solid var(--wl-glass-edge); border-radius: 10px; font-size: .8125rem; font-weight: 500;
+  transition: background-color var(--wl-hover-time) var(--wl-ease), border-color var(--wl-hover-time) var(--wl-ease);
+}
+.westlake-v3 :is(.trip-modes,.trip-order) label:has(input:checked) {
+  background: var(--wl-elevated); border-color: var(--wl-accent); color: var(--wl-text); font-weight: 600;
+}
+.westlake-v3 :is(.trip-modes,.trip-order) input { accent-color: var(--wl-primary); }
+.westlake-v3 #trip-plan {
+  min-height: 46px; border-radius: 12px; font-size: .875rem; font-weight: 600;
+  background: var(--wl-primary); color: var(--wl-on-primary);
+}
+.westlake-v3 #trip-plan:hover:not(:disabled) { background: var(--wl-hover); }
+.westlake-v3 #westlake-journal { display:grid; gap:8px; margin:10px 0 14px; }
+.westlake-v3 #westlake-journal figure {
+  display:grid; grid-template-columns:72px 1fr; gap:12px; align-items:center; margin:0;
+  padding:8px; border-radius:12px; background:var(--wl-secondary); border:1px solid var(--wl-glass-edge);
+}
+.westlake-v3 #westlake-journal img { width:72px; height:52px; object-fit:cover; border-radius:8px; }
+.westlake-v3 #westlake-journal figcaption { font-size:.875rem; font-weight:600; line-height:1.35; }
+.westlake-v3 #westlake-journal small { display:block; margin-top:2px; font-weight:400; font-size:.72rem; color:var(--wl-muted); }
+.westlake-v3 :is(#westlake-trip-share,#westlake-trip-copy) {
+  min-height:44px; padding:0 14px; border-radius:11px; border:1px solid var(--wl-glass-edge);
+  color:var(--wl-primary); background:var(--wl-secondary); font-size:.8125rem; font-weight:600;
+}
+.westlake-v3 :is(#westlake-trip-share,#westlake-trip-copy):hover { background:var(--wl-border); }
+.westlake-v3.atlas-checkin .map-label:not(.trip-pin,.route-marker,.place-dot) {
+  padding: 5px 10px; border-radius: 8px; font-size: .75rem; font-weight: 500; letter-spacing: .01em;
+  border: 1px solid var(--wl-glass-edge);
+  box-shadow: 0 4px 12px rgb(19 42 35 / 12%);
+}
+.westlake-v3.atlas-checkin[data-ui-theme=dark] .map-label:not(.trip-pin,.route-marker,.place-dot,.selected) {
+  background: rgb(18 33 32 / 88%); color: #edf3ee; border: 1px solid rgb(214 239 227 / 22%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 42%);
+}
+.westlake-v3 dialog {
+  border: 1px solid var(--wl-glass-rim); border-radius: 22px; padding: 24px 26px;
+  box-shadow: 0 24px 64px rgb(10 24 22 / 28%);
+}
+.westlake-v3 dialog::backdrop { background: rgb(12 25 23 / 46%); backdrop-filter: blur(6px); }
+.westlake-v3 #westlake-trip-link-dialog { background:var(--wl-surface); color:var(--wl-text); }
+.westlake-v3 #westlake-trip-link { display:block; width:100%; margin:10px 0 12px; padding:11px 12px; border-radius:10px; border:1px solid var(--wl-border); background:var(--wl-secondary); color:var(--wl-text); font:inherit; }
+
+/* Desktop (>= 960px) */
+@media(min-width:960px) {
+  .westlake-v3.atlas-checkin #westlake-nav {
+    position:fixed; top:calc((var(--atlas-header) - 46px) / 2); left:50%; transform:translateX(-50%);
+    z-index:calc(var(--wl-z-shell) + 1);
+    display:grid; grid-template-columns:repeat(2,minmax(112px,1fr)); align-items:center;
+    height:46px; margin:0; padding:3px; gap:4px; border-radius:999px;
+  }
+  .westlake-v3.atlas-checkin[data-westlake-immersive] #westlake-nav { display:none; }
+  .westlake-v3.atlas-checkin #westlake-utility { margin-inline-start:auto; }
+  .westlake-v3.atlas-checkin #westlake-nav button {
+    min-width:0; min-height:38px; padding-inline:14px; gap:7px; border-radius:999px; font-size:.84rem; font-weight:500;
+    transition:background-color var(--wl-hover-time) var(--wl-ease), color var(--wl-hover-time) var(--wl-ease), box-shadow var(--wl-hover-time) var(--wl-ease);
+  }
+  .westlake-v3.atlas-checkin #westlake-nav button:not([aria-current]):hover { background:var(--wl-glass-light); color:var(--wl-text); }
+  .westlake-v3.atlas-checkin #westlake-nav button[aria-current] {
+    background:var(--wl-primary); color:var(--wl-on-primary); border-radius:999px; font-weight:600;
+    box-shadow:0 4px 12px rgb(19 42 35 / 18%);
+  }
+  .westlake-v3.atlas-checkin[data-ui-theme=dark] #westlake-nav button[aria-current] {
+    box-shadow:0 4px 14px rgb(0 0 0 / 34%);
+  }
+  .westlake-v3.atlas-edition[data-atlas-view="map"][data-westlake-screen=scene]:not(.lightscape-mode) main {
+    grid-template:minmax(0,1fr) / minmax(0,1fr); padding:0;
+  }
+  .westlake-v3.atlas-edition[data-atlas-view="map"][data-westlake-screen=scene]:not(.lightscape-mode) #map-guide { display:none; }
+  .westlake-v3.atlas-edition[data-atlas-view="map"][data-westlake-screen=scene]:not(.lightscape-mode) #stage { border-radius:0; }
+  .westlake-v3.atlas-checkin #lightscape-dock { bottom:44px; }
+  .westlake-v3.atlas-checkin.lightscape-mode #lightscape-map-controls {
+    left:var(--wl-inset); right:auto; top:14px; bottom:auto;
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock :is(.lightscape-console,.lightscape-spot) {
+    background:var(--wl-glass-heavy); border:1px solid var(--wl-glass-rim); box-shadow:var(--wl-glass-depth); border-radius:20px;
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock .lightscape-console { padding: 12px 14px; }
+  .westlake-v3.atlas-checkin #lightscape-dock .lightscape-spot { padding: 14px 16px; }
+  .westlake-v3.atlas-edition #map-guide > #atlas-details .atlas-content { padding:16px 20px 22px; }
+  .westlake-v3.atlas-edition #map-guide > #atlas-details #trip-plan:disabled {
+    opacity:1; background:var(--wl-secondary); color:var(--wl-muted); border:1px solid var(--wl-border);
+  }
+}
+
+/* Stacked / Mobile (<= 959px) */
+@media(max-width:959px) {
+  .westlake-v3.atlas-checkin { --wl-nav-height: 70px; --atlas-header: 56px; }
+  .westlake-v3.atlas-checkin.lightscape-mode > header { display: flex; }
+  .westlake-v3.atlas-checkin.lightscape-mode main { height: calc(100dvh - var(--atlas-header) - env(safe-area-inset-top) - var(--wl-nav-reserve)); }
+  .westlake-v3.atlas-checkin > header { padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right)); gap: 6px; }
+  .westlake-v3.atlas-checkin #westlake-nav {
+    inset: auto auto max(10px, env(safe-area-inset-bottom)) 50%;
+    transform: translateX(-50%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(264px, calc(100% - 32px)); height: 54px; padding: 4px; gap: 4px; border-radius: 999px;
+  }
+  .westlake-v3.atlas-checkin #westlake-nav button {
+    flex-direction: row; gap: 7px; min-height: 44px; border-radius: 999px; font-size: .8125rem; font-weight: 500;
+  }
+  .westlake-v3.atlas-checkin #westlake-nav button[aria-current] {
+    background: var(--wl-primary); color: var(--wl-on-primary); font-weight: 600;
+    box-shadow: 0 4px 12px rgb(19 42 35 / 20%);
+  }
+  .westlake-v3 #westlake-nav button[aria-current]::after { display:none; }
+  .westlake-v3.atlas-checkin #lightscape-dock {
+    border:1px solid var(--wl-glass-rim); border-radius:var(--wl-sheet-radius) var(--wl-sheet-radius) 18px 18px;
+    background:var(--wl-glass-heavy); box-shadow:var(--wl-glass-depth);
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-searched][data-spot-collapsed]:not([data-westlake-results-min],[data-settings-open]) {
+    max-height:min(49dvh,510px);
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-westlake-results-min] #lightscape-explore { padding-bottom:2px; }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-v3-drag-list][data-searched][data-spot-collapsed] { max-height:none; overflow:hidden; }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-v3-drag-list] #checkin-results-scroll { display:block; }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-spot-peek]:not([data-settings-open],[data-route-open]) { max-height:min(48dvh,330px); }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-spot-peek]:has(#westlake-spot-window:not([hidden])) #lightscape-spot-title {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0;
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-route-open]:not([data-settings-open],[data-westlake-route-min]),
+  .westlake-v3.atlas-checkin #lightscape-dock[data-westlake-detail-full]:not([data-route-open],[data-settings-open],[data-spot-peek],[data-spot-collapsed]) {
+    top:max(6px,env(safe-area-inset-top)); bottom: max(8px,env(safe-area-inset-bottom));
+    max-height:none; overflow:auto; overscroll-behavior:contain;
+  }
+  .westlake-v3.atlas-checkin.lightscape-mode:has(#lightscape-dock:not([hidden])[data-westlake-detail-full]:not([data-spot-collapsed],[data-spot-peek])) { --wl-nav-reserve:0px; }
+  .westlake-v3.atlas-checkin.lightscape-mode:has(#lightscape-dock:not([hidden])[data-westlake-detail-full]:not([data-spot-collapsed],[data-spot-peek])) #westlake-nav { display:none; }
+  .westlake-v3.atlas-checkin:not(.lightscape-mode,[data-westlake-immersive]) #westlake-nav { display:grid !important; }
+  .westlake-v3.atlas-checkin:not(.lightscape-mode,[data-westlake-immersive]) { --wl-nav-reserve: calc(var(--wl-nav-height) + env(safe-area-inset-bottom)); }
+  .westlake-v3.atlas-checkin #loader { top: var(--atlas-header); }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-westlake-detail-full] #lightscape-grip:not([hidden]),
+  .westlake-v3.atlas-checkin #lightscape-dock[data-searched][data-spot-collapsed] #lightscape-grip:not([hidden]) { min-height:44px; }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-spot-peek] #lightscape-spot-title { font-size:1.2rem; }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-westlake-detail-full] #lightscape-spot-title { font-size:1.52rem; }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-westlake-detail-full]:not([data-route-open],[data-settings-open],[data-spot-peek],[data-spot-collapsed]) {
+    background:var(--wl-surface);
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock .lightscape-spot-body { padding-inline:14px; }
+  .westlake-v3 #westlake-feature img { aspect-ratio:2.8; }
+  .westlake-v3 #westlake-scenes { max-height:min(63dvh,510px); overflow:auto; }
+}
+@media(max-width:599px) {
+  .westlake-v3.atlas-checkin > header .westlake-wordmark { display: none; }
+  .westlake-v3.atlas-checkin #westlake-origin-pill { max-width: 132px; padding: 0 9px; font-size: .78rem; }
+  .westlake-v3.atlas-checkin #westlake-time-pill { padding: 0 9px; font-size: .78rem; }
+  .westlake-v3.atlas-checkin #westlake-scenes { left: 12px; right: 12px; width: auto; }
+  .westlake-v3.atlas-checkin #westlake-theme { height:44px; min-height:44px; max-width:120px; padding:11px 24px 11px 10px; background-position:right 7px center; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-early-search]) > header { top:8px; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-early-search]) #stage::after {
+    background:linear-gradient(180deg,var(--wl-home-wash) 10%,transparent 45%,transparent 73%,var(--wl-home-wash));
+  }
+  .westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-early-search]) #stage #nearby-home {
+    inset:clamp(73px,12vh,112px) 16px auto; width:auto;
+  }
+  .westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-home h1 { font-size:clamp(1.95rem,8.7vw,2.3rem); line-height:1.18; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-home p { margin:10px 0 0; font-size:.9375rem; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home] #stage :is(#lightscape-open,#nearby-full-map) {
+    position:fixed; z-index:4; bottom:calc(87px + env(safe-area-inset-bottom)); min-height:48px; margin:0; box-sizing:border-box;
+  }
+  .westlake-v3.atlas-checkin[data-atlas-view=home] #stage #lightscape-open { left:16px; right:150px; width:auto; min-width:0; padding-inline:14px; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-full-map { right:16px; width:126px; justify-content:center; padding-inline:8px; font-size:.8125rem; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-map-loading],[data-early-search]) #westlake-home-photo {
+    display:grid; right:16px; bottom:calc(149px + env(safe-area-inset-bottom)); width:clamp(132px,41vw,176px);
+  }
+  .westlake-v3 #westlake-home-spot span { display:none; }
+  .westlake-v3[data-atlas-view=home]:not(.lightscape-mode) #stage footer { left:16px; right:auto; bottom:calc(140px + env(safe-area-inset-bottom)); }
+  .westlake-v3[data-atlas-view=home]:not(.lightscape-mode) #stage #checkin-mobile-credits { display:block; }
+  .westlake-v3[data-atlas-view=home]:not(.lightscape-mode) #checkin-mobile-credits button {
+    display:grid; place-items:center start; min-height:44px; min-width:44px; background:none; pointer-events:auto; padding:0;
+  }
+  .westlake-v3[data-atlas-view=home]:not(.lightscape-mode) #stage footer:not([data-credits-open]) #checkin-credit-sources { display:none; }
+  .westlake-v3[data-atlas-view=home]:not(.lightscape-mode) #stage .tools { top:114px; }
+  .westlake-v3 #westlake-entry-skip { top:68px; }
+}
+@media(max-width:959px) and (max-height:520px) {
+  .westlake-v3.atlas-checkin { --wl-nav-height:58px; }
+  .westlake-v3.atlas-checkin #westlake-nav { height:48px; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-early-search]) #stage #nearby-home { top:24%; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home] #stage #nearby-home h1 { font-size:2rem; }
+  .westlake-v3.atlas-checkin[data-atlas-view=home]:not(.lightscape-mode,[data-map-loading],[data-early-search]) #westlake-home-photo { bottom:68px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .westlake-v3 :is(#westlake-entry-veil span,#nearby-home h1,#nearby-home p,.brand-mark) { animation:none!important; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .westlake-v3.atlas-checkin { --wl-glass-light:var(--wl-surface); --wl-glass-medium:var(--wl-surface); --wl-glass-heavy:var(--wl-surface); --wl-glass-dark:var(--wl-surface); }
+}
+.westlake-v3.atlas-checkin[data-westlake-solid] { --wl-glass-light:var(--wl-surface); --wl-glass-medium:var(--wl-surface); --wl-glass-heavy:var(--wl-surface); }
+.westlake-v3[data-westlake-solid] :is(#westlake-nav,#westlake-scenes,#westlake-home-photo,.stage-top .segmented,.stage-top .surface,.tools > button,.tools .zoom) { -webkit-backdrop-filter:none; backdrop-filter:none; }
