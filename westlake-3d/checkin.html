@@ -318,12 +318,12 @@
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-P3I3CPKH.js">
+<link rel="modulepreload" href="app-WJ4ZP4NF.js">
 <link rel="modulepreload" href="map-B6X57AKZ.js">
 <link rel="stylesheet" href="westlake-v2-74d5804822.css" media="print" onload="this.media='all'">
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
-<link rel="stylesheet" href="westlake-v3-56b6bf4187.css">
+<link rel="stylesheet" href="westlake-v3-76f8d4dfe8.css">
 </head>
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
 <header>
@@ -384,10 +384,12 @@
 <div id="westlake-entry-veil" hidden aria-hidden="true"><span></span><span></span><span></span></div><button id="westlake-entry-skip" type="button" hidden>跳过开场</button><figure id="westlake-home-photo"><img src="photos/checkin-match-jixian-sunset-thumb.webp" width="320" height="200" alt="集贤亭在西湖日落中的剪影" loading="lazy" decoding="async"><figcaption><button id="westlake-home-spot" type="button">集贤亭 · 西湖日落 <span>查看机位</span></button></figcaption></figure><p id="westlake-network" role="status" hidden>网络已断开。部分地图、实拍和路线可能暂不可用。</p>
 <section id="westlake-scenes" aria-labelledby="westlake-scenes-title" hidden>
   <div class="westlake-scene-head"><h2 id="westlake-scenes-title" tabindex="-1">光景预览</h2><button id="westlake-scenes-close" type="button" aria-label="收起光景控制"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-  <p>拖动时间轴，同步预览西湖光影与该时段宜拍机位</p><div class="westlake-solar"><label for="westlake-solar-time">光景时轴</label><output for="westlake-solar-time" id="westlake-solar-readout">此刻</output><input id="westlake-solar-time" type="range" min="0" max="1439" step="1" value="960"><p id="westlake-solar-note">按杭州当天日照估算</p><div class="westlake-solar-moments"><button type="button" data-sun-moment="now">此刻</button><button type="button" data-sun-moment="sunrise">日出</button><button type="button" data-sun-moment="noon">正午</button><button type="button" data-sun-moment="sunset">日落</button></div></div>
+  <p>拖动时间轴或切换四季，同步预览西湖光影、宜拍机位与对应时段/季节实拍</p><div class="westlake-solar"><label for="westlake-solar-time">光景时轴</label><output for="westlake-solar-time" id="westlake-solar-readout">此刻</output><input id="westlake-solar-time" type="range" min="0" max="1439" step="1" value="960"><p id="westlake-solar-note">按杭州当天日照估算</p><div class="westlake-solar-moments"><button type="button" data-sun-moment="now">此刻</button><button type="button" data-sun-moment="sunrise">日出</button><button type="button" data-sun-moment="noon">正午</button><button type="button" data-sun-moment="sunset">日落</button></div><div class="westlake-season-row" role="group" aria-label="季节实拍切换"><button type="button" data-wl-season="now" aria-pressed="true">当月</button><button type="button" data-wl-season="spring" aria-pressed="false">春</button><button type="button" data-wl-season="summer" aria-pressed="false">夏</button><button type="button" data-wl-season="autumn" aria-pressed="false">秋</button><button type="button" data-wl-season="winter" aria-pressed="false">冬</button></div></div>
   <fieldset><legend>光照与天气</legend><div><button type="button" data-westlake-scene="day" aria-pressed="true">白天</button><button type="button" data-westlake-scene="night" aria-pressed="false">夜景</button><button type="button" data-westlake-scene="rain" aria-pressed="false">雨天</button><button type="button" data-westlake-scene="snow" aria-pressed="false">雪天</button></div></fieldset>
   <fieldset><legend>观察视角</legend><div><button type="button" data-westlake-camera="perspective" aria-pressed="true">3D</button><button type="button" data-westlake-camera="top" aria-pressed="false">2D</button><button type="button" data-westlake-camera="sky" aria-pressed="false">湖畔</button></div></fieldset>
 <button type="button" id="westlake-immersive-lake">进入沉浸湖畔</button></section>
+<div id="westlake-season-dock" role="group" aria-label="西湖四季切换"><button type="button" data-wl-season-quick="spring" aria-pressed="false"><i aria-hidden="true"></i><span>春</span></button><button type="button" data-wl-season-quick="summer" aria-pressed="false"><i aria-hidden="true"></i><span>夏</span></button><button type="button" data-wl-season-quick="autumn" aria-pressed="false"><i aria-hidden="true"></i><span>秋</span></button><button type="button" data-wl-season-quick="winter" aria-pressed="false"><i aria-hidden="true"></i><span>冬</span></button></div>
+<div id="westlake-season-toast" role="status" aria-live="polite" hidden><i aria-hidden="true"></i><span></span></div>
 <button id="westlake-immersive-exit" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>退出全景</button><div class="stage-top"><div class="segmented" role="group" aria-label="视角选择"><button id="view-perspective" class="active" aria-label="立体视角" aria-pressed="true">3D</button><button id="view-top" aria-label="俯瞰视角" aria-pressed="false">2D</button><button id="view-sky" aria-label="湖畔视角" title="湖畔视角" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15h20M4 20c3-2 5 2 8 0s5 2 8 0M7 15a5 5 0 0 1 10 0M12 3v3M4 7l2 2m14-2-2 2"/></svg><span>湖畔</span></button></div><button id="checkin-map-directory" class="surface" type="button" aria-haspopup="dialog">全图点位</button><button id="reset" class="surface" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg><span>重置视角</span></button></div>
 <div id="labels" aria-label="地图景点"></div>
 <section id="lightscape-heading" aria-labelledby="lightscape-title" hidden>
@@ -996,7 +998,7 @@
   }
 })();
 </script>
-<script type="module" src="app-P3I3CPKH.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-WJ4ZP4NF.js" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多工具与经典视图</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.75 6.75 10.5 10.5M17.25 6.75 6.75 17.25"/></svg></button></form></div>
