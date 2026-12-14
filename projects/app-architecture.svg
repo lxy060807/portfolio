@@ -1,0 +1,323 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1868" height="1731" viewBox="0 0 1868 1731" font-family="Microsoft YaHei, sans-serif">
+<rect width="1868" height="1731" fill="#FFFFFF" />
+<rect x="721.8" y="815.5" width="286.1" height="100.3" rx="18" fill="#5C3A4E" />
+<text x="864.9" y="849.6" font-size="24.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">盲盒选片 App · 信息</text>
+<text x="864.9" y="881.7" font-size="24.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">架构</text>
+<path d="M1007.9,865.6 C764.9,865.6 764.9,200.4 521.8,200.4" fill="none" stroke="#5C3A4E" stroke-width="2.2" opacity="0.95" />
+<path d="M1007.9,865.6 C1053.9,865.6 1053.9,291.9 1099.9,291.9" fill="none" stroke="#5C3A4E" stroke-width="2.2" opacity="0.95" />
+<path d="M1007.9,865.6 C737.9,865.6 737.9,602.8 467.8,602.8" fill="none" stroke="#5C3A4E" stroke-width="2.2" opacity="0.95" />
+<path d="M1007.9,865.6 C1053.9,865.6 1053.9,770.7 1099.9,770.7" fill="none" stroke="#5C3A4E" stroke-width="2.2" opacity="0.95" />
+<path d="M1007.9,865.6 C764.9,865.6 764.9,1101.0 521.8,1101.0" fill="none" stroke="#5C3A4E" stroke-width="2.2" opacity="0.95" />
+<path d="M1007.9,865.6 C1053.9,865.6 1053.9,1249.5 1099.9,1249.5" fill="none" stroke="#5C3A4E" stroke-width="2.2" opacity="0.95" />
+<path d="M1007.9,865.6 C737.9,865.6 737.9,1521.3 467.8,1521.3" fill="none" stroke="#5C3A4E" stroke-width="2.2" opacity="0.95" />
+<path d="M1007.9,865.6 C1053.9,865.6 1053.9,1583.8 1099.9,1583.8" fill="none" stroke="#5C3A4E" stroke-width="2.2" opacity="0.95" />
+<rect x="521.8" y="174.4" width="108.0" height="52.0" rx="12" fill="#5C3A4E" />
+<text x="575.8" y="200.4" font-size="18.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">全局框架</text>
+<path d="M521.8,200.4 C482.8,200.4 482.8,134.0 443.8,134.0" fill="none" stroke="#5C3A4E" stroke-width="1.7" opacity="0.80" />
+<path d="M521.8,200.4 C482.8,200.4 482.8,258.9 443.8,258.9" fill="none" stroke="#5C3A4E" stroke-width="1.7" opacity="0.80" />
+<path d="M521.8,200.4 C482.8,200.4 482.8,325.4 443.8,325.4" fill="none" stroke="#5C3A4E" stroke-width="1.7" opacity="0.80" />
+<rect x="271.8" y="113.0" width="172.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#5C3A4E" stroke-width="1.7" />
+<rect x="439.8" y="119.0" width="4" height="30.0" rx="2" fill="#5C3A4E" />
+<text x="357.8" y="134.0" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">底部导航（全局常驻）</text>
+<path d="M271.8,134.0 H251.8 M251.8,75.5 V192.4 M251.8,75.5 H237.8 M251.8,114.5 H237.8 M251.8,153.4 H237.8 M251.8,192.4 H237.8" fill="none" stroke="#5C3A4E" stroke-width="1.35" opacity="0.75" />
+<circle cx="226.8" cy="75.5" r="3.2" fill="#5C3A4E" opacity="0.85" />
+<text x="213.8" y="75.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">今晚 · 首页</text>
+<circle cx="226.8" cy="114.5" r="3.2" fill="#5C3A4E" opacity="0.85" />
+<text x="213.8" y="114.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">片单 · 我的片单</text>
+<circle cx="226.8" cy="153.4" r="3.2" fill="#5C3A4E" opacity="0.85" />
+<text x="213.8" y="153.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">影院 · 影院场次</text>
+<circle cx="226.8" cy="192.4" r="3.2" fill="#5C3A4E" opacity="0.85" />
+<text x="213.8" y="192.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">我的 · 个人中心</text>
+<rect x="355.8" y="237.9" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#5C3A4E" stroke-width="1.7" />
+<rect x="439.8" y="243.9" width="4" height="30.0" rx="2" fill="#5C3A4E" />
+<text x="399.8" y="258.9" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">全局弹层</text>
+<path d="M355.8,258.9 H335.8 M335.8,239.4 V278.4 M335.8,239.4 H321.8 M335.8,278.4 H321.8" fill="none" stroke="#5C3A4E" stroke-width="1.35" opacity="0.75" />
+<circle cx="310.8" cy="239.4" r="3.2" fill="#5C3A4E" opacity="0.85" />
+<text x="297.8" y="239.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">排序筛选 · 影院场次页升起</text>
+<circle cx="310.8" cy="278.4" r="3.2" fill="#5C3A4E" opacity="0.85" />
+<text x="297.8" y="278.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">提醒管理 · 个人中心页升起</text>
+<rect x="355.8" y="304.4" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#5C3A4E" stroke-width="1.7" />
+<rect x="439.8" y="310.4" width="4" height="30.0" rx="2" fill="#5C3A4E" />
+<text x="399.8" y="325.4" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">画布规格</text>
+<path d="M355.8,325.4 H335.8 M335.8,325.4 V325.4 M335.8,325.4 H321.8" fill="none" stroke="#5C3A4E" stroke-width="1.35" opacity="0.75" />
+<circle cx="310.8" cy="325.4" r="3.2" fill="#5C3A4E" opacity="0.85" />
+<text x="297.8" y="325.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">iPhone 375 × 812，共 26 个界面</text>
+<rect x="1099.9" y="265.9" width="162.0" height="52.0" rx="12" fill="#A5676F" />
+<text x="1180.9" y="291.9" font-size="18.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">发现与智能选片</text>
+<path d="M1261.9,291.9 C1300.9,291.9 1300.9,143.5 1339.9,143.5" fill="none" stroke="#A5676F" stroke-width="1.7" opacity="0.80" />
+<path d="M1261.9,291.9 C1300.9,291.9 1300.9,287.9 1339.9,287.9" fill="none" stroke="#A5676F" stroke-width="1.7" opacity="0.80" />
+<path d="M1261.9,291.9 C1300.9,291.9 1300.9,393.4 1339.9,393.4" fill="none" stroke="#A5676F" stroke-width="1.7" opacity="0.80" />
+<path d="M1261.9,291.9 C1300.9,291.9 1300.9,479.3 1339.9,479.3" fill="none" stroke="#A5676F" stroke-width="1.7" opacity="0.80" />
+<rect x="1339.9" y="122.5" width="60.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#A5676F" stroke-width="1.7" />
+<rect x="1339.9" y="128.5" width="4" height="30.0" rx="2" fill="#A5676F" />
+<text x="1369.9" y="143.5" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">首页</text>
+<path d="M1399.9,143.5 H1419.9 M1419.9,85.0 V201.9 M1419.9,85.0 H1433.9 M1419.9,124.0 H1433.9 M1419.9,163.0 H1433.9 M1419.9,201.9 H1433.9" fill="none" stroke="#A5676F" stroke-width="1.35" opacity="0.75" />
+<circle cx="1444.9" cy="85.0" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1457.9" y="85.0" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">品牌区 · 盲盒入口主按钮</text>
+<circle cx="1444.9" cy="124.0" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1457.9" y="124.0" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">场景选择 · 心情快捷标签</text>
+<circle cx="1444.9" cy="163.0" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1457.9" y="163.0" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">推荐区：为你挑选 / 按片长逛</text>
+<circle cx="1444.9" cy="201.9" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1457.9" y="201.9" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">本周开盒日历</text>
+<rect x="1339.9" y="266.9" width="111.5" height="42.0" rx="9" fill="#FFFFFF" stroke="#A5676F" stroke-width="1.7" />
+<rect x="1339.9" y="272.9" width="4" height="30.0" rx="2" fill="#A5676F" />
+<text x="1395.7" y="287.9" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">问答 · 心情</text>
+<path d="M1451.4,287.9 H1471.4 M1471.4,248.9 V326.9 M1471.4,248.9 H1485.4 M1471.4,287.9 H1485.4 M1471.4,326.9 H1485.4" fill="none" stroke="#A5676F" stroke-width="1.35" opacity="0.75" />
+<circle cx="1496.4" cy="248.9" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1509.4" y="248.9" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">问题标题与进度提示</text>
+<circle cx="1496.4" cy="287.9" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1509.4" y="287.9" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">选项：想笑 / 想哭 / 想燃 / 想安静 / 想烧脑</text>
+<circle cx="1496.4" cy="326.9" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1509.4" y="326.9" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">下一题按钮</text>
+<rect x="1339.9" y="372.4" width="111.5" height="42.0" rx="9" fill="#FFFFFF" stroke="#A5676F" stroke-width="1.7" />
+<rect x="1339.9" y="378.4" width="4" height="30.0" rx="2" fill="#A5676F" />
+<text x="1395.7" y="393.4" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">问答 · 时长</text>
+<path d="M1451.4,393.4 H1471.4 M1471.4,373.9 V412.8 M1471.4,373.9 H1485.4 M1471.4,412.8 H1485.4" fill="none" stroke="#A5676F" stroke-width="1.35" opacity="0.75" />
+<circle cx="1496.4" cy="373.9" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1509.4" y="373.9" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">选项：碎片时间 / 标准一部 / 时间充裕 / 不限</text>
+<circle cx="1496.4" cy="412.8" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1509.4" y="412.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">返回上一题 · 下一题按钮</text>
+<rect x="1339.9" y="458.3" width="111.5" height="42.0" rx="9" fill="#FFFFFF" stroke="#A5676F" stroke-width="1.7" />
+<rect x="1339.9" y="464.3" width="4" height="30.0" rx="2" fill="#A5676F" />
+<text x="1395.7" y="479.3" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">问答 · 陪伴</text>
+<path d="M1451.4,479.3 H1471.4 M1471.4,459.8 V498.8 M1471.4,459.8 H1485.4 M1471.4,498.8 H1485.4" fill="none" stroke="#A5676F" stroke-width="1.35" opacity="0.75" />
+<circle cx="1496.4" cy="459.8" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1509.4" y="459.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">选项：一个人 / 和朋友 / 和另一半 / 和家人</text>
+<circle cx="1496.4" cy="498.8" r="3.2" fill="#A5676F" opacity="0.85" />
+<text x="1509.4" y="498.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">开始摇盒按钮</text>
+<rect x="467.8" y="576.8" width="162.0" height="52.0" rx="12" fill="#C4839B" />
+<text x="548.8" y="602.8" font-size="18.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">盲盒开盒与决策</text>
+<path d="M467.8,602.8 C428.8,602.8 428.8,415.4 389.8,415.4" fill="none" stroke="#C4839B" stroke-width="1.7" opacity="0.80" />
+<path d="M467.8,602.8 C428.8,602.8 428.8,520.8 389.8,520.8" fill="none" stroke="#C4839B" stroke-width="1.7" opacity="0.80" />
+<path d="M467.8,602.8 C428.8,602.8 428.8,626.2 389.8,626.2" fill="none" stroke="#C4839B" stroke-width="1.7" opacity="0.80" />
+<path d="M467.8,602.8 C428.8,602.8 428.8,751.2 389.8,751.2" fill="none" stroke="#C4839B" stroke-width="1.7" opacity="0.80" />
+<rect x="315.8" y="394.4" width="74.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#C4839B" stroke-width="1.7" />
+<rect x="385.8" y="400.4" width="4" height="30.0" rx="2" fill="#C4839B" />
+<text x="352.8" y="415.4" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">摇盒中</text>
+<path d="M315.8,415.4 H295.8 M295.8,395.9 V434.8 M295.8,395.9 H281.8 M295.8,434.8 H281.8" fill="none" stroke="#C4839B" stroke-width="1.35" opacity="0.75" />
+<circle cx="270.8" cy="395.9" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="257.8" y="395.9" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">摇盒动画</text>
+<circle cx="270.8" cy="434.8" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="257.8" y="434.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">进度提示文案</text>
+<rect x="301.8" y="499.8" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#C4839B" stroke-width="1.7" />
+<rect x="385.8" y="505.8" width="4" height="30.0" rx="2" fill="#C4839B" />
+<text x="345.8" y="520.8" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">盲盒揭晓</text>
+<path d="M301.8,520.8 H281.8 M281.8,481.8 V559.8 M281.8,481.8 H267.8 M281.8,520.8 H267.8 M281.8,559.8 H267.8" fill="none" stroke="#C4839B" stroke-width="1.35" opacity="0.75" />
+<circle cx="256.8" cy="481.8" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="243.8" y="481.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">命中影片卡 · 主海报</text>
+<circle cx="256.8" cy="520.8" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="243.8" y="520.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">匹配度 · 心情画像标签</text>
+<circle cx="256.8" cy="559.8" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="243.8" y="559.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">就看这部 · 换一部按钮</text>
+<rect x="315.8" y="605.2" width="74.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#C4839B" stroke-width="1.7" />
+<rect x="385.8" y="611.2" width="4" height="30.0" rx="2" fill="#C4839B" />
+<text x="352.8" y="626.2" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">换一部</text>
+<path d="M315.8,626.2 H295.8 M295.8,606.8 V645.7 M295.8,606.8 H281.8 M295.8,645.7 H281.8" fill="none" stroke="#C4839B" stroke-width="1.35" opacity="0.75" />
+<circle cx="270.8" cy="606.8" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="257.8" y="606.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">保持心情换一部 · 重新摇盒按钮</text>
+<circle cx="270.8" cy="645.7" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="257.8" y="645.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">重答三道题入口</text>
+<rect x="301.8" y="730.2" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#C4839B" stroke-width="1.7" />
+<rect x="385.8" y="736.2" width="4" height="30.0" rx="2" fill="#C4839B" />
+<text x="345.8" y="751.2" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">影片详情</text>
+<path d="M301.8,751.2 H281.8 M281.8,692.7 V809.7 M281.8,692.7 H267.8 M281.8,731.7 H267.8 M281.8,770.7 H267.8 M281.8,809.7 H267.8" fill="none" stroke="#C4839B" stroke-width="1.35" opacity="0.75" />
+<circle cx="256.8" cy="692.7" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="243.8" y="692.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">主海报 · 剧情简介</text>
+<circle cx="256.8" cy="731.7" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="243.8" y="731.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">演职员 · 相似推荐</text>
+<circle cx="256.8" cy="770.7" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="243.8" y="770.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">想看有片源提醒按钮</text>
+<circle cx="256.8" cy="809.7" r="3.2" fill="#C4839B" opacity="0.85" />
+<text x="243.8" y="809.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">顶部返回键</text>
+<rect x="1099.9" y="744.7" width="126.0" height="52.0" rx="12" fill="#C98A6B" />
+<text x="1162.9" y="770.7" font-size="18.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">片单与观影</text>
+<path d="M1225.9,770.7 C1264.9,770.7 1264.9,602.8 1303.9,602.8" fill="none" stroke="#C98A6B" stroke-width="1.7" opacity="0.80" />
+<path d="M1225.9,770.7 C1264.9,770.7 1264.9,708.2 1303.9,708.2" fill="none" stroke="#C98A6B" stroke-width="1.7" opacity="0.80" />
+<path d="M1225.9,770.7 C1264.9,770.7 1264.9,813.7 1303.9,813.7" fill="none" stroke="#C98A6B" stroke-width="1.7" opacity="0.80" />
+<path d="M1225.9,770.7 C1264.9,770.7 1264.9,938.6 1303.9,938.6" fill="none" stroke="#C98A6B" stroke-width="1.7" opacity="0.80" />
+<rect x="1303.9" y="581.8" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#C98A6B" stroke-width="1.7" />
+<rect x="1303.9" y="587.8" width="4" height="30.0" rx="2" fill="#C98A6B" />
+<text x="1347.9" y="602.8" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">观看渠道</text>
+<path d="M1391.9,602.8 H1411.9 M1411.9,563.8 V641.7 M1411.9,563.8 H1425.9 M1411.9,602.8 H1425.9 M1411.9,641.7 H1425.9" fill="none" stroke="#C98A6B" stroke-width="1.35" opacity="0.75" />
+<circle cx="1436.9" cy="563.8" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1449.9" y="563.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">可看渠道列表</text>
+<circle cx="1436.9" cy="602.8" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1449.9" y="602.8" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">开始观影 · 去影院看按钮</text>
+<circle cx="1436.9" cy="641.7" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1449.9" y="641.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">顶部返回键</text>
+<rect x="1303.9" y="687.2" width="139.5" height="42.0" rx="9" fill="#FFFFFF" stroke="#C98A6B" stroke-width="1.7" />
+<rect x="1303.9" y="693.2" width="4" height="30.0" rx="2" fill="#C98A6B" />
+<text x="1373.7" y="708.2" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">我的片单（Tab）</text>
+<path d="M1443.4,708.2 H1463.4 M1463.4,688.7 V727.7 M1463.4,688.7 H1477.4 M1463.4,727.7 H1477.4" fill="none" stroke="#C98A6B" stroke-width="1.35" opacity="0.75" />
+<circle cx="1488.4" cy="688.7" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1501.4" y="688.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">已看分区 · 待上映分区</text>
+<circle cx="1488.4" cy="727.7" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1501.4" y="727.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">影片卡片列表</text>
+<rect x="1303.9" y="792.7" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#C98A6B" stroke-width="1.7" />
+<rect x="1303.9" y="798.7" width="4" height="30.0" rx="2" fill="#C98A6B" />
+<text x="1347.9" y="813.7" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">观影打卡</text>
+<path d="M1391.9,813.7 H1411.9 M1411.9,774.7 V852.6 M1411.9,774.7 H1425.9 M1411.9,813.7 H1425.9 M1411.9,852.6 H1425.9" fill="none" stroke="#C98A6B" stroke-width="1.35" opacity="0.75" />
+<circle cx="1436.9" cy="774.7" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1449.9" y="774.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">打卡海报 · 星级评分</text>
+<circle cx="1436.9" cy="813.7" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1449.9" y="813.7" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">短评输入框 · 提交打卡按钮</text>
+<circle cx="1436.9" cy="852.6" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1449.9" y="852.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">顶部返回键</text>
+<rect x="1303.9" y="917.6" width="139.5" height="42.0" rx="9" fill="#FFFFFF" stroke="#C98A6B" stroke-width="1.7" />
+<rect x="1303.9" y="923.6" width="4" height="30.0" rx="2" fill="#C98A6B" />
+<text x="1373.7" y="938.6" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">影院场次（Tab）</text>
+<path d="M1443.4,938.6 H1463.4 M1463.4,899.6 V977.6 M1463.4,899.6 H1477.4 M1463.4,938.6 H1477.4 M1463.4,977.6 H1477.4" fill="none" stroke="#C98A6B" stroke-width="1.35" opacity="0.75" />
+<circle cx="1488.4" cy="899.6" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1501.4" y="899.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">附近影院列表</text>
+<circle cx="1488.4" cy="938.6" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1501.4" y="938.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">场次时段 · 票价</text>
+<circle cx="1488.4" cy="977.6" r="3.2" fill="#C98A6B" opacity="0.85" />
+<text x="1501.4" y="977.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">排序筛选入口</text>
+<rect x="521.8" y="1075.0" width="108.0" height="52.0" rx="12" fill="#6F907F" />
+<text x="575.8" y="1101.0" font-size="18.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">影院购票</text>
+<path d="M521.8,1101.0 C482.8,1101.0 482.8,913.6 443.8,913.6" fill="none" stroke="#6F907F" stroke-width="1.7" opacity="0.80" />
+<path d="M521.8,1101.0 C482.8,1101.0 482.8,1038.6 443.8,1038.6" fill="none" stroke="#6F907F" stroke-width="1.7" opacity="0.80" />
+<path d="M521.8,1101.0 C482.8,1101.0 482.8,1163.5 443.8,1163.5" fill="none" stroke="#6F907F" stroke-width="1.7" opacity="0.80" />
+<path d="M521.8,1101.0 C482.8,1101.0 482.8,1288.4 443.8,1288.4" fill="none" stroke="#6F907F" stroke-width="1.7" opacity="0.80" />
+<rect x="383.8" y="892.6" width="60.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#6F907F" stroke-width="1.7" />
+<rect x="439.8" y="898.6" width="4" height="30.0" rx="2" fill="#6F907F" />
+<text x="413.8" y="913.6" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">选座</text>
+<path d="M383.8,913.6 H363.8 M363.8,874.6 V952.6 M363.8,874.6 H349.8 M363.8,913.6 H349.8 M363.8,952.6 H349.8" fill="none" stroke="#6F907F" stroke-width="1.35" opacity="0.75" />
+<circle cx="338.8" cy="874.6" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="325.8" y="874.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">座位图（10 排 × 11 座）</text>
+<circle cx="338.8" cy="913.6" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="325.8" y="913.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">已选座位 · 票价合计</text>
+<circle cx="338.8" cy="952.6" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="325.8" y="952.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">确认选座按钮 · 顶部返回键</text>
+<rect x="355.8" y="1017.6" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#6F907F" stroke-width="1.7" />
+<rect x="439.8" y="1023.6" width="4" height="30.0" rx="2" fill="#6F907F" />
+<text x="399.8" y="1038.6" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">确认订单</text>
+<path d="M355.8,1038.6 H335.8 M335.8,999.6 V1077.5 M335.8,999.6 H321.8 M335.8,1038.6 H321.8 M335.8,1077.5 H321.8" fill="none" stroke="#6F907F" stroke-width="1.35" opacity="0.75" />
+<circle cx="310.8" cy="999.6" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="297.8" y="999.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">影片场次信息 · 座位号</text>
+<circle cx="310.8" cy="1038.6" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="297.8" y="1038.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">金额明细</text>
+<circle cx="310.8" cy="1077.5" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="297.8" y="1077.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">确认支付按钮 · 顶部返回键</text>
+<rect x="369.8" y="1142.5" width="74.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#6F907F" stroke-width="1.7" />
+<rect x="439.8" y="1148.5" width="4" height="30.0" rx="2" fill="#6F907F" />
+<text x="406.8" y="1163.5" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">收银台</text>
+<path d="M369.8,1163.5 H349.8 M349.8,1124.5 V1202.5 M349.8,1124.5 H335.8 M349.8,1163.5 H335.8 M349.8,1202.5 H335.8" fill="none" stroke="#6F907F" stroke-width="1.35" opacity="0.75" />
+<circle cx="324.8" cy="1124.5" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="311.8" y="1124.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">支付方式列表</text>
+<circle cx="324.8" cy="1163.5" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="311.8" y="1163.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">优惠券 · 应付金额</text>
+<circle cx="324.8" cy="1202.5" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="311.8" y="1202.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">立即支付按钮 · 顶部返回键</text>
+<rect x="355.8" y="1267.4" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#6F907F" stroke-width="1.7" />
+<rect x="439.8" y="1273.4" width="4" height="30.0" rx="2" fill="#6F907F" />
+<text x="399.8" y="1288.4" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">支付成功</text>
+<path d="M355.8,1288.4 H335.8 M335.8,1249.5 V1327.4 M335.8,1249.5 H321.8 M335.8,1288.4 H321.8 M335.8,1327.4 H321.8" fill="none" stroke="#6F907F" stroke-width="1.35" opacity="0.75" />
+<circle cx="310.8" cy="1249.5" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="297.8" y="1249.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">支付结果提示</text>
+<circle cx="310.8" cy="1288.4" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="297.8" y="1288.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">取票码</text>
+<circle cx="310.8" cy="1327.4" r="3.2" fill="#6F907F" opacity="0.85" />
+<text x="297.8" y="1327.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">温馨提示 · 完成按钮</text>
+<rect x="1099.9" y="1223.5" width="162.0" height="52.0" rx="12" fill="#7B8CB5" />
+<text x="1180.9" y="1249.5" font-size="18.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">个人中心与社交</text>
+<path d="M1261.9,1249.5 C1300.9,1249.5 1300.9,1081.5 1339.9,1081.5" fill="none" stroke="#7B8CB5" stroke-width="1.7" opacity="0.80" />
+<path d="M1261.9,1249.5 C1300.9,1249.5 1300.9,1187.0 1339.9,1187.0" fill="none" stroke="#7B8CB5" stroke-width="1.7" opacity="0.80" />
+<path d="M1261.9,1249.5 C1300.9,1249.5 1300.9,1292.4 1339.9,1292.4" fill="none" stroke="#7B8CB5" stroke-width="1.7" opacity="0.80" />
+<path d="M1261.9,1249.5 C1300.9,1249.5 1300.9,1417.4 1339.9,1417.4" fill="none" stroke="#7B8CB5" stroke-width="1.7" opacity="0.80" />
+<rect x="1339.9" y="1060.5" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#7B8CB5" stroke-width="1.7" />
+<rect x="1339.9" y="1066.5" width="4" height="30.0" rx="2" fill="#7B8CB5" />
+<text x="1383.9" y="1081.5" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">多人开盒</text>
+<path d="M1427.9,1081.5 H1447.9 M1447.9,1042.6 V1120.5 M1447.9,1042.6 H1461.9 M1447.9,1081.5 H1461.9 M1447.9,1120.5 H1461.9" fill="none" stroke="#7B8CB5" stroke-width="1.35" opacity="0.75" />
+<circle cx="1472.9" cy="1042.6" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1485.9" y="1042.6" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">房间成员列表</text>
+<circle cx="1472.9" cy="1081.5" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1485.9" y="1081.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">邀请好友卡片</text>
+<circle cx="1472.9" cy="1120.5" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1485.9" y="1120.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">一起摇按钮 · 顶部返回键</text>
+<rect x="1339.9" y="1166.0" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#7B8CB5" stroke-width="1.7" />
+<rect x="1339.9" y="1172.0" width="4" height="30.0" rx="2" fill="#7B8CB5" />
+<text x="1383.9" y="1187.0" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">盲盒记录</text>
+<path d="M1427.9,1187.0 H1447.9 M1447.9,1167.5 V1206.5 M1447.9,1167.5 H1461.9 M1447.9,1206.5 H1461.9" fill="none" stroke="#7B8CB5" stroke-width="1.35" opacity="0.75" />
+<circle cx="1472.9" cy="1167.5" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1485.9" y="1167.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">历史开盒列表</text>
+<circle cx="1472.9" cy="1206.5" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1485.9" y="1206.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">月度小结统计</text>
+<rect x="1339.9" y="1271.4" width="139.5" height="42.0" rx="9" fill="#FFFFFF" stroke="#7B8CB5" stroke-width="1.7" />
+<rect x="1339.9" y="1277.4" width="4" height="30.0" rx="2" fill="#7B8CB5" />
+<text x="1409.7" y="1292.4" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">个人中心（Tab）</text>
+<path d="M1479.4,1292.4 H1499.4 M1499.4,1253.5 V1331.4 M1499.4,1253.5 H1513.4 M1499.4,1292.4 H1513.4 M1499.4,1331.4 H1513.4" fill="none" stroke="#7B8CB5" stroke-width="1.35" opacity="0.75" />
+<circle cx="1524.4" cy="1253.5" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1537.4" y="1253.5" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">我的徽章</text>
+<circle cx="1524.4" cy="1292.4" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1537.4" y="1292.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">二级入口：盲盒记录 / 偏好设置 / 多人开盒</text>
+<circle cx="1524.4" cy="1331.4" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1537.4" y="1331.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">更多设置 · 提醒管理 · 退出登录</text>
+<rect x="1339.9" y="1396.4" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#7B8CB5" stroke-width="1.7" />
+<rect x="1339.9" y="1402.4" width="4" height="30.0" rx="2" fill="#7B8CB5" />
+<text x="1383.9" y="1417.4" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">偏好设置</text>
+<path d="M1427.9,1417.4 H1447.9 M1447.9,1378.4 V1456.4 M1447.9,1378.4 H1461.9 M1447.9,1417.4 H1461.9 M1447.9,1456.4 H1461.9" fill="none" stroke="#7B8CB5" stroke-width="1.35" opacity="0.75" />
+<circle cx="1472.9" cy="1378.4" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1485.9" y="1378.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">口味偏好 · 观看习惯</text>
+<circle cx="1472.9" cy="1417.4" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1485.9" y="1417.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">提醒开关</text>
+<circle cx="1472.9" cy="1456.4" r="3.2" fill="#7B8CB5" opacity="0.85" />
+<text x="1485.9" y="1456.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">保存按钮 · 顶部返回键</text>
+<rect x="467.8" y="1495.3" width="162.0" height="52.0" rx="12" fill="#918CA0" />
+<text x="548.8" y="1521.3" font-size="18.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">异常与边界状态</text>
+<path d="M467.8,1521.3 C428.8,1521.3 428.8,1411.9 389.8,1411.9" fill="none" stroke="#918CA0" stroke-width="1.7" opacity="0.80" />
+<path d="M467.8,1521.3 C428.8,1521.3 428.8,1497.9 389.8,1497.9" fill="none" stroke="#918CA0" stroke-width="1.7" opacity="0.80" />
+<path d="M467.8,1521.3 C428.8,1521.3 428.8,1583.8 389.8,1583.8" fill="none" stroke="#918CA0" stroke-width="1.7" opacity="0.80" />
+<path d="M467.8,1521.3 C428.8,1521.3 428.8,1650.3 389.8,1650.3" fill="none" stroke="#918CA0" stroke-width="1.7" opacity="0.80" />
+<rect x="315.8" y="1390.9" width="74.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#918CA0" stroke-width="1.7" />
+<rect x="385.8" y="1396.9" width="4" height="30.0" rx="2" fill="#918CA0" />
+<text x="352.8" y="1411.9" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">空状态</text>
+<path d="M315.8,1411.9 H295.8 M295.8,1392.4 V1431.4 M295.8,1392.4 H281.8 M295.8,1431.4 H281.8" fill="none" stroke="#918CA0" stroke-width="1.35" opacity="0.75" />
+<circle cx="270.8" cy="1392.4" r="3.2" fill="#918CA0" opacity="0.85" />
+<text x="257.8" y="1392.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">空态插画 · 提示文案</text>
+<circle cx="270.8" cy="1431.4" r="3.2" fill="#918CA0" opacity="0.85" />
+<text x="257.8" y="1431.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">去开盲盒按钮</text>
+<rect x="301.8" y="1476.9" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#918CA0" stroke-width="1.7" />
+<rect x="385.8" y="1482.9" width="4" height="30.0" rx="2" fill="#918CA0" />
+<text x="345.8" y="1497.9" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">网络异常</text>
+<path d="M301.8,1497.9 H281.8 M281.8,1478.4 V1517.3 M281.8,1478.4 H267.8 M281.8,1517.3 H267.8" fill="none" stroke="#918CA0" stroke-width="1.35" opacity="0.75" />
+<circle cx="256.8" cy="1478.4" r="3.2" fill="#918CA0" opacity="0.85" />
+<text x="243.8" y="1478.4" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">断网插画 · 提示文案</text>
+<circle cx="256.8" cy="1517.3" r="3.2" fill="#918CA0" opacity="0.85" />
+<text x="243.8" y="1517.3" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">重新加载按钮</text>
+<rect x="301.8" y="1562.8" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#918CA0" stroke-width="1.7" />
+<rect x="385.8" y="1568.8" width="4" height="30.0" rx="2" fill="#918CA0" />
+<text x="345.8" y="1583.8" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">暂无片源</text>
+<path d="M301.8,1583.8 H281.8 M281.8,1564.3 V1603.3 M281.8,1564.3 H267.8 M281.8,1603.3 H267.8" fill="none" stroke="#918CA0" stroke-width="1.35" opacity="0.75" />
+<circle cx="256.8" cy="1564.3" r="3.2" fill="#918CA0" opacity="0.85" />
+<text x="243.8" y="1564.3" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">提示文案</text>
+<circle cx="256.8" cy="1603.3" r="3.2" fill="#918CA0" opacity="0.85" />
+<text x="243.8" y="1603.3" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">换一部能看的 · 加入想看按钮</text>
+<rect x="301.8" y="1629.3" width="88.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#918CA0" stroke-width="1.7" />
+<rect x="385.8" y="1635.3" width="4" height="30.0" rx="2" fill="#918CA0" />
+<text x="345.8" y="1650.3" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">夜间模式</text>
+<path d="M301.8,1650.3 H281.8 M281.8,1650.3 V1650.3 M281.8,1650.3 H267.8" fill="none" stroke="#918CA0" stroke-width="1.35" opacity="0.75" />
+<circle cx="256.8" cy="1650.3" r="3.2" fill="#918CA0" opacity="0.85" />
+<text x="243.8" y="1650.3" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="end" dominant-baseline="middle">暗色主题下的主流程界面</text>
+<rect x="1099.9" y="1557.8" width="198.0" height="52.0" rx="12" fill="#B29A5E" />
+<text x="1198.9" y="1583.8" font-size="18.0" fill="#FFFFFF" font-weight="700" text-anchor="middle" dominant-baseline="middle">设计系统（非交互）</text>
+<path d="M1297.9,1583.8 C1336.9,1583.8 1336.9,1540.8 1375.9,1540.8" fill="none" stroke="#B29A5E" stroke-width="1.7" opacity="0.80" />
+<path d="M1297.9,1583.8 C1336.9,1583.8 1336.9,1626.8 1375.9,1626.8" fill="none" stroke="#B29A5E" stroke-width="1.7" opacity="0.80" />
+<rect x="1375.9" y="1519.8" width="102.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#B29A5E" stroke-width="1.7" />
+<rect x="1375.9" y="1525.8" width="4" height="30.0" rx="2" fill="#B29A5E" />
+<text x="1426.9" y="1540.8" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">色彩与字阶</text>
+<path d="M1477.9,1540.8 H1497.9 M1497.9,1521.3 V1560.3 M1497.9,1521.3 H1511.9 M1497.9,1560.3 H1511.9" fill="none" stroke="#B29A5E" stroke-width="1.35" opacity="0.75" />
+<circle cx="1522.9" cy="1521.3" r="3.2" fill="#B29A5E" opacity="0.85" />
+<text x="1535.9" y="1521.3" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">玫瑰主色 #A5676F · 主文本 #33272A</text>
+<circle cx="1522.9" cy="1560.3" r="3.2" fill="#B29A5E" opacity="0.85" />
+<text x="1535.9" y="1560.3" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">辅助文字 #8A7A7C · 底色 #F5EDEA</text>
+<rect x="1375.9" y="1605.8" width="116.0" height="42.0" rx="9" fill="#FFFFFF" stroke="#B29A5E" stroke-width="1.7" />
+<rect x="1375.9" y="1611.8" width="4" height="30.0" rx="2" fill="#B29A5E" />
+<text x="1433.9" y="1626.8" font-size="14.0" fill="#33272A" font-weight="400" text-anchor="middle" dominant-baseline="middle">组件与图标集</text>
+<path d="M1491.9,1626.8 H1511.9 M1511.9,1607.3 V1646.3 M1511.9,1607.3 H1525.9 M1511.9,1646.3 H1525.9" fill="none" stroke="#B29A5E" stroke-width="1.35" opacity="0.75" />
+<circle cx="1536.9" cy="1607.3" r="3.2" fill="#B29A5E" opacity="0.85" />
+<text x="1549.9" y="1607.3" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">按钮 / 卡片 / 标签 / 输入框等基础组件</text>
+<circle cx="1536.9" cy="1646.3" r="3.2" fill="#B29A5E" opacity="0.85" />
+<text x="1549.9" y="1646.3" font-size="13.0" fill="#574D51" font-weight="400" text-anchor="start" dominant-baseline="middle">图标 30 枚（线性统一风格）</text>
+</svg>
