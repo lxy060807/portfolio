@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172e2c"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
 <title>西湖光景 · 3D 实拍地图</title>
+<link rel="preload" as="image" href="photos/changqiao-sunset.jpg" media="(max-width:959px)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23245b4d'/%3E%3Cpath d='M6 22Q18 4 30 22M6 28Q20 22 34 28' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
 <style>body.atlas-checkin { margin: 0; }
 #checkin-map-preview { display: none; }
@@ -307,7 +308,7 @@
   }
 }
 /* A single brand surface owns startup; no map controls show through it. */
-.westlake-v3.atlas-checkin[data-map-loading] #loader {
+.westlake-v3.atlas-checkin:is([data-map-loading],[data-map-warming]) #loader {
   position:fixed !important; inset:0 !important; z-index:80 !important;
   width:100% !important; height:100dvh !important; max-width:none !important;
   box-sizing:border-box; padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
@@ -343,6 +344,69 @@
 .westlake-v3.atlas-checkin #loader #checkin-progress::-webkit-progress-bar { background:#34594a; }
 .westlake-v3.atlas-checkin #loader #checkin-progress::-webkit-progress-value { background:#d7dfbf; }
 .westlake-v3.atlas-checkin #loader #checkin-progress::-moz-progress-bar { background:#d7dfbf; }
+/* The mobile cover is a sibling of the scene. Its bounds never depend on the drawer. */
+.westlake-v3.atlas-checkin #loader[data-photo-boot] {
+  --edge:max(24px,6.7vw,env(safe-area-inset-left),env(safe-area-inset-right));
+  isolation:isolate; overflow:hidden; z-index:9000 !important;
+  height:100vh; height:100dvh; text-align:left; transition:opacity 260ms ease-out;
+  font-family:system-ui,sans-serif; color:white !important;
+}
+#loader[data-photo-boot] figure {
+  position:absolute; inset:0; margin:0; opacity:0; transition:opacity 650ms ease;
+}
+#loader[data-photo-boot] figure[data-shown] { opacity:1; }
+#loader[data-photo-boot] figure::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg,rgba(6,25,32,.45),transparent 28%,transparent 60%,rgba(6,19,24,.42) 76%,rgba(5,17,21,.96));
+}
+#loader[data-photo-boot] img { width:100%; height:100%; object-fit:cover; object-position:94% 57%; }
+#loader[data-photo-boot] img[src$="leifeng-night.jpg"] { object-position:center; }
+#loader[data-photo-boot] figcaption {
+  position:absolute; left:var(--edge); bottom:calc(max(34px,env(safe-area-inset-bottom)) + 72px);
+  z-index:1; color:#fff; font-size:11px; line-height:1.55; text-shadow:0 1px 5px #07192088;
+}
+#loader[data-photo-boot] figcaption b {
+  display:block; font:500 clamp(25px,7.6vw,36px)/1.35 "Songti SC",SimSun,serif;
+  letter-spacing:.12em; margin-bottom:6px;
+}
+#loader[data-photo-boot] figcaption a { color:inherit; text-underline-offset:3px; }
+.westlake-v3.atlas-checkin #loader[data-photo-boot] .checkin-boot-brand {
+  position:absolute; top:calc(max(26px,5.5dvh) + env(safe-area-inset-top)); left:var(--edge);
+  display:grid; grid-template-columns:44px auto; column-gap:8px; margin:0; text-shadow:0 1px 6px #17373544;
+}
+.westlake-v3.atlas-checkin #loader[data-photo-boot] .checkin-boot-brand svg {
+  grid-row:1 / 3; width:44px; height:44px; margin:0;
+}
+.westlake-v3.atlas-checkin #loader[data-photo-boot] .checkin-boot-brand strong {
+  margin:0; padding:0; font-size:21px; line-height:1.35; letter-spacing:.16em;
+}
+.westlake-v3.atlas-checkin #loader[data-photo-boot] .checkin-boot-brand p {
+  margin:0; color:inherit; font:500 10px/1.3 system-ui,sans-serif; letter-spacing:.35em;
+}
+.westlake-v3.atlas-checkin #loader[data-photo-boot] .checkin-boot-progress {
+  left:var(--edge); right:var(--edge); bottom:max(34px,env(safe-area-inset-bottom)); width:auto;
+  grid-template-columns:1fr auto; align-items:center; justify-items:start; gap:11px;
+}
+.westlake-v3.atlas-checkin #loader[data-photo-boot] #checkin-loading-label,
+#loader[data-photo-boot] .boot-step { color:#f6f7ef; font:500 12px/1.6 system-ui,sans-serif; letter-spacing:.05em; }
+#loader[data-photo-boot] .boot-step { font-variant-numeric:tabular-nums; opacity:.88; }
+.westlake-v3.atlas-checkin #loader[data-photo-boot] #checkin-progress {
+  grid-column:1/-1; width:100%; height:2px; margin:0; background:#ffffff47;
+}
+.westlake-v3.atlas-checkin #loader[data-photo-boot] #checkin-progress::-webkit-progress-bar { background:transparent; }
+.westlake-v3.atlas-checkin #loader[data-photo-boot] #checkin-progress::-webkit-progress-value { background:#fff0cf; }
+.westlake-v3.atlas-checkin #loader[data-photo-boot].hidden { opacity:0; pointer-events:none; }
+.westlake-v3.atlas-checkin #loader[data-photo-boot][hidden] { display:none !important; }
+#loader[data-photo-boot] > button { margin-top:16px; padding:12px 18px; border-radius:24px; background:#fff; color:#153c32; border:0; }
+.westlake-v3.atlas-checkin #loader[data-photo-boot] > strong { font-size:18px; }
+.westlake-v3.atlas-checkin #loader[data-photo-boot] > p { color:#e1ede7; margin:10px 0; }
+@media (max-height:480px) {
+  #loader[data-photo-boot] figcaption { bottom:calc(82px + env(safe-area-inset-bottom)); }
+  #loader[data-photo-boot] figure::after { background:linear-gradient(90deg,#071a24aa,transparent),linear-gradient(0deg,#081622cc,transparent 40%); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #loader[data-photo-boot],#loader[data-photo-boot] figure { transition:none !important; }
+}
 </style>
 <link rel="stylesheet" href="style-9f5ddbd64d.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
@@ -355,14 +419,71 @@
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-54JQGAXZ.js">
+<link rel="modulepreload" href="app-PNYC4NWT.js">
 <link rel="modulepreload" href="map-3O46JA6D.js">
 <link rel="stylesheet" href="westlake-v2-74d5804822.css" media="print" onload="this.media='all'">
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
-<link rel="stylesheet" href="westlake-v3-cd0d5a8522.css">
+<link rel="stylesheet" href="westlake-v3-d53ff46b86.css">
 </head>
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
+<div id="loader" role="status" aria-live="polite"><div class="checkin-boot-brand"><svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><circle cx="61" cy="25" r="9" fill="#eedeb5"/><path d="M13 57C25 53 28 36 39 39S57 59 69 54S80 56 84 58C66 63 57 61 47 55S26 62 13 57Z" fill="#e4ead3"/><path d="M30 70C43 64 49 73 61 68S72 66 77 68C58 80 46 69 30 70Z" fill="#a3c4af"/></svg><strong>西湖光景</strong><p>山水之间，自有光景。</p></div><div class="checkin-boot-progress"><span id="checkin-loading-label">正在准备地图</span><progress id="checkin-progress" value="1" max="4" aria-labelledby="checkin-loading-label"></progress></div></div>
+<script>
+// Paint a local photograph before the WebGL module is available.
+(() => {
+  if (!matchMedia('(max-width:959px)').matches && !window.Capacitor?.isNativePlatform?.()) return;
+  const cover = document.getElementById('loader');
+  cover.dataset.photoBoot = '';
+  cover.querySelector('p').textContent = 'WEST LAKE';
+  const progress = document.getElementById('checkin-progress');
+  progress.max = 8;
+  const counter = document.createElement('span');
+  counter.className = 'boot-step';
+  counter.setAttribute('aria-hidden','true');
+  counter.textContent = '01 / 08';
+  progress.before(counter);
+  const brand = cover.querySelector('.checkin-boot-brand');
+  let current;
+  function photo(src,title,by,file,license,url) {
+    const figure = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    const heading = document.createElement('b');
+    heading.textContent = title;
+    function link(text,href) {
+      const a = document.createElement('a');
+      a.href = href; a.textContent = text; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      return a;
+    }
+    caption.append(heading, link(by,'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)), '  ·  ', link(license,url), '  ·  画面裁切');
+    const image = new Image();
+    image.alt = ''; image.decoding = 'async';
+    image.fetchPriority = current ? 'low' : 'high';
+    image.onload = async () => {
+      try { await image.decode(); } catch { return; }
+      if (!brand.isConnected || cover.classList.contains('hidden') || (current && src.includes('sunset'))) return;
+      figure.append(image,caption);
+      brand.before(figure);
+      if (current) {
+        const previous = current;
+        previous.inert = true;
+        setTimeout(()=>previous.remove(),750);
+      }
+      current = figure;
+      requestAnimationFrame(()=>figure.setAttribute('data-shown',''));
+    };
+    image.src = src;
+  }
+  photo('photos/changqiao-sunset.jpg','长桥落日','Yinweichen','Sunset_with_Leifeng_Pagoda_on_West_Lake.jpg',
+    'CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/');
+  if (!navigator.connection?.saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setTimeout(()=>{
+      if (!document.body.hasAttribute('data-map-loading') || !brand.isConnected) return;
+      photo('photos/checkin-v33-leifeng-night.jpg','雷峰夜色','Hermann Luyken','2014.11.21.184351_Leifeng_Pagoda_night_Xihu_Hangzhou.jpg',
+        'CC0','https://creativecommons.org/publicdomain/zero/1.0/');
+    },4000);
+  }
+})();
+</script>
 <header>
   <a class="brand" href="./checkin.html" aria-label="西湖光景地图"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="14.5" r="5.5"/><path d="M5 22.5h26M9.5 27.5h17"/></svg></span><span class="westlake-wordmark">西湖光景<small>WESTLAKE</small></span></a>
   <div id="edition-nav"></div><button id="westlake-origin-pill" type="button" aria-label="切换出发位置" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-3.9-4-6.25-7.3-6.25-10.5a6.25 6.25 0 0 1 12.5 0C18.25 13.7 15.9 17 12 21Z"/><circle cx="12" cy="10.5" r="2.25"/></svg><span id="westlake-origin-pill-text">西湖附近</span><svg class="wl-caret" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.75 6.5 3.25 3.25 3.25-3.25"/></svg></button><nav id="westlake-nav" aria-label="主导航"><button type="button" data-westlake-nav="explore" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><circle cx="12" cy="12" r="3.25"/></svg><span>此刻附近</span></button><button type="button" data-westlake-nav="map" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg><span>3D 探索</span></button></nav><div id="westlake-utility"><button id="westlake-time-pill" type="button" aria-expanded="false" aria-controls="westlake-scenes" aria-label="切换时间与光景"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.75"/><path d="M12 2.75v1.75M12 19.5v1.75M21.25 12H19.5M4.5 12H2.75M18.54 5.46l-1.24 1.24M6.7 17.3l-1.24 1.24M18.54 18.54 17.3 17.3M6.7 6.7 5.46 5.46"/></svg><span id="westlake-time-pill-text">此刻</span><svg class="wl-caret" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.75 6.5 3.25 3.25 3.25-3.25"/></svg></button><button id="westlake-search-pill" type="button" aria-label="搜索全部景点与机位" title="搜索点位"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.25"/><path d="m19.75 19.75-4.3-4.3"/></svg></button><button id="westlake-more-open" type="button" aria-haspopup="dialog" aria-controls="westlake-more-dialog" aria-label="更多功能与行程" title="更多"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.35" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.35" fill="currentColor" stroke="none"/></svg></button></div>
@@ -604,7 +725,7 @@
     <p id="lightscape-action-status" role="status" hidden></p>
   </article>
 </section>
-<div id="loader" role="status" aria-live="polite"><div class="checkin-boot-brand"><svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><circle cx="61" cy="25" r="9" fill="#eedeb5"/><path d="M13 57C25 53 28 36 39 39S57 59 69 54S80 56 84 58C66 63 57 61 47 55S26 62 13 57Z" fill="#e4ead3"/><path d="M30 70C43 64 49 73 61 68S72 66 77 68C58 80 46 69 30 70Z" fill="#a3c4af"/></svg><strong>西湖光景</strong><p>山水之间，自有光景。</p></div><div class="checkin-boot-progress"><span id="checkin-loading-label">正在准备地图</span><progress id="checkin-progress" value="1" max="4" aria-labelledby="checkin-loading-label"></progress></div></div>
+
 <div id="selection" class="selection"><h2>西湖</h2><p>点击地图上的景点，查看实拍照片与周边空间。</p></div>
 <section id="atlas-details" class="atlas-details" aria-label="景点与路线详情" hidden>
   <div class="atlas-close-bar"><button class="atlas-close" id="atlas-close" type="button" aria-label="关闭详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -1013,6 +1134,9 @@
     fail() {
       if (failed) return;
       failed = true;
+      if ($('loader')?.hasAttribute('data-photo-boot')) {
+        $('loader').innerHTML = '<strong>地图暂时无法加载</strong><button type="button" onclick="location.reload()">重新加载</button>';
+      }
       events.abort();
       submit.removeAttribute('aria-disabled');
       submit.textContent = '重试加载';
@@ -1034,7 +1158,7 @@
   }
 })();
 </script>
-<script type="module" src="app-54JQGAXZ.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-PNYC4NWT.js" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多功能</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.75 6.75 10.5 10.5M17.25 6.75 6.75 17.25"/></svg></button></form></div>
@@ -1052,6 +1176,12 @@
     <h3>界面外观与说明</h3>
     <div class="wl-more-controls"><label><span>界面主题</span><select id="westlake-theme" aria-label="界面主题"><option value="auto">随场景</option><option value="light">浅色</option><option value="dark">深色</option></select></label><button id="westlake-immersive" type="button" aria-label="进入沉浸全景" title="沉浸全景" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button></div>
     <div class="wl-more-controls"><label><span>地图画质</span><select id="westlake-render-quality" aria-label="地图画质"><option value="auto">自动 · 推荐</option><option value="smooth">流畅优先</option><option value="detail">精细画质</option></select></label></div>
+    <details id="westlake-speed" hidden>
+      <summary>流畅度检测</summary>
+      <p id="westlake-speed-start"></p>
+      <p id="westlake-speed-drag"></p>
+      <small>在地图上连续拖动约 3 秒，再回来查看。统计本次打开的地图绘制帧率，目标为 30 帧/秒。</small>
+    </details>
     <div class="wl-more-links">
       <button type="button" data-wl-more="about">关于与数据来源</button>
       <a href="./checkin-before-v3.html">打开前一版 V2</a>
