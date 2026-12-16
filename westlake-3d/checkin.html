@@ -306,6 +306,43 @@
     margin: 0;
   }
 }
+/* A single brand surface owns startup; no map controls show through it. */
+.westlake-v3.atlas-checkin[data-map-loading] #loader {
+  position:fixed !important; inset:0 !important; z-index:80 !important;
+  width:100% !important; height:100dvh !important; max-width:none !important;
+  box-sizing:border-box; padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+  display:flex !important; flex-direction:column; align-items:center; justify-content:center;
+  gap:0; border:0 !important; border-radius:0 !important;
+  background:radial-gradient(ellipse at 24% 12%,#244b40 0%,#153c32 44%,#0e2d26 100%) !important;
+  color:#edf0e4 !important; text-align:center;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  pointer-events:auto;
+}
+.westlake-v3.atlas-checkin[data-map-loading] > header,
+.westlake-v3.atlas-checkin[data-map-loading] #stage > :not(#loader) { visibility:hidden !important; }
+.westlake-v3.atlas-checkin #loader .checkin-boot-brand {
+  display:flex; align-items:center; flex-direction:column; margin-top:-5dvh;
+}
+.westlake-v3.atlas-checkin #loader .checkin-boot-brand svg { width:112px; height:112px; margin-bottom:16px; }
+.westlake-v3.atlas-checkin #loader .checkin-boot-brand strong {
+  font:500 27px/1.4 "Songti SC",SimSun,serif; letter-spacing:.14em; padding-left:.14em;
+}
+.westlake-v3.atlas-checkin #loader .checkin-boot-brand p {
+  margin:12px 0 0; color:#c0cec2; font:400 13px/1.8 -apple-system,"Microsoft YaHei",sans-serif; letter-spacing:.08em;
+}
+.westlake-v3.atlas-checkin #loader .checkin-boot-progress {
+  position:absolute; bottom:max(64px,calc(env(safe-area-inset-bottom) + 40px));
+  display:grid; justify-items:center; gap:13px; width:168px;
+}
+.westlake-v3.atlas-checkin #loader #checkin-loading-label {
+  font:400 12px/1.5 -apple-system,"Microsoft YaHei",sans-serif; color:#bacbc0;
+}
+.westlake-v3.atlas-checkin #loader #checkin-progress {
+  width:112px; height:2px; border:0; border-radius:2px; background:#34594a;
+}
+.westlake-v3.atlas-checkin #loader #checkin-progress::-webkit-progress-bar { background:#34594a; }
+.westlake-v3.atlas-checkin #loader #checkin-progress::-webkit-progress-value { background:#d7dfbf; }
+.westlake-v3.atlas-checkin #loader #checkin-progress::-moz-progress-bar { background:#d7dfbf; }
 </style>
 <link rel="stylesheet" href="style-9f5ddbd64d.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
@@ -318,12 +355,12 @@
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-HCVMVFEG.js">
+<link rel="modulepreload" href="app-XHEW4SQQ.js">
 <link rel="modulepreload" href="map-3O46JA6D.js">
 <link rel="stylesheet" href="westlake-v2-74d5804822.css" media="print" onload="this.media='all'">
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
-<link rel="stylesheet" href="westlake-v3-7ae76e0166.css">
+<link rel="stylesheet" href="westlake-v3-59f6098611.css">
 </head>
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
 <header>
@@ -568,7 +605,7 @@
     <p id="lightscape-action-status" role="status" hidden></p>
   </article>
 </section>
-<div id="loader" role="status"><strong id="checkin-loading-label">正在读取地图资源</strong><progress id="checkin-progress" value="1" max="4" aria-labelledby="checkin-loading-label"></progress></div>
+<div id="loader" role="status" aria-live="polite"><div class="checkin-boot-brand"><svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><circle cx="61" cy="25" r="9" fill="#eedeb5"/><path d="M13 57C25 53 28 36 39 39S57 59 69 54S80 56 84 58C66 63 57 61 47 55S26 62 13 57Z" fill="#e4ead3"/><path d="M30 70C43 64 49 73 61 68S72 66 77 68C58 80 46 69 30 70Z" fill="#a3c4af"/></svg><strong>西湖光景</strong><p>山水之间，自有光景。</p></div><div class="checkin-boot-progress"><span id="checkin-loading-label">正在准备地图</span><progress id="checkin-progress" value="1" max="4" aria-labelledby="checkin-loading-label"></progress></div></div>
 <div id="selection" class="selection"><h2>西湖</h2><p>点击地图上的景点，查看实拍照片与周边空间。</p></div>
 <section id="atlas-details" class="atlas-details" aria-label="景点与路线详情" hidden>
   <div class="atlas-close-bar"><button class="atlas-close" id="atlas-close" type="button" aria-label="关闭详情"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
@@ -998,7 +1035,7 @@
   }
 })();
 </script>
-<script type="module" src="app-HCVMVFEG.js" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-XHEW4SQQ.js" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多工具与经典视图</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.75 6.75 10.5 10.5M17.25 6.75 6.75 17.25"/></svg></button></form></div>
@@ -1015,6 +1052,7 @@
   <section class="wl-more-group">
     <h3>界面外观与说明</h3>
     <div class="wl-more-controls"><label><span>界面主题</span><select id="westlake-theme" aria-label="界面主题"><option value="auto">随场景</option><option value="light">浅色</option><option value="dark">深色</option></select></label><button id="westlake-immersive" type="button" aria-label="进入沉浸全景" title="沉浸全景" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button></div>
+    <div class="wl-more-controls"><label><span>地图画质</span><select id="westlake-render-quality" aria-label="地图画质"><option value="auto">自动 · 推荐</option><option value="smooth">流畅优先</option><option value="detail">精细画质</option></select></label></div>
     <div class="wl-more-links">
       <button type="button" data-wl-more="about">关于与数据来源</button>
       <a href="./checkin-before-v3.html">打开前一版 V2</a>
