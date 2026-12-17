@@ -1,0 +1,17 @@
+node_modules/
+releases/
+www/
+.web-build/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+ios/App/App/public/
+android/local.properties
+android/keystore.properties
+android/app/*.jks
+android/app/*.keystore
+*.jks
+*.keystore
+.DS_Store
+.web-build/

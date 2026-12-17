@@ -1,0 +1,3120 @@
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 1 页 ===
+/* West Lake Mobile Native Bridge (Capacitor 6)
+ * - Domestic store compliant first-launch privacy consent gate (blocks GPS before consent)
+ * - Native Geolocation bridge (@capacitor/geolocation)
+ * - Native Haptics engine (@capacitor/haptics) for season switches, sliding pills & slider detents
+ * - Native Share (@capacitor/share), StatusBar theme sync, SplashScreen & Android Back button
+ */
+(() => {
+  const CONSENT_KEY = 'westlake_privacy_consent_v1'; // 'accepted' | 'browse_only'
+  const cap = window.Capacitor || null;
+  const isNative = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+  const plugins = cap?.Plugins || {};
+  let consentState = null;
+  try {
+    consentState = localStorage.getItem(CONSENT_KEY);
+  } catch {}
+  const isAccepted = () => consentState === 'accepted';
+  function showToast(msg) {
+    let el = document.getElementById('wl-native-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'wl-native-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('is-show'), 2100);
+  }
+  /* 1. Native Haptics Helper (gracefully no-ops on desktop web) */
+  const haptics = {
+    light() {
+      if (!isNative || !plugins.Haptics) return;
+      plugins.Haptics.impact({ style: 'LIGHT' }).catch(() => {});
+    },
+    medium() {
+      if (!isNative || !plugins.Haptics) return;
+      plugins.Haptics.impact({ style: 'MEDIUM' }).catch(() => {});
+    },
+    tick() {
+      if (!isNative || !plugins.Haptics) return;
+      if (typeof plugins.Haptics.selectionChanged === 'function') {
+        plugins.Haptics.selectionChanged().catch(() => {});
+      } else {
+        plugins.Haptics.impact({ style: 'LIGHT' }).catch(() => {});
+      }
+    }
+  };
+  /* 2. Privacy-Gated Native Geolocation Bridge */
+  const rawGeo = navigator.geolocation;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 2 页 ===
+  function createPermError(msg) {
+    return { code: 1, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3, message: msg };
+  }
+  async function nativeGetCurrentPosition(success, error, options = {}) {
+    if (!isAccepted()) {
+      openPrivacyModal(() => {
+        if (isAccepted()) nativeGetCurrentPosition(success, error, options);
+        else error?.(createPermError('未同意隐私政策，暂不获取位置'));
+      });
+      return;
+    }
+    if (isNative && plugins.Geolocation) {
+      try {
+        const perm = await plugins.Geolocation.checkPermissions();
+        if (perm?.location !== 'granted' && perm?.coarseLocation !== 'granted') {
+          const req = await plugins.Geolocation.requestPermissions({ permissions: ['location', 'coarseLocation'] });
+          if (req?.location !== 'granted' && req?.coarseLocation !== 'granted') {
+            error?.(createPermError('定位权限未开启'));
+            return;
+          }
+        }
+        const pos = await plugins.Geolocation.getCurrentPosition({
+          enableHighAccuracy: Boolean(options.enableHighAccuracy ?? true),
+          timeout: Number(options.timeout || 10000),
+          maximumAge: Number(options.maximumAge || 15000)
+        });
+        haptics.medium();
+        success?.({
+          coords: {
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            accuracy: pos.coords.accuracy ?? 25,
+            altitude: pos.coords.altitude ?? null,
+            altitudeAccuracy: pos.coords.altitudeAccuracy ?? null,
+            heading: pos.coords.heading ?? null,
+            speed: pos.coords.speed ?? null
+          },
+          timestamp: pos.timestamp || Date.now()
+        });
+        return;
+      } catch (err) {
+        error?.(createPermError(err?.message || '无法获取当前位置'));
+        return;
+      }
+    }
+    if (rawGeo && typeof rawGeo.getCurrentPosition === 'function') {
+      rawGeo.getCurrentPosition(success, error, options);
+    } else {
+      error?.(createPermError('当前设备不支持定位'));
+    }
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 3 页 ===
+  }
+  try {
+    const bridgedGeo = {
+      getCurrentPosition(success, error, options) {
+        nativeGetCurrentPosition(success, error, options);
+      },
+      watchPosition(success, error, options) {
+        if (!isAccepted()) {
+          error?.(createPermError('未同意隐私政策'));
+          return -1;
+        }
+        if (rawGeo && typeof rawGeo.watchPosition === 'function') {
+          return rawGeo.watchPosition(success, error, options);
+        }
+        return -1;
+      },
+      clearWatch(id) {
+        rawGeo?.clearWatch?.(id);
+      }
+    };
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      get() { return bridgedGeo; }
+    });
+  } catch {}
+  /* 3. Native Share Bridge */
+  if (isNative && plugins.Share) {
+    try {
+      const origShare = navigator.share?.bind(navigator);
+      navigator.share = async (data = {}) => {
+        try {
+          await plugins.Share.share({
+            title: data.title || '西湖光景',
+            text: data.text || '',
+            url: data.url || '',
+            dialogTitle: '分享西湖光景'
+          });
+        } catch (err) {
+          if (origShare) return origShare(data);
+          throw err;
+        }
+      };
+    } catch {}
+  }
+  /* 4. First-Launch Domestic Store Privacy Consent Modal */
+  let pendingConsentCallback = null;
+  function ensurePrivacyModal() {
+    let gate = document.getElementById('wl-privacy-gate');
+    if (gate) return gate;
+    gate = document.createElement('div');
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 4 页 ===
+    gate.id = 'wl-privacy-gate';
+    gate.setAttribute('role', 'dialog');
+    gate.setAttribute('aria-modal', 'true');
+    gate.setAttribute('aria-labelledby', 'wl-privacy-title');
+    gate.innerHTML = `
+      <div class="wl-privacy-card">
+        <div class="wl-privacy-head">
+          <span class="wl-privacy-badge" aria-hidden="true">
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="14.5" r="5.5"/><path d="M5 22.5h26M9.5 27.5h17"/></svg>
+          </span>
+          <div>
+            <h2 id="wl-privacy-title">欢迎使用西湖光景</h2>
+            <p>用户协议与隐私保护提示</p>
+          </div>
+        </div>
+        <div class="wl-privacy-body">
+          <p>我们严格遵守国家个人信息保护相关法规，在您同意前<strong>不会获取定位或任何设备权限</strong>：</p>
+          <ul>
+            <li><strong>位置权限（可选）</strong>：仅在您点击“用我的位置”时于本地计算附近机位距离与路线，绝不上传云端。</li>
+            <li><strong>纯本地离线</strong>：三维地图与实拍资源均内置本地，无第三方广告与统计追踪 SDK。</li>
+            <li><strong>随时可撤回</strong>：您可随时在“更多 → 隐私与协议”查看完整条款或撤回授权。</li>
+          </ul>
+          <p>请阅读 <a href="./privacy.html" target="_blank" rel="noopener">《用户协议与隐私政策》</a> 后选择：</p>
+        </div>
+        <div class="wl-privacy-actions">
+          <button id="wl-privacy-browse" type="button">仅浏览不定位</button>
+          <button id="wl-privacy-accept" type="button">同意并继续</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(gate);
+    const closeWith = (state) => {
+      consentState = state;
+      try { localStorage.setItem(CONSENT_KEY, state); } catch {}
+      gate.hidden = true;
+      haptics.light();
+      if (state === 'browse_only') showToast('已进入仅浏览模式，可随时在“更多”中开启定位授权');
+      const cb = pendingConsentCallback;
+      pendingConsentCallback = null;
+      cb?.();
+    };
+    gate.querySelector('#wl-privacy-accept').addEventListener('click', () => closeWith('accepted'));
+    gate.querySelector('#wl-privacy-browse').addEventListener('click', () => closeWith('browse_only'));
+    return gate;
+  }
+  function openPrivacyModal(onDone) {
+    pendingConsentCallback = onDone || null;
+    const gate = ensurePrivacyModal();
+    gate.hidden = false;
+  }
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 5 页 ===
+  /* 5. Wire Haptics, StatusBar Sync, More-Menu Privacy Link, SplashScreen & Back Button */
+  function initBridge() {
+    // Show first-launch privacy gate if user hasn't chosen yet
+    if (!consentState) {
+      openPrivacyModal();
+    }
+    // Add "隐私与协议" link inside More dialog for Huawei/Xiaomi/App Store compliance
+    const moreLinks = document.querySelector('#westlake-more-dialog .wl-more-links');
+    if (moreLinks && !moreLinks.querySelector('[data-wl-privacy-open]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.wlPrivacyOpen = '1';
+      btn.textContent = '隐私与协议设置';
+      btn.addEventListener('click', () => {
+        document.getElementById('westlake-more-dialog')?.close?.();
+        openPrivacyModal();
+      });
+      moreLinks.prepend(btn);
+    }
+    // Native Haptics hooks on tactile UI controls
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn || btn.disabled) return;
+      if (btn.matches('#lightscape-navigate, #lightscape-search-submit, #lightscape-open, #westlake-immersive-lake')) {
+        haptics.medium();
+      } else if (btn.matches('[data-wl-season-quick], #westlake-nav button, [data-wl-chip], .westlake-pin-cluster, #west
+        haptics.light();
+      }
+    }, { passive: true });
+    // Range slider discrete detent tick haptics
+    let lastRangeTick = '';
+    document.addEventListener('input', (e) => {
+      const inp = e.target;
+      if (!inp || inp.type !== 'range') return;
+      const key = inp.id + ':' + (inp.id === 'westlake-solar-time' ? Math.floor(Number(inp.value) / 60) : inp.value);
+      if (key !== lastRangeTick) {
+        lastRangeTick = key;
+        haptics.tick();
+      }
+    }, { passive: true });
+    // Sync Native StatusBar light/dark style with West Lake day/night theme
+    if (isNative && plugins.StatusBar) {
+      const syncStatusBar = () => {
+        const dark = document.body.dataset.uiTheme === 'dark';
+        // In Capacitor StatusBar: Style.Dark = white icons (for dark bg), Style.Light = dark icons (for light bg)
+        plugins.StatusBar.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(() => {});
+      };
+      syncStatusBar();
+      new MutationObserver(syncStatusBar).observe(document.body, {
+        attributes: true,
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 6 页 ===
+        attributeFilter: ['data-ui-theme']
+      });
+    }
+    // Hide Native SplashScreen as soon as 3D map signals ready (or fallback 2.8s)
+    if (isNative && plugins.SplashScreen) {
+      const hideSplash = () => plugins.SplashScreen.hide({ fadeOutDuration: 260 }).catch(() => {});
+      const poll = setInterval(() => {
+        if (window.__ready) {
+          clearInterval(poll);
+          hideSplash();
+        }
+      }, 120);
+      setTimeout(() => { clearInterval(poll); hideSplash(); }, 2800);
+    }
+    // Android Hardware Back Button Handling
+    if (isNative && plugins.App) {
+      let lastBackAt = 0;
+      plugins.App.addListener('backButton', () => {
+        const openDialog = document.querySelector('dialog[open]');
+        if (openDialog) { openDialog.close(); return; }
+        const scenes = document.getElementById('westlake-scenes');
+        if (scenes && !scenes.hidden) {
+          document.getElementById('westlake-scenes-close')?.click();
+          return;
+        }
+        const dock = document.getElementById('lightscape-dock');
+        if (dock && !dock.hidden && !dock.hasAttribute('data-spot-collapsed')) {
+          document.getElementById('lightscape-back-to-results')?.click();
+          return;
+        }
+        const now = Date.now();
+        if (now - lastBackAt < 2000) {
+          plugins.App.exitApp();
+        } else {
+          lastBackAt = now;
+          showToast('再按一次返回键退出西湖光景');
+        }
+      });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBridge, { once: true });
+  } else {
+    initBridge();
+  }
+  window.__westlakeNative = { isNative, isAccepted, openPrivacyModal, haptics };
+})();
+/* West Lake Mobile Native Bridge — Privacy Consent Modal & Native Polish */
+#wl-privacy-gate {
+  position: fixed;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 7 页 ===
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  background: rgba(12, 22, 21, 0.56);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  animation: wlGateIn 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#wl-privacy-gate[hidden] {
+  display: none !important;
+}
+@keyframes wlGateIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.wl-privacy-card {
+  width: min(392px, 100%);
+  max-height: min(82dvh, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 20px 18px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(250, 252, 250, 0.94);
+  color: #162624;
+  box-shadow: 0 24px 60px rgba(8, 20, 18, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body[data-ui-theme="dark"] .wl-privacy-card {
+  background: rgba(22, 34, 42, 0.94);
+  color: #eef5f2;
+  border-color: rgba(188, 222, 244, 0.24);
+}
+.wl-privacy-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wl-privacy-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: linear-gradient(135deg, #1b4d3e 0%, #2d745c 100%);
+  color: #f6f3e8;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 8 页 ===
+  box-shadow: 0 6px 14px rgba(27, 77, 62, 0.28);
+}
+.wl-privacy-badge svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.wl-privacy-head h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.wl-privacy-head p {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  opacity: 0.7;
+}
+.wl-privacy-body {
+  overflow-y: auto;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  padding-right: 2px;
+}
+.wl-privacy-body p {
+  margin: 0 0 10px;
+}
+.wl-privacy-body ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+.wl-privacy-body li {
+  margin-bottom: 6px;
+}
+.wl-privacy-body a {
+  color: #1f6951;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+body[data-ui-theme="dark"] .wl-privacy-body a {
+  color: #8fd8b8;
+}
+.wl-privacy-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 10px;
+  padding-top: 4px;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 9 页 ===
+}
+.wl-privacy-actions button {
+  min-height: 46px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 140ms ease, filter 160ms ease;
+}
+.wl-privacy-actions button:active {
+  transform: scale(0.96);
+}
+#wl-privacy-browse {
+  background: rgba(23, 46, 44, 0.08);
+  color: #304440;
+  border-color: rgba(23, 46, 44, 0.14);
+}
+body[data-ui-theme="dark"] #wl-privacy-browse {
+  background: rgba(255, 255, 255, 0.09);
+  color: #d6e4e0;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+#wl-privacy-accept {
+  background: linear-gradient(135deg, #194d3d 0%, #2b735a 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(25, 77, 61, 0.28);
+}
+body[data-ui-theme="dark"] #wl-privacy-accept {
+  background: linear-gradient(135deg, #cdefff 0%, #86c2f4 100%);
+  color: #0b1c2e;
+}
+/* Native back-press toast */
+#wl-native-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 99998;
+  transform: translateX(-50%) translateY(8px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(16, 26, 25, 0.86);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms ease;
+}
+#wl-native-toast.is-show {
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 10 页 ===
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+import { hangzhouClock, solarPosition, solarTimes, timeLabel } from './atlas-checkin-timing.js';
+import { lakeCenter } from './atlas-lightscape-plan.js';
+export function createWestlakeExperience({ frameEntrance, stopEntrance, setSun, setSeason, selectSpot }) {
+  const body = document.body;
+  if (!body.classList.contains('westlake-v3')) return;
+  const $ = id => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const expressive = body.dataset.motion === 'expressive';
+  body.dataset.motion = expressive ? 'expressive' : 'restrained';
+  const skip = $('westlake-entry-skip'), veil = $('westlake-entry-veil');
+  const stage = $('stage');
+  const scenes = $('westlake-scenes');
+  const moments = [...scenes.querySelectorAll('[data-sun-moment]')];
+  const seasonButtons = [...scenes.querySelectorAll('[data-wl-season]')];
+  const seasonDock = $('westlake-season-dock');
+  const seasonQuickButtons = seasonDock ? [...seasonDock.querySelectorAll('[data-wl-season-quick]')] : [];
+  const seasonToast = $('westlake-season-toast');
+  const seasonMeta = {
+    spring: { label: '春', dayMin: 600, monthDay: '04-05' },
+    summer: { label: '夏', dayMin: 900, monthDay: '07-25' },
+    autumn: { label: '秋', dayMin: 945, monthDay: '11-20' },
+    winter: { label: '冬', dayMin: 630, monthDay: '01-25' }
+  };
+  function seasonDate(key) {
+    const today = hangzhouClock().date;
+    const day = seasonMeta[key].monthDay;
+    const year = Number(today.slice(0, 4)) + (day < today.slice(5) ? 1 : 0);
+    return year + '-' + day;
+  }
+  const returnNow = document.createElement('button');
+  returnNow.type = 'button';
+  returnNow.id = 'westlake-return-now';
+  returnNow.hidden = true;
+  returnNow.textContent = '此刻';
+  returnNow.setAttribute('aria-label', '结束预览，回到杭州当前日期和时间');
+  seasonDock?.append(returnNow);
+  let activeVisualSeason = '';
+  let toastTimer = null, pulseTimer = null;
+  function seasonFromDate(dateStr) {
+    const m = Number(String(dateStr || '').slice(5, 7));
+    if (m >= 3 && m <= 5) return 'spring';
+    if (m >= 6 && m <= 8) return 'summer';
+    if (m >= 9 && m <= 11) return 'autumn';
+    return 'winter';
+  }
+  const series = $('westlake-solar-time'), output = $('westlake-solar-readout'), note = $('westlake-solar-note');
+  const timePillText = $('westlake-time-pill-text');
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 11 页 ===
+  const timePill = $('westlake-time-pill');
+  const timePillTag = timePillText && document.createElement('span');
+  if (timePillTag) {
+    timePillTag.className = 'westlake-time-pill-tag';
+    timePillText.before(timePillTag);
+  }
+  const originPill = $('westlake-origin-pill');
+  let solarFrame;
+  let sceneDate = hangzhouClock().date;
+  const previewDate = () => body.classList.contains('lightscape-mode') && $('lightscape-date')?.value || sceneDate;
+  const onHome = () => body.dataset.atlasView === 'home' && !body.matches('.lightscape-mode,[data-early-search]');
+  const constrained = navigator.connection?.saveData || (navigator.deviceMemory ?? 8) <= 4
+    || !CSS.supports('backdrop-filter:blur(1px)') && !CSS.supports('-webkit-backdrop-filter:blur(1px)');
+  body.toggleAttribute('data-westlake-solid', Boolean(constrained));
+  function finish() {
+    if (!body.hasAttribute('data-westlake-entry')) return;
+    body.removeAttribute('data-westlake-entry');
+    if (skip) skip.hidden = true;
+    if (veil) veil.hidden = true;
+    stopEntrance();
+  }
+  skip?.addEventListener('click', () => {
+    finish();
+    $('lightscape-open')?.focus({ preventScroll: true });
+  });
+  $('westlake-home-spot')?.addEventListener('click', event => {
+    finish();
+    selectSpot('jixian-lakeside', event.currentTarget);
+  });
+  function syncPillLabel(minute, tag) {
+    const time = timeLabel(minute);
+    const label = tag ? `${tag} ${time}` : time;
+    if (output) output.value = label;
+    if (timePillText) {
+      timePillText.textContent = time;
+      timePillTag.textContent = tag;
+      timePillTag.hidden = !tag;
+    }
+    timePill?.setAttribute('aria-label', `切换时间与光景，${label}`);
+  }
+  function showClock(date, minute, tag) {
+    sceneDate = date;
+    returnNow.hidden = tag === '此刻';
+    timePill?.toggleAttribute('data-preview-date', date !== hangzhouClock().date);
+    const { sunrise, sunset } = solarTimes(date, lakeCenter);
+    const presets = {sunrise, noon:(sunrise + sunset) / 2, sunset};
+    for (const button of moments) {
+      const key = button.dataset.sunMoment;
+      const selected = tag === '此刻' ? key === 'now' : Math.round(presets[key]) === Math.round(minute);
+      button.setAttribute('aria-pressed', String(selected));
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 12 页 ===
+    }
+    if (series) {
+      series.value = String(Math.round(minute));
+      series.setAttribute('aria-valuetext', '杭州时间 ' + timeLabel(minute));
+    }
+    syncPillLabel(minute, tag);
+    if (note) note.textContent = date.replaceAll('-', '/') + ' 杭州估算 · 日出 ' + timeLabel(sunrise) + ' · 日落 ' + timeLabel(s
+  }
+  function syncSeasonButtons(key, visualSeason) {
+    const resolved = visualSeason || (key === 'now' ? seasonFromDate(hangzhouClock().date) : key);
+    for (const btn of seasonButtons) btn.setAttribute('aria-pressed', String(btn.dataset.wlSeason === key));
+    for (const btn of seasonQuickButtons) btn.setAttribute('aria-pressed', String(btn.dataset.wlSeasonQuick === resolved
+  }
+  function applyVisualSeason(season, { announce = false, date } = {}) {
+    const next = seasonMeta[season] ? season : 'winter';
+    const changed = next !== activeVisualSeason;
+    activeVisualSeason = next;
+    body.dataset.season = next;
+    setSeason?.(next);
+    if (announce) {
+      clearTimeout(pulseTimer);
+      body.dataset.seasonPulse = '1';
+      pulseTimer = setTimeout(() => { delete body.dataset.seasonPulse; }, 520);
+      if (seasonToast) {
+        const textEl = seasonToast.querySelector('span');
+        if (textEl) textEl.textContent = seasonMeta[next].label + '景预览 · ' + date.replaceAll('-', '/');
+        seasonToast.hidden = false;
+        seasonToast.dataset.show = 'false';
+        void seasonToast.offsetWidth;
+        seasonToast.dataset.show = 'true';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          seasonToast.dataset.show = 'false';
+          toastTimer = setTimeout(() => { seasonToast.hidden = true; }, 320);
+        }, 1400);
+      }
+    }
+    return changed;
+  }
+  function applySolar(minute, { isAuto = false, tag = '', dateOverride = '', sceneOverride = '', announceSeason = false 
+    const date = dateOverride || (isAuto ? hangzhouClock().date : previewDate());
+    const visualSeason = seasonFromDate(date);
+    applyVisualSeason(visualSeason, { announce: announceSeason, date });
+    syncSeasonButtons(date === hangzhouClock().date ? 'now' : visualSeason, visualSeason);
+    showClock(date, minute, tag || (isAuto ? '此刻' : ''));
+    cancelAnimationFrame(solarFrame);
+    if (!body.classList.contains('lightscape-mode')) {
+      solarFrame = requestAnimationFrame(() => setSun(solarPosition(date, minute, lakeCenter), sceneOverride));
+    }
+    window.dispatchEvent(new CustomEvent('westlake-solar-change', {
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 13 页 ===
+      detail: { minute: Math.round(minute), autoNow: isAuto, date: dateOverride || (isAuto ? hangzhouClock().date : ''),
+    }));
+  }
+  const initial = hangzhouClock();
+  const initialSeason = seasonFromDate(initial.date);
+  applyVisualSeason(initialSeason, { announce: false });
+  syncSeasonButtons('now', initialSeason);
+  showClock(initial.date, initial.minute, '此刻');
+  window.addEventListener('westlake-departure-change', ({detail:{date,minute,timeAuto}}) => {
+    const sameTime = Number(series.value) === minute && ['日出','正午','日落','夜景'].includes(timePillTag.textContent);
+    const tag = timeAuto ? '此刻' : date !== hangzhouClock().date ? date.slice(5).replace('-', '/') : sameTime ? timePillT
+    const nextSeason = seasonFromDate(date);
+    if (nextSeason !== activeVisualSeason) {
+      applyVisualSeason(nextSeason, { announce: false });
+    }
+    syncSeasonButtons(date === hangzhouClock().date ? 'now' : nextSeason, nextSeason);
+    showClock(date,minute,tag);
+  });
+  function resetClock() {
+    const now = hangzhouClock();
+    clearTimeout(toastTimer);
+    if (seasonToast) seasonToast.hidden = true;
+    applySolar(now.minute, { isAuto: true, dateOverride: now.date });
+  }
+  returnNow.addEventListener('click', () => {
+    resetClock();
+    timePill?.focus({ preventScroll: true });
+  });
+  function chooseSeason(seasonKey, { smartDaylight = false } = {}) {
+    if (seasonKey === 'now') return resetClock();
+    const nextDate = seasonDate(seasonKey);
+    let nextMin = Number(series?.value ?? hangzhouClock().minute);
+    const meta = seasonMeta[seasonKey];
+    const useDaylight = smartDaylight && meta && (nextMin < 390 || nextMin > 1060);
+    if (useDaylight) {
+      nextMin = meta.dayMin;
+    }
+    applySolar(nextMin, {
+      tag: nextDate.slice(5).replace('-', '/'),
+      dateOverride: nextDate,
+      sceneOverride: useDaylight ? 'day' : '',
+      announceSeason: true
+    });
+  }
+  seasonDock?.addEventListener('click', event => {
+    const btn = event.target.closest('[data-wl-season-quick]');
+    if (!btn) return;
+    chooseSeason(btn.dataset.wlSeasonQuick, { smartDaylight: true });
+  });
+  series?.addEventListener('input', () => applySolar(Number(series.value)));
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 14 页 ===
+  $('westlake-scenes')?.addEventListener('click', event => {
+    const moment = event.target.closest('[data-sun-moment]')?.dataset.sunMoment;
+    const seasonKey = event.target.closest('[data-wl-season]')?.dataset.wlSeason;
+    if (seasonKey) {
+      chooseSeason(seasonKey, { smartDaylight: seasonKey !== 'now' });
+      return;
+    }
+    if (moment) {
+      if (moment === 'now') {
+        resetClock();
+      } else {
+        const { sunrise, sunset } = solarTimes(previewDate(), lakeCenter);
+        const minute = moment === 'sunrise' ? sunrise : moment === 'sunset' ? sunset : (sunrise + sunset) / 2;
+        const label = moment === 'sunrise' ? '日出' : moment === 'sunset' ? '日落' : '正午';
+        applySolar(minute, { tag:label });
+      }
+    } else if (event.target.closest('[data-westlake-scene]')) {
+      const sceneKey = event.target.closest('[data-westlake-scene]').dataset.westlakeScene;
+      cancelAnimationFrame(solarFrame);
+      if (sceneKey === 'night') {
+        applySolar(1200, {tag:'夜景', sceneOverride:'night'});
+      } else if (sceneKey === 'day') {
+        applySolar(720, {tag:'正午', sceneOverride:'day'});
+      } else if (sceneKey === 'snow') {
+        applySolar(Number(series?.value ?? 660), {tag:'冬雪', dateOverride: seasonDate('winter'), sceneOverride:'snow'});
+      } else {
+        applySolar(Number(series?.value ?? 720), {sceneOverride: sceneKey});
+      }
+    }
+  });
+  stage.addEventListener('click', event => {
+    if (!scenes.hidden && !scenes.contains(event.target) && innerWidth < 960) $('westlake-scenes-close').click();
+  }, true);
+  function openOriginPicker() {
+    if (!$('westlake-scenes').hidden) $('westlake-scenes-close').click();
+    if ($('lightscape-dock').hasAttribute('data-catalogue')) $('lightscape-catalogue-back').click();
+    if (!body.classList.contains('lightscape-mode')) {
+      document.querySelector('[data-westlake-nav="explore"]')?.click();
+    }
+    const refine = $('lightscape-refine-settings');
+    const toggle = $('lightscape-settings-toggle');
+    if (refine?.checkVisibility()) refine.click();
+    else toggle?.click();
+  }
+  originPill?.addEventListener('click', openOriginPicker);
+  /* Apple-style Dynamic Expandable + Overscroll Rubber-Band & Spring-Rebound Sliders */
+  function enhanceElasticSlider(input, { outputId = '', scaleSelector = '' } = {}) {
+    if (!input || input.dataset.wlElasticReady) return;
+    input.dataset.wlElasticReady = '1';
+    const wrapper = document.createElement('div');
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 15 页 ===
+    wrapper.className = 'wl-elastic-slider';
+    wrapper.dataset.sliderFor = input.id;
+    const track = document.createElement('div');
+    track.className = 'wl-elastic-track';
+    const fill = document.createElement('div');
+    fill.className = 'wl-elastic-fill';
+    const thumb = document.createElement('div');
+    thumb.className = 'wl-elastic-thumb';
+    const bubble = document.createElement('div');
+    bubble.className = 'wl-elastic-bubble';
+    bubble.setAttribute('aria-hidden', 'true');
+    track.append(fill);
+    input.before(wrapper);
+    wrapper.append(track, thumb, bubble, input);
+    const outputEl = outputId ? $(outputId) : null;
+    const scaleEl = scaleSelector ? input.closest('.checkin-distance-field')?.querySelector(scaleSelector) : null;
+    const min = () => Number(input.min || 0);
+    const max = () => Number(input.max || 100);
+    const step = () => Number(input.step || 1);
+    const ratioFor = val => {
+      const span = max() - min();
+      return span > 0 ? Math.max(0, Math.min(1, (val - min()) / span)) : 0;
+    };
+    const formatBubble = val => {
+      if (input.id === 'lightscape-distance-slider') return `${Math.round(val)} 公里`;
+      if (input.id === 'westlake-solar-time') {
+        const m = Math.max(0, Math.min(1439, Math.round(val)));
+        return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      }
+      return outputEl?.textContent?.trim() || String(val);
+    };
+    let dragging = false, activePointerId = null;
+    let stretch = 0, stretchDir = 1, springVel = 0, springRaf = 0;
+    let lastClientX = 0, thumbVel = 0, velRaf = 0, detentTimer = 0;
+    function syncTicks(val) {
+      if (!scaleEl) return;
+      const items = scaleEl.querySelectorAll('span');
+      const cur = Math.round(val);
+      for (const sp of items) {
+        sp.toggleAttribute('data-active', Number(sp.textContent.trim()) === cur);
+      }
+    }
+    function applyVisual(p, { smooth = false } = {}) {
+      const clamped = Math.max(0, Math.min(1, p));
+      wrapper.toggleAttribute('data-smooth', smooth);
+      wrapper.style.setProperty('--wl-p', (clamped * 100).toFixed(3) + '%');
+      wrapper.style.setProperty('--wl-p-num', clamped.toFixed(5));
+      bubble.textContent = formatBubble(Number(input.value));
+      syncTicks(Number(input.value));
+    }
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 16 页 ===
+    function applyElasticTransform(s, dir, width) {
+      if (!expressive) s = 0;
+      if (Math.abs(s) < 0.0004) {
+        track.style.transform = '';
+        track.style.transformOrigin = '';
+        thumb.style.removeProperty('--wl-thumb-stretch');
+        thumb.style.removeProperty('--wl-thumb-shift');
+        return;
+      }
+      const scaleX = 1 + s;
+      const scaleY = Math.max(0.80, 1 - s * 1.35);
+      const shiftPx = dir * s * Math.min(width || 240, 260) * 0.24;
+      const thumbShiftPx = Math.max(-6, Math.min(6, dir * s * Math.min(width || 240, 260) * 0.34));
+      track.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
+      track.style.transform = `translate3d(${shiftPx.toFixed(2)}px, 0, 0) scaleX(${scaleX.toFixed(4)}) scaleY(${scaleY.t
+      thumb.style.setProperty('--wl-thumb-stretch', (1 + Math.max(0, s) * 1.45).toFixed(4));
+      thumb.style.setProperty('--wl-thumb-shift', `${thumbShiftPx.toFixed(2)}px`);
+    }
+    function runSpringRebound(width) {
+      cancelAnimationFrame(springRaf);
+      if (!expressive || reduced.matches || Math.abs(stretch) < 0.001) {
+        stretch = 0;
+        springVel = 0;
+        applyElasticTransform(0, stretchDir, width);
+        return;
+      }
+      let lastTime = performance.now();
+      const stiffness = 360, damping = 18;
+      function tick(now) {
+        const dt = Math.min(0.032, Math.max(0.004, (now - lastTime) / 1000));
+        lastTime = now;
+        const accel = -stiffness * stretch - damping * springVel;
+        springVel += accel * dt;
+        stretch += springVel * dt;
+        applyElasticTransform(stretch, stretchDir, width);
+        if (Math.abs(stretch) < 0.0005 && Math.abs(springVel) < 0.004) {
+          stretch = 0;
+          springVel = 0;
+          applyElasticTransform(0, stretchDir, width);
+          return;
+        }
+        springRaf = requestAnimationFrame(tick);
+      }
+      springRaf = requestAnimationFrame(tick);
+    }
+    function decayThumbVelocity() {
+      cancelAnimationFrame(velRaf);
+      function stepDecay() {
+        thumbVel *= 0.80;
+        if (Math.abs(thumbVel) < 0.003) {
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 17 页 ===
+          thumbVel = 0;
+          thumb.style.removeProperty('--wl-thumb-vel');
+          bubble.style.removeProperty('--wl-bubble-tilt');
+          return;
+        }
+        thumb.style.setProperty('--wl-thumb-vel', Math.abs(thumbVel).toFixed(4));
+        bubble.style.setProperty('--wl-bubble-tilt', `${(thumbVel * 48).toFixed(2)}deg`);
+        velRaf = requestAnimationFrame(stepDecay);
+      }
+      velRaf = requestAnimationFrame(stepDecay);
+    }
+    function updateFromClientX(clientX, { dispatchInput = true } = {}) {
+      const rect = track.getBoundingClientRect();
+      if (!rect.width) return;
+      const raw = (clientX - rect.left) / rect.width;
+      const lo = min(), hi = max(), st = step();
+      const clampedRatio = Math.max(0, Math.min(1, raw));
+      const rawVal = lo + clampedRatio * (hi - lo);
+      const stepped = Math.max(lo, Math.min(hi, Math.round((rawVal - lo) / st) * st + lo));
+      const discrete = (hi - lo) / st <= 12;
+      // Subtle magnetic pull toward detents for discrete sliders while staying fluid under finger
+      const targetP = discrete
+        ? clampedRatio + (ratioFor(stepped) - clampedRatio) * 0.24
+        : clampedRatio;
+      applyVisual(targetP, { smooth: false });
+      if (raw > 1 || raw < 0) {
+        const over = raw > 1 ? raw - 1 : -raw;
+        stretchDir = raw > 1 ? 1 : -1;
+        stretch = !expressive || reduced.matches ? 0 : 0.056 * (1 - Math.exp(-over * 3.8));
+        springVel = 0;
+        cancelAnimationFrame(springRaf);
+        applyElasticTransform(stretch, stretchDir, rect.width);
+      } else if (stretch !== 0) {
+        stretch = 0;
+        applyElasticTransform(0, stretchDir, rect.width);
+      }
+      const dx = clientX - lastClientX;
+      lastClientX = clientX;
+      if (expressive && !reduced.matches && raw >= 0 && raw <= 1) {
+        thumbVel = Math.max(-0.26, Math.min(0.26, thumbVel * 0.45 + dx * 0.012));
+        thumb.style.setProperty('--wl-thumb-vel', Math.abs(thumbVel).toFixed(4));
+        bubble.style.setProperty('--wl-bubble-tilt', `${(thumbVel * 48).toFixed(2)}deg`);
+      }
+      if (String(stepped) !== input.value) {
+        rawSetValue(String(stepped));
+        bubble.textContent = formatBubble(stepped);
+        syncTicks(stepped);
+        if (discrete && expressive && !reduced.matches) {
+          thumb.classList.remove('is-detent');
+          void thumb.offsetWidth;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 18 页 ===
+          thumb.classList.add('is-detent');
+          clearTimeout(detentTimer);
+          detentTimer = setTimeout(() => thumb.classList.remove('is-detent'), 280);
+        }
+        if (dispatchInput) input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    // Intercept programmatic .value updates so visual progress always stays synced
+    const valueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    const rawSetValue = v => valueDesc.set.call(input, v);
+    Object.defineProperty(input, 'value', {
+      configurable: true,
+      get() { return valueDesc.get.call(this); },
+      set(v) {
+        rawSetValue(v);
+        if (!dragging) applyVisual(ratioFor(Number(v)), { smooth: true });
+      }
+    });
+    wrapper.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      e.preventDefault();
+      cancelAnimationFrame(springRaf);
+      cancelAnimationFrame(velRaf);
+      dragging = true;
+      activePointerId = e.pointerId;
+      lastClientX = e.clientX;
+      wrapper.dataset.dragging = 'true';
+      outputEl?.setAttribute('data-slider-active', 'true');
+      input.focus({ preventScroll: true });
+      try { wrapper.setPointerCapture(e.pointerId); } catch {}
+      updateFromClientX(e.clientX, { dispatchInput: true });
+    });
+    wrapper.addEventListener('pointermove', e => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      updateFromClientX(e.clientX, { dispatchInput: true });
+    });
+    function finishDrag(e) {
+      if (!dragging || (e && activePointerId !== null && e.pointerId !== activePointerId)) return;
+      dragging = false;
+      activePointerId = null;
+      delete wrapper.dataset.dragging;
+      outputEl?.removeAttribute('data-slider-active');
+      const rect = track.getBoundingClientRect();
+      applyVisual(ratioFor(Number(input.value)), { smooth: true });
+      runSpringRebound(rect.width);
+      decayThumbVelocity();
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    wrapper.addEventListener('pointerup', finishDrag);
+    wrapper.addEventListener('pointercancel', finishDrag);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 19 页 ===
+    input.addEventListener('input', () => {
+      if (!dragging) applyVisual(ratioFor(Number(input.value)), { smooth: false });
+    });
+    input.addEventListener('change', () => {
+      if (!dragging) applyVisual(ratioFor(Number(input.value)), { smooth: true });
+    });
+    applyVisual(ratioFor(Number(input.value)), { smooth: false });
+  }
+  enhanceElasticSlider($('lightscape-distance-slider'), {
+    outputId: 'lightscape-distance-value',
+    scaleSelector: '.checkin-distance-scale'
+  });
+  enhanceElasticSlider($('westlake-solar-time'), {
+    outputId: 'westlake-solar-readout'
+  });
+  /* ==========================================================================
+     LIQUID-GLASS KINETIC BUTTONS + 4-SEASON PHYSICAL CLICK PARTICLE BURSTS
+     ========================================================================== */
+  let fxLayer = null;
+  function getFxLayer() {
+    if (fxLayer && fxLayer.isConnected) return fxLayer;
+    fxLayer = document.createElement('div');
+    fxLayer.id = 'wl-tactile-fx-layer';
+    fxLayer.className = 'wl-tactile-fx-layer';
+    fxLayer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(fxLayer);
+    return fxLayer;
+  }
+  function currentSeasonName(targetBtn) {
+    const picked = targetBtn?.dataset?.wlSeasonQuick || targetBtn?.dataset?.wlSeason || targetBtn?.dataset?.season;
+    if (picked && ['spring', 'summer', 'autumn', 'winter'].includes(picked)) return picked;
+    const s = document.body.dataset.season;
+    return ['spring', 'summer', 'autumn', 'winter'].includes(s) ? s : 'winter';
+  }
+  function flashButtonSheen(btn) {
+    if (!expressive || !btn || reduced.matches) return;
+    const cs = getComputedStyle(btn);
+    if (cs.position === 'static') return;
+    const sheen = document.createElement('span');
+    sheen.className = 'wl-sheen-flash';
+    btn.appendChild(sheen);
+    setTimeout(() => sheen.remove(), 580);
+  }
+  function spawnSeasonalBurst(x, y, seasonId) {
+    if (!expressive || reduced.matches) return;
+    const layer = getFxLayer();
+    const pulse = document.createElement('span');
+    pulse.className = 'wl-fx-pulse wl-fx-pulse--' + seasonId;
+    pulse.style.setProperty('--tx', x.toFixed(1) + 'px');
+    pulse.style.setProperty('--ty', y.toFixed(1) + 'px');
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 20 页 ===
+    if (seasonId === 'winter') {
+      for (let i = 0; i < 14; i++) {
+        const flake = document.createElement('i');
+        if (i % 3 === 0) flake.className = 'is-crystal';
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.35;
+        const dist = 24 + Math.random() * 48;
+        flake.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+        flake.style.setProperty('--dy', (Math.sin(angle) * dist * 0.62 + 22 + Math.random() * 24).toFixed(1) + 'px');
+        flake.style.setProperty('--sz', (2.4 + Math.random() * 2.8).toFixed(1) + 'px');
+        flake.style.setProperty('--dl', (Math.random() * 80).toFixed(0) + 'ms');
+        pulse.appendChild(flake);
+      }
+    } else if (seasonId === 'spring') {
+      for (let i = 0; i < 10; i++) {
+        const drop = document.createElement('i');
+        const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.3;
+        const dist = 22 + Math.random() * 40;
+        drop.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+        drop.style.setProperty('--dy', (Math.sin(angle) * dist + 8).toFixed(1) + 'px');
+        drop.style.setProperty('--sz', (3 + Math.random() * 3.2).toFixed(1) + 'px');
+        drop.style.setProperty('--dl', (Math.random() * 70).toFixed(0) + 'ms');
+        pulse.appendChild(drop);
+      }
+    } else if (seasonId === 'autumn') {
+      for (let i = 0; i < 7; i++) {
+        const leaf = document.createElement('i');
+        const angle = -Math.PI * 0.85 + (Math.PI * 1.45 * i) / 6 + (Math.random() - 0.5) * 0.25;
+        const dist = 30 + Math.random() * 46;
+        leaf.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+        leaf.style.setProperty('--dy', (Math.sin(angle) * dist + 24).toFixed(1) + 'px');
+        leaf.style.setProperty('--sz', (5.5 + Math.random() * 4).toFixed(1) + 'px');
+        leaf.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (110 + Math.random() * 140)).toFixed(0) + 'deg
+        leaf.style.setProperty('--dl', (Math.random() * 80).toFixed(0) + 'ms');
+        pulse.appendChild(leaf);
+      }
+    }
+    layer.appendChild(pulse);
+    setTimeout(() => pulse.remove(), 980);
+  }
+  function triggerSurfaceSettle(el) {
+    if (!expressive || !el || reduced.matches) return;
+    el.classList.remove('is-wl-reacting');
+    void el.offsetWidth;
+    el.classList.add('is-wl-reacting');
+    setTimeout(() => el.classList.remove('is-wl-reacting'), 560);
+  }
+  // Pointer-tracked specular sheen + gentle magnetic micro-pull (never shifts fixed prev/next nav arrows!)
+  const MAG_BUTTONS = [
+    '#westlake-origin-pill',
+    '#westlake-time-pill',
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 21 页 ===
+    '#place-index-open',
+    '#westlake-more-open',
+    '#westlake-nav button',
+    '#westlake-season-dock button',
+    '#lightscape-refine-settings',
+    '#lightscape-explore-list',
+    '#lightscape-search-submit',
+    '#lightscape-navigate',
+    '#lightscape-route',
+    '#westlake-immersive-lake',
+    '#lightscape-map-controls button',
+    '#westlake-modes button',
+    '.checkin-origin-actions button',
+    '#westlake-scenes .westlake-solar-moments button',
+    '#westlake-scenes .westlake-season-row button',
+    '#westlake-scenes fieldset button'
+  ].join(', ');
+  let activeMag = null;
+  document.addEventListener('pointermove', e => {
+    if (!expressive || reduced.matches || e.pointerType !== 'mouse') return;
+    const btn = e.target.closest(MAG_BUTTONS);
+    if (activeMag && activeMag !== btn) {
+      activeMag.style.setProperty('--wl-mag-x', '0px');
+      activeMag.style.setProperty('--wl-mag-y', '0px');
+      activeMag = null;
+    }
+    if (!btn || btn.disabled) return;
+    activeMag = btn;
+    const r = btn.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const rx = e.clientX - r.left;
+    const ry = e.clientY - r.top;
+    btn.style.setProperty('--wl-mx', rx.toFixed(1) + 'px');
+    btn.style.setProperty('--wl-my', ry.toFixed(1) + 'px');
+    const nx = (rx / r.width - 0.5) * 2;
+    const ny = (ry / r.height - 0.5) * 2;
+    btn.style.setProperty('--wl-mag-x', (nx * 2.6).toFixed(2) + 'px');
+    btn.style.setProperty('--wl-mag-y', (ny * 2.0).toFixed(2) + 'px');
+  }, { passive: true });
+  document.addEventListener('pointerdown', e => {
+    if (!expressive || reduced.matches) return;
+    const btn = e.target.closest('button');
+    if (!btn || btn.disabled) return;
+    // Skip tiny invisible/hidden controls or map-label pins
+    if (btn.classList.contains('map-label') || btn.classList.contains('lightscape-explore-pin')) return;
+    const r = btn.getBoundingClientRect();
+    const x = e.clientX || (r.left + r.width * 0.5);
+    const y = e.clientY || (r.top + r.height * 0.5);
+    const seasonId = currentSeasonName(btn);
+    flashButtonSheen(btn);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 22 页 ===
+    spawnSeasonalBurst(x, y, seasonId);
+    // Liquid-glass elastic pop on non-segmented pill buttons (segmented bars use spring .wl-seg-thumb instead)
+    if (!btn.closest('[data-wl-seg]') && btn.matches('#westlake-scenes button, #westlake-time-pill, #westlake-origin-pil
+      btn.classList.remove('wl-btn-pop');
+      void btn.offsetWidth;
+      btn.classList.add('wl-btn-pop');
+      setTimeout(() => btn.classList.remove('wl-btn-pop'), 460);
+    }
+    // Trigger seasonal surface snow-cap/glass settle reaction on parent floating dock
+    const surface = btn.closest('#westlake-season-dock, #westlake-nav, #lightscape-dock, #westlake-scenes, #westlake-tim
+    if (surface) triggerSurfaceSettle(surface);
+  }, { passive: true });
+  /* ==========================================================================
+     SPRING-PHYSICS LIQUID-GLASS SLIDING PILL THUMBS + DRAG SCRUBBING
+     ========================================================================== */
+  function enhanceLiquidSegmented(container, { itemSelector = 'button', activeSelector = 'button[aria-pressed="true"]', 
+    if (!container || container.dataset.wlSegReady) return;
+    container.dataset.wlSegReady = '1';
+    container.dataset.wlSeg = variant;
+    const thumb = document.createElement('span');
+    thumb.className = 'wl-seg-thumb';
+    thumb.setAttribute('aria-hidden', 'true');
+    container.prepend(thumb);
+    let x = 0, y = 0, w = 0, h = 0;
+    let tx = 0, ty = 0, tw = 0, th = 0;
+    let vx = 0, vy = 0, vw = 0, vh = 0;
+    let initialized = false, raf = 0, lastTs = 0;
+    let scrubbing = false, scrubMoved = false, activePointer = null, startX = 0;
+    let suppressClickUntil = 0;
+    const getItems = () => [...container.querySelectorAll(itemSelector)].filter(el => !el.hidden && el.offsetWidth > 0);
+    const getActive = () => container.querySelector(activeSelector);
+    function measureBtn(btn) {
+      if (!btn || !btn.offsetWidth || !btn.offsetHeight) return null;
+      return { x: btn.offsetLeft, y: btn.offsetTop, w: btn.offsetWidth, h: btn.offsetHeight };
+    }
+    function paintThumb(cx, cy, cw, ch, speedX = 0) {
+      const absV = Math.min(1400, Math.abs(speedX));
+      const sx = !expressive || reduced.matches ? 1 : 1 + Math.min(0.18, absV * 0.00022);
+      const sy = !expressive || reduced.matches ? 1 : Math.max(0.86, 1 / Math.sqrt(sx));
+      const skew = !expressive || reduced.matches ? 0 : Math.max(-5.5, Math.min(5.5, speedX * 0.0042));
+      const glow = expressive ? Math.min(1, absV / 550) : 0;
+      thumb.style.width = cw.toFixed(2) + 'px';
+      thumb.style.height = ch.toFixed(2) + 'px';
+      thumb.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFix
+      thumb.style.setProperty('--wl-seg-glow', glow.toFixed(3));
+    }
+    function stepSpring(now) {
+      const totalDt = Math.min(0.064, Math.max(0.004, (now - lastTs) / 1000));
+      lastTs = now;
+      const steps = totalDt > 0.022 ? 2 : 1;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 23 页 ===
+      const dt = totalDt / steps;
+      const k = scrubbing ? 560 : 420;
+      const d = scrubbing ? 32 : 25;
+      for (let i = 0; i < steps; i++) {
+        if (!expressive) {
+          const follow = 1 - Math.exp(-dt / 0.045);
+          x += (tx - x) * follow;
+          y += (ty - y) * follow;
+          w += (tw - w) * follow;
+          h += (th - h) * follow;
+          vx = vy = vw = vh = 0;
+          continue;
+        }
+        vx += (-k * (x - tx) - d * vx) * dt;
+        vy += (-k * (y - ty) - d * vy) * dt;
+        vw += (-k * (w - tw) - d * vw) * dt;
+        vh += (-k * (h - th) - d * vh) * dt;
+        x += vx * dt;
+        y += vy * dt;
+        w += vw * dt;
+        h += vh * dt;
+      }
+      paintThumb(x, y, Math.max(10, w), Math.max(10, h), vx);
+      const settled =
+        Math.abs(x - tx) < 0.18 && Math.abs(y - ty) < 0.18 &&
+        Math.abs(w - tw) < 0.18 && Math.abs(h - th) < 0.18 &&
+        Math.abs(vx) < 0.8 && Math.abs(vw) < 0.8;
+      if (settled && !scrubbing) {
+        x = tx; y = ty; w = tw; h = th;
+        vx = vy = vw = vh = 0;
+        paintThumb(x, y, w, h, 0);
+        thumb.classList.remove('is-gliding');
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(stepSpring);
+    }
+    function syncTarget({ instant = false } = {}) {
+      const btn = getActive();
+      const m = measureBtn(btn);
+      if (!m) {
+        thumb.style.opacity = '0';
+        return;
+      }
+      thumb.style.opacity = '1';
+      tx = m.x; ty = m.y; tw = m.w; th = m.h;
+      if (!initialized || instant || reduced.matches) {
+        initialized = true;
+        cancelAnimationFrame(raf);
+        raf = 0;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 24 页 ===
+        x = tx; y = ty; w = tw; h = th;
+        vx = vy = vw = vh = 0;
+        paintThumb(x, y, w, h, 0);
+        thumb.classList.remove('is-gliding');
+        return;
+      }
+      if (Math.abs(x - tx) > 0.5 || Math.abs(w - tw) > 0.5 || Math.abs(y - ty) > 0.5) {
+        thumb.classList.add('is-gliding');
+        if (!raf) {
+          lastTs = performance.now();
+          raf = requestAnimationFrame(stepSpring);
+        }
+      }
+    }
+    // Horizontal drag-scrub across buttons (iOS Liquid Glass segmented scrub)
+    container.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      const hitBtn = e.target.closest(itemSelector);
+      if (!hitBtn || !container.contains(hitBtn) || hitBtn.disabled) return;
+      activePointer = e.pointerId;
+      startX = e.clientX;
+      scrubbing = true;
+      scrubMoved = false;
+    });
+    container.addEventListener('pointermove', e => {
+      if (!scrubbing || e.pointerId !== activePointer) return;
+      if (!scrubMoved && Math.abs(e.clientX - startX) < 7) return;
+      const items = getItems();
+      if (items.length < 2) return;
+      if (!scrubMoved) {
+        scrubMoved = true;
+        container.dataset.wlScrubbing = 'true';
+        try { container.setPointerCapture(e.pointerId); } catch {}
+      }
+      const cRect = container.getBoundingClientRect();
+      const localX = e.clientX - cRect.left;
+      const first = items[0], last = items[items.length - 1];
+      const minX = first.offsetLeft;
+      const maxX = last.offsetLeft + last.offsetWidth;
+      // Find hovered button and allow subtle rubber-band overscroll at both ends
+      let hovered = items[0];
+      let bestDist = Infinity;
+      for (const item of items) {
+        const cx = item.offsetLeft + item.offsetWidth / 2;
+        const dist = Math.abs(localX - cx);
+        if (dist < bestDist) { bestDist = dist; hovered = item; }
+      }
+      const hw = hovered.offsetWidth;
+      let targetX = localX - hw / 2;
+      if (targetX < minX) {
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 25 页 ===
+        const over = minX - targetX;
+        targetX = minX - Math.min(8, over * 0.22);
+      } else if (targetX + hw > maxX) {
+        const over = targetX + hw - maxX;
+        targetX = maxX - hw + Math.min(8, over * 0.22);
+      }
+      tx = targetX;
+      ty = hovered.offsetTop;
+      tw = hw;
+      th = hovered.offsetHeight;
+      thumb.style.opacity = '1';
+      thumb.classList.add('is-gliding');
+      if (!raf) {
+        lastTs = performance.now();
+        raf = requestAnimationFrame(stepSpring);
+      }
+      if (hovered !== getActive() && !hovered.disabled) {
+        hovered.click();
+        const r = hovered.getBoundingClientRect();
+        spawnSeasonalBurst(r.left + r.width / 2, r.top + r.height / 2, currentSeasonName(hovered));
+      }
+    });
+    function endScrub(e) {
+      if (!scrubbing || (e && activePointer !== null && e.pointerId !== activePointer)) return;
+      const wasScrub = scrubMoved;
+      scrubbing = false;
+      scrubMoved = false;
+      activePointer = null;
+      delete container.dataset.wlScrubbing;
+      if (wasScrub) {
+        suppressClickUntil = performance.now() + 260;
+        syncTarget({ instant: false });
+      }
+    }
+    container.addEventListener('pointerup', endScrub);
+    container.addEventListener('pointercancel', endScrub);
+    container.addEventListener('click', e => {
+      if (e.isTrusted && performance.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    const mo = new MutationObserver(records => {
+      if (scrubMoved) return;
+      if (records.some(r => r.target !== thumb)) syncTarget({ instant: !initialized });
+    });
+    mo.observe(container, { subtree: true, attributes: true, attributeFilter: ['aria-pressed', 'aria-current', 'hidden']
+    const ro = new ResizeObserver(() => {
+      if (!scrubMoved) syncTarget({ instant: true });
+    });
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 26 页 ===
+    ro.observe(container);
+    requestAnimationFrame(() => syncTarget({ instant: true }));
+  }
+  enhanceLiquidSegmented($('westlake-nav'), {
+    itemSelector: 'button[data-westlake-nav]',
+    activeSelector: 'button[aria-current]',
+    variant: 'nav'
+  });
+  enhanceLiquidSegmented($('westlake-season-dock'), {
+    itemSelector: 'button[data-wl-season-quick]',
+    activeSelector: 'button[data-wl-season-quick][aria-pressed="true"]',
+    variant: 'season'
+  });
+  enhanceLiquidSegmented($('westlake-quick-chips'), {
+    itemSelector: 'button[data-wl-chip]',
+    activeSelector: 'button[data-wl-chip][aria-pressed="true"]',
+    variant: 'chip'
+  });
+  enhanceLiquidSegmented($('westlake-modes'), {
+    itemSelector: 'button',
+    activeSelector: 'button[aria-pressed="true"]',
+    variant: 'cta'
+  });
+  enhanceLiquidSegmented(document.querySelector('#westlake-scenes .westlake-solar-moments'), {
+    itemSelector: 'button',
+    activeSelector: 'button[aria-pressed="true"]',
+    variant: 'scene'
+  });
+  enhanceLiquidSegmented(document.querySelector('#westlake-scenes .westlake-season-row'), {
+    itemSelector: 'button',
+    activeSelector: 'button[aria-pressed="true"]',
+    variant: 'scene-soft'
+  });
+  for (const row of document.querySelectorAll('#westlake-scenes fieldset > div')) {
+    enhanceLiquidSegmented(row, {
+      itemSelector: 'button',
+      activeSelector: 'button[aria-pressed="true"]',
+      variant: 'scene'
+    });
+  }
+  return {
+    ready() {
+      finish();
+      if (onHome() && !reduced.matches) {
+        frameEntrance(innerWidth < 600 ? 750 : 1050);
+      }
+    }
+  };
+}
+import * as THREE from 'three';
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 27 页 ===
+import { createTripNetwork } from './atlas-trip-network.js';
+import { distanceKm, hangzhouClock, solarPosition, solarTimes, timeLabel } from './atlas-checkin-timing.js';
+import { arrivalClock, boatApproach, exploreLightscape, inspectLightscape, lakeCenter, lightscapeDestinations, nextLight
+import { photosForCheckin } from './atlas-photos.js';
+import { recentCheckinPhotos } from './atlas-checkin-photos.js';
+import { createPlaceGallery } from './atlas-gallery.js';
+import { checkinMatcher, createCheckinDirectory, emptyCheckinFilters } from './atlas-checkin-directory.js';
+import { lightscapeShareUrl, readLightscapeSession, saveLightscapeSession } from './atlas-lightscape-session.js';
+import { checkinDirections, checkinScope } from './atlas-checkin-scope.js';
+import { createMapNavigation } from './atlas-map-navigation.js';
+import { createOriginSearch, withinOriginBounds } from './atlas-origin-search.js';
+import { checkinEvidence, evidenceLabel, resolveContextSlots } from './atlas-visual-evidence.js';
+import { createSceneThumb, watchSceneThumbs } from './atlas-visual-thumbs.js';
+import { seasonContextLabel } from './atlas-checkin-seasons.js';
+const origins = {
+  south:[120.1443406, 30.2311307], north:[120.13366, 30.25467],
+  west:[120.1397001, 30.2309416], east:[120.157497, 30.253111],
+  'broken-bridge':[120.1470303,30.2609008], 'changqiao-xiying':[120.1501051,30.2356583],
+  'guozhuang-garden':[120.1275924,30.245895]
+};
+const forecastURL = 'https://api.open-meteo.com/v1/forecast?latitude=30.248&longitude=120.142&hourly=precipitation_proba
+const distanceLabel = distance => distance >= 1000 ? (distance / 1000).toFixed(1) + ' 公里' : Math.round(distance) + ' 米';
+const distanceBand = metres => metres <= 1000 ? 'near' : metres <= 3000 ? 'middle' : 'far';
+const modeNames = { auto:'自动推荐', walk:'步行', bike:'骑行' };
+const routeMode = route => route.mode === 'bike' && route.legs.some(leg => leg.mode === 'walk') ? '骑行＋步行' : modeNames[ro
+function routeCoverage(scene) {
+  const palette = { sweep:{ value:0 }, mint:{ value:new THREE.Color('#2f9277') }, edge:{ value:new THREE.Color('#e8bf71'
+  const ink = new THREE.ShaderMaterial({
+    depthWrite:false, transparent:true, uniforms:palette,
+    vertexShader:`
+      attribute float minute;
+      varying float cost;
+      void main() {
+        cost = minute;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader:`
+      uniform float sweep;
+      uniform vec3 mint;
+      uniform vec3 edge;
+      varying float cost;
+      void main() {
+        if(cost > sweep) discard;
+        float nearFront = (1.0 - smoothstep(.15, 1.9, sweep - cost));
+        gl_FragColor = vec4(mix(mint, edge, nearFront), .46 + .31 * nearFront);
+        #include <colorspace_fragment>
+      }`
+  });
+  const coverage = new THREE.LineSegments(new THREE.BufferGeometry(), ink);
+  coverage.renderOrder = 3;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 28 页 ===
+  const routeInk = new THREE.MeshBasicMaterial({ color:0xffd895, depthWrite:false, toneMapped:false });
+  const path = new THREE.Mesh(new THREE.BufferGeometry(), routeInk);
+  path.renderOrder = 5;
+  const bike = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
+    color:0x9fdfdf, depthWrite:false, toneMapped:false
+  }));
+  bike.renderOrder = 6;
+  const casingInk = new THREE.MeshBasicMaterial({ color:0x493520, depthWrite:false, toneMapped:false });
+  const casing = new THREE.Mesh(new THREE.BufferGeometry(), casingInk);
+  casing.renderOrder = 4;
+  const group = new THREE.Group();
+  group.name = 'Lightscape_Walking_Range';
+  group.add(coverage, casing, path, bike);
+  group.visible = false;
+  scene.add(group);
+  return { palette, coverage, path, bike, casing, group };
+}
+export function createLightscape({ stage, scene, camera, project, heightAt, load, loadRoutes, light, enter, exit, frame,
+  const $ = key => document.getElementById('lightscape-' + key);
+  const clock = $('time'), exactClock = $('clock'), date = $('date'), popup = $('dock'), origin = $('origin');
+  const pickButton = $('origin-pick');
+  const photoCard = $('photo');
+  const grip = $('grip');
+  const entryButtons = [$('open'), $('map-entry')];
+  const homeStatus = document.getElementById('nearby-home-status');
+  const searchSubmit = $('search-submit');
+  const quickSubmit = $('quick-submit');
+  const guided = Boolean(searchSubmit);
+  const cataloguePins = $('catalogue-pins');
+  const distanceLegend = $('distance-legend'), positionHint = $('position-hint'), spotNav = $('spot-nav');
+  const photoToggle = $('photo-toggle'), photoMissing = $('photo-missing');
+  const visualWindow = document.getElementById('westlake-spot-window');
+  const featured = document.getElementById('westlake-feature');
+  const description = document.getElementById('westlake-spot-description');
+  const walkMinutesField = document.getElementById('westlake-walk-minutes');
+  const westlakeV3 = document.body.classList.contains('westlake-v3');
+  const originPillText = document.getElementById('westlake-origin-pill-text');
+  const nowContext = document.getElementById('westlake-now-context');
+  const quickChips = document.getElementById('westlake-quick-chips');
+  const allCount = document.getElementById('westlake-all-count');
+  const seasonDock = document.getElementById('westlake-season-dock');
+  const walkLimit = document.getElementById('westlake-walk-limit');
+  const rangeHome = $('range-control')?.parentElement;
+  const isPlacePhoto = photo => photo.imageType === 'A' || photo.imageType === 'B';
+  let walkMinutes = 0;
+  let modeBeforeWalkLimit;
+  let quickFilter = westlakeV3 ? 'real' : 'all';
+  let photoSceneOverride = '';
+  const photoContext = () => ({
+    minute: Number(clock?.value ?? 780),
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 29 页 ===
+    date: date?.value || '',
+    scene: photoSceneOverride || document.body.dataset.scene || ''
+  });
+  const checkedPhotos = makePreview ? (feature, ctx) => checkinEvidence(feature, ctx ?? photoContext()) : recentCheckinP
+  let previewRequest;
+  const mapRange = $('map-range');
+  const distanceSlider = $('distance-slider'), modeSelect = $('mode-select'), more = $('more');
+  const basisSelect = $('distance-basis-setting'), directionSelect = $('direction'), quickDirection = $('direction-quick
+  const exploreOptions = $('explore-options');
+  const pages = document.getElementById('westlake-result-pages');
+  const clusterLayer = document.getElementById('westlake-pin-clusters');
+  const clusterButtons = [];
+  const pagePrev = document.getElementById('westlake-page-prev'), pageNext = document.getElementById('westlake-page-next
+  const routeMin = document.getElementById('westlake-route-min');
+  const routeDistance = document.getElementById('westlake-route-distance');
+  const pageSize = 24;
+  let resultPage = 0;
+  const mobileResults = document.getElementById('checkin-results-scroll');
+  const refineSettings = $('refine-settings');
+  const originMarker = $('origin-marker'), originLabel = $('origin-label'), recenter = $('recenter');
+  const navigate = createMapNavigation($('navigation-dialog'));
+  const catalogueData = document.querySelector('meta[name="atlas-checkin-data"]')?.content ?? 'checkin-spots.json';
+  const gallery = createPlaceGallery(photoCard, {
+    compact:true, preloadFull:!guided || (westlakeV3 && !navigator.connection?.saveData), loadOnSelect:guided
+  });
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const phone = matchMedia('(max-width: 959px)');
+  if (distanceLegend) distanceLegend.open = !phone.matches;
+  const resultsScroller = () => (westlakeV3 || phone.matches) && mobileResults ? mobileResults : exploreOptions;
+  if (walkLimit) {
+    nowContext.after($('time-guide'));
+    positionHint.addEventListener('click', () => {
+      if (recommendation?.spot && !settingsOpen && !routeOpen) selectSpot(recommendation.spot.id, {focus:true});
+    });
+    for (const action of popup.querySelectorAll('.checkin-origin-actions button')) {
+      const text = document.createElement('span');
+      text.textContent = action.getAttribute('aria-label');
+      action.append(text);
+    }
+    $('time-guide-action').setAttribute('aria-describedby', 'lightscape-time-guide-note');
+    $('explore-list').title = '打开附近机位目录';
+    $('explore-list').setAttribute('aria-label','打开附近机位目录');
+    grip.setAttribute('aria-controls','checkin-results-scroll lightscape-spot-body lightscape-photo');
+  }
+  const display = routeCoverage(scene);
+  const point = new THREE.Vector3();
+  let active = false, bounds, loadRequest, network, spots, reach, recommendation, sweep = null, forecast, forecastJob;
+  let budget = 30, island = false, routeOpen = false, locate, routeKey = '', viewUpdate = 0;
+  let originPicking = false, mapOrigin;
+  let triggers = null, originPoint = null, targetPoint = null, lastReach = null;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 30 页 ===
+  let inspectedId = null, fromDirectory = false, collectionRequest, networkFailed = false, lastDate, photoSpot;
+  let choiceEntries = [], choiceKey = '', exploreSelected, nextSearch, nextSpot, settingsOpen = false;
+  let mapFilters = emptyCheckinFilters, onlyFit = false, plansById = new Map(), serializedSession;
+  let walkEndPoint = null, departureSpot = null;
+  let sheetMotion, sheetTarget, sheetDrag, draggedGrip = false;
+  let pendingEntry = null;
+  let startupFailed = false;
+  let range = 2, mode = 'auto', hasSearch = !guided, searchOrigin, restoreRoute = false;
+  let distanceBasis = 'direct', direction = 'all', timeAuto = true;
+  let catalogueMode = false, catalogueEntries = [], catalogueMatches = [], catalogueRadius = 0, previousSelection;
+  let browsingOrder, nearbyScroll = 0, hintUntil = 0;
+  const frameRange = () => guided ? range * 1000 / 70 : budget;
+  const rangeSummary = () => guided ? (distanceBasis === 'direct' ? '直线 ' : '路线 ') + range + ' 公里内 · ' + modeNames[mode]
+    + (direction === 'all' ? '' : ' · ' + checkinDirections[direction] + '方向')
+    + (walkMinutes ? ' · ' + walkMinutes + ' 分钟内' : '') : budget + ' 分钟步行圈';
+  const inDirectRange = () => guided && distanceBasis === 'direct';
+  const nearbyScope = (spot, here) => guided ? checkinScope(spot, here, range, distanceBasis, direction) : 0;
+  function loadCollection() {
+    collectionRequest ??= load(catalogueData).then(collection => {
+      spots = lightscapeDestinations(collection.features);
+      if (catalogueMode) {
+        showCataloguePins();
+        updateRecommendation();
+      } else if (inDirectRange() && hasSearch && !network) {
+        $('panel-status').hidden = true;
+        updateRecommendation();
+      }
+      return collection;
+    }).catch(error => {
+      collectionRequest = null;
+      throw error;
+    });
+    return collectionRequest;
+  }
+  const directory = createCheckinDirectory(loadCollection, (id, scope, resultIds) => {
+    if (cataloguePins && scope === 'all') enterCatalogue();
+    else if (catalogueMode) leaveCatalogue(false);
+    browsingOrder = resultIds;
+    selectSpot(id, { fromList:true, focus:true });
+  }, () => ({
+    origin:currentOrigin(), originName:origin.selectedOptions[0]?.textContent, budget, onlyFit, ready:Boolean(network), 
+    rangeSummary:rangeSummary(), range, catalogueRadius, guided, hasSearch, coverFor:guided ? feature => checkedPhotos(f
+    directRange:inDirectRange(),
+    nearbyPlans:guided ? plansById : null,
+    planFor(id) {
+      const spot = spots?.find(item => item.id === id);
+      return plansById.get(id) ?? (date.value && inspectLightscape(spot, reach, date.value, Number(clock.value), forecas
+    }
+  }), applyMapFilters, {
+    changeRange(value, scope) {
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 31 页 ===
+/* ==========================================================================
+   V3.8 Apple-Style Dynamic Expandable + Elastic Rubber-Band Sliders
+   Applies to #lightscape-distance-slider (搜索范围) & #westlake-solar-time (光景时轴)
+   ========================================================================== */
+.westlake-v3.atlas-checkin .wl-elastic-slider {
+  --wl-p: 25%;
+  --wl-p-num: .25;
+  --wl-track-h: 8px;
+  --wl-thumb-w: 22px;
+  --wl-thumb-h: 17px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  max-height: 36px;
+  padding-inline: 22px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  overflow: visible;
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider[data-slider-for="westlake-solar-time"] {
+  grid-column: 1 / -1;
+  display: flex;
+}
+@media (max-width: 959px) {
+  .westlake-v3.atlas-checkin .wl-elastic-slider[data-slider-for="lightscape-distance-slider"] {
+    grid-area: 1 / 2;
+    padding-inline: 18px;
+  }
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider[data-dragging="true"] {
+  --wl-track-h: 14px;
+  --wl-thumb-w: 28px;
+  --wl-thumb-h: 21px;
+  cursor: grabbing;
+}
+.westlake-v3.atlas-checkin #westlake-solar-note {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 1.5em;
+}
+.westlake-v3.atlas-checkin #lightscape-distance-value,
+.westlake-v3.atlas-checkin #westlake-solar-readout {
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 32 页 ===
+  transform-origin: right center;
+  line-height: 1.3;
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.westlake-v3.atlas-checkin .wl-elastic-track {
+  position: relative;
+  width: 100%;
+  height: var(--wl-track-h);
+  border-radius: var(--wl-r-pill);
+  background: var(--wl-btn-sec-bg, var(--wl-secondary));
+  border: 1px solid var(--wl-btn-sec-border, var(--wl-border));
+  box-shadow:
+    inset 0 1.5px 3px rgb(16 24 16 / 12%),
+    0 1px 0 rgb(255 255 255 / 45%);
+  overflow: hidden;
+  will-change: transform, height;
+  transition:
+    height .34s cubic-bezier(.22, 1.42, .36, 1),
+    background-color .3s var(--wl-ease),
+    border-color .3s var(--wl-ease),
+    box-shadow .3s var(--wl-ease);
+}
+.westlake-v3.atlas-checkin[data-ui-theme="dark"] .wl-elastic-track {
+  box-shadow:
+    inset 0 1.5px 4px rgb(0 0 0 / 42%),
+    0 1px 0 rgb(255 255 255 / 12%);
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider[data-dragging="true"] .wl-elastic-track {
+  border-color: var(--wl-btn-sec-border-hover, var(--wl-border));
+  box-shadow:
+    inset 0 2px 4px rgb(16 24 16 / 14%),
+    0 4px 16px var(--wl-season-shadow-main, rgb(16 24 16 / 12%));
+}
+.westlake-v3.atlas-checkin .wl-elastic-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--wl-p);
+  border-radius: var(--wl-r-pill);
+  background: var(--wl-btn-cta-bg, var(--wl-primary));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 32%);
+  will-change: width;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 33 页 ===
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider[data-smooth] .wl-elastic-fill {
+  transition: width .32s cubic-bezier(.22, 1.28, .36, 1);
+}
+/* Apple Liquid Glass Capsule Thumb */
+.westlake-v3.atlas-checkin .wl-elastic-thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(22px + (100% - 44px) * var(--wl-p-num, .25));
+  width: var(--wl-thumb-w);
+  height: var(--wl-thumb-h);
+  border-radius: var(--wl-r-pill);
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 98%) 0%, rgb(255 255 255 / 84%) 62%, rgb(235 242 250 / 74%) 100
+  border: 1.25px solid var(--wl-btn-active-border, rgb(20 27 20 / 18%));
+  box-shadow:
+    0 3px 10px rgb(16 24 16 / 20%),
+    0 1px 2px rgb(16 24 16 / 12%),
+    inset 0 1.5px 1px rgb(255 255 255 / 95%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+  transform:
+    translate3d(calc(-50% + var(--wl-thumb-shift, 0px)), -50%, 0)
+    scaleX(calc(var(--wl-thumb-stretch, 1) + var(--wl-thumb-vel, 0)))
+    scaleY(calc(1 - var(--wl-thumb-vel, 0) * .35));
+  pointer-events: none;
+  z-index: 2;
+  will-change: left, transform, width, height;
+  transition:
+    width .34s cubic-bezier(.22, 1.45, .36, 1),
+    height .34s cubic-bezier(.22, 1.45, .36, 1),
+    box-shadow .28s var(--wl-ease),
+    background .28s var(--wl-ease),
+    border-color .28s var(--wl-ease);
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider[data-smooth] .wl-elastic-thumb {
+  transition:
+    left .32s cubic-bezier(.22, 1.28, .36, 1),
+    width .34s cubic-bezier(.22, 1.45, .36, 1),
+    height .34s cubic-bezier(.22, 1.45, .36, 1),
+    box-shadow .28s var(--wl-ease),
+    background .28s var(--wl-ease),
+    border-color .28s var(--wl-ease);
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider[data-dragging="true"] .wl-elastic-thumb {
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 86%) 0%, rgb(255 255 255 / 46%) 60%, rgb(255 255 255 / 26%) 100
+  border-color: rgb(255 255 255 / 92%);
+  box-shadow:
+    0 6px 20px var(--wl-season-shadow-main, rgb(16 24 16 / 26%)),
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 34 页 ===
+    0 0 0 1px var(--wl-btn-active-border, rgb(20 27 20 / 20%)),
+    inset 0 2px 3px rgb(255 255 255 / 96%),
+    inset 0 -2px 4px rgb(16 24 16 / 10%);
+}
+.westlake-v3.atlas-checkin[data-ui-theme="dark"] .wl-elastic-thumb {
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 96%) 0%, rgb(235 244 252 / 86%) 65%, rgb(206 222 238 / 74%) 100
+  border-color: rgb(255 255 255 / 78%);
+  box-shadow:
+    0 4px 14px rgb(0 0 0 / 48%),
+    inset 0 1.5px 1px rgb(255 255 255 / 96%);
+}
+.westlake-v3.atlas-checkin[data-ui-theme="dark"] .wl-elastic-slider[data-dragging="true"] .wl-elastic-thumb {
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 76%) 0%, rgb(255 255 255 / 34%) 62%, rgb(255 255 255 / 18%) 100
+  border-color: rgb(255 255 255 / 90%);
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 56%),
+    0 0 0 1px var(--wl-btn-active-border, rgb(255 255 255 / 45%)),
+    inset 0 2px 3px rgb(255 255 255 / 90%);
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider:has(input:focus-visible) .wl-elastic-thumb {
+  outline: 2.5px solid var(--wl-focus);
+  outline-offset: 2px;
+}
+/* Interactive readout & scale ticks response */
+.westlake-v3.atlas-checkin :is(#lightscape-distance-value, #westlake-solar-readout) {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  transition: transform .26s cubic-bezier(.22, 1.4, .36, 1), color .26s var(--wl-ease);
+}
+.westlake-v3.atlas-checkin :is(#lightscape-distance-value, #westlake-solar-readout)[data-slider-active="true"] {
+  color: var(--wl-btn-active-border, var(--wl-primary));
+  transform: scale(1.08);
+}
+.westlake-v3.atlas-checkin .checkin-distance-scale {
+  padding-inline: 19px;
+}
+@media (max-width: 959px) {
+  .westlake-v3.atlas-checkin .wl-elastic-slider[data-slider-for="lightscape-distance-slider"] .wl-elastic-thumb {
+    left: calc(18px + (100% - 36px) * var(--wl-p-num, .25));
+  }
+}
+.westlake-v3.atlas-checkin .checkin-distance-scale span {
+  display: inline-block;
+  transition: transform .24s cubic-bezier(.22, 1.45, .36, 1), color .24s var(--wl-ease), font-weight .2s;
+}
+.westlake-v3.atlas-checkin .checkin-distance-scale span[data-active] {
+  color: var(--wl-btn-active-border, var(--wl-text));
+  font-weight: 700;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 35 页 ===
+  transform: scale(1.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .westlake-v3.atlas-checkin .wl-elastic-track,
+  .westlake-v3.atlas-checkin .wl-elastic-fill,
+  .westlake-v3.atlas-checkin .wl-elastic-thumb { transition: none !important; }
+}
+/* Nearby: keep the tools stable, with a single row of collection tabs. */
+.westlake-v3.atlas-checkin #westlake-season-dock #westlake-return-now[hidden] { display:none; }
+.westlake-v3.atlas-checkin #westlake-season-dock #westlake-return-now {
+  color:var(--wl-btn-cta-ink); background:var(--wl-btn-cta-bg);
+}
+.westlake-v3.atlas-checkin #stage:has(#lightscape-dock:is([data-settings-open],[data-route-open])) #westlake-season-dock
+.westlake-v3.atlas-checkin #stage:has(#westlake-scenes:not([hidden])) #westlake-season-toast {
+  visibility:hidden;
+}
+.westlake-v3.atlas-checkin #lightscape-dock[data-settings-open] .lightscape-spot { display:none; }
+.westlake-v3.atlas-checkin[data-westlake-screen="trip"] #westlake-season-dock { display:none; }
+.westlake-v3.atlas-checkin.lightscape-mode #stage:has(#lightscape-dock[data-catalogue]) #lightscape-heading {
+  top:calc(68px + env(safe-area-inset-top)); z-index:4;
+}
+.westlake-v3.atlas-checkin #lightscape-heading .lightscape-context:has(#lightscape-catalogue-back:not([hidden])) {
+  pointer-events:auto; padding:2px; gap:4px; border-radius:var(--wl-r-pill);
+  background:var(--wl-glass-heavy); box-shadow:var(--wl-glass-depth);
+}
+.westlake-v3.atlas-checkin #lightscape-heading .lightscape-context:has(#lightscape-catalogue-back:not([hidden])) #lights
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+}
+.westlake-v3.atlas-checkin #lightscape-heading #lightscape-catalogue-back {
+  min-height:44px; padding-inline:14px; font-size:.84rem; color:var(--wl-btn-sec-ink); background:transparent;
+}
+.westlake-v3.atlas-checkin #lightscape-heading #lightscape-catalogue-back::before {
+  content:''; display:inline-block; width:7px; height:7px; margin-right:6px;
+  border:solid currentColor; border-width:0 0 1.5px 1.5px; transform:rotate(45deg); vertical-align:1px;
+}
+.westlake-v3.atlas-checkin.lightscape-mode #stage:has(#lightscape-dock[data-catalogue]) #lightscape-map-controls {
+  inset:calc(68px + env(safe-area-inset-top)) var(--checkin-inset-end) auto auto;
+}
+.westlake-v3.atlas-checkin #lightscape-dock[data-catalogue]:has(#lightscape-share[hidden]) #lightscape-spot-body {
+  padding-block:12px 4px;
+}
+.westlake-v3.atlas-checkin #lightscape-dock[data-catalogue]:has(#lightscape-share[hidden]) {
+  min-height:112px;
+}
+.westlake-v3.atlas-checkin #lightscape-dock[data-catalogue]:has(#lightscape-share[hidden]) #lightscape-spot-body {
+  min-height:100px;
+}
+.westlake-v3.atlas-checkin #lightscape-dock[data-catalogue]:has(#lightscape-share[hidden]) #lightscape-condition {
+  font-size:.8rem; line-height:1.5; font-weight:450;
+}
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 36 页 ===
+.westlake-v3.atlas-checkin[data-season][data-ui-theme="dark"] #westlake-season-dock #westlake-return-now {
+  color:var(--wl-btn-cta-ink);
+}
+.westlake-v3.atlas-checkin #lightscape-dock[data-catalogue]:has(#lightscape-share[hidden]) #lightscape-spot-title {
+  font-size:1.2rem;
+}
+.westlake-v3.atlas-checkin #lightscape-dock #westlake-quick-chips {
+  padding:4px 0; gap:4px; border-bottom:1px solid var(--wl-border);
+}
+.westlake-v3.atlas-checkin #lightscape-dock #westlake-quick-chips button[data-wl-chip] {
+  background:none; border:0; box-shadow:none; color:var(--wl-muted);
+  padding:0 11px; font-size:.9rem; font-weight:500; border-radius:8px;
+}
+.westlake-v3.atlas-checkin #lightscape-dock #westlake-quick-chips button[aria-pressed=true] {
+  color:var(--wl-text); font-weight:750;
+}
+.westlake-v3 #westlake-all-count { font-size:.75rem; font-variant-numeric:tabular-nums; }
+.westlake-v3.atlas-checkin #lightscape-dock #westlake-quick-chips button[aria-pressed=true]::after {
+  content:''; display:block; position:absolute; inset:auto 24% -5px; height:3px;
+  background:var(--wl-btn-active-border); border-radius:4px;
+}
+@media (hover:hover) {
+  .westlake-v3.atlas-checkin #lightscape-dock #westlake-quick-chips button[data-wl-chip]:hover {
+    background:var(--wl-btn-sec-hover);
+  }
+}
+@media (max-width:959px) {
+  .westlake-v3.atlas-checkin.lightscape-mode #stage:has(#lightscape-dock[data-catalogue]) footer {
+    top:calc(122px + env(safe-area-inset-top)); left:var(--checkin-inset-start); right:auto;
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock:not([data-catalogue]) #lightscape-spot-nav {
+    grid-template-columns:44px 58px 44px; width:154px; height:44px; max-height:44px; min-height:44px;
+  }
+  .westlake-v3.atlas-checkin :is(#lightscape-prev-spot,#lightscape-next-spot,#lightscape-share,#westlake-scenes-close) {
+    width:44px; height:44px;
+  }
+  .westlake-v3.atlas-checkin #westlake-scenes .westlake-season-row button,
+  .westlake-v3.atlas-checkin #lightscape-dock #lightscape-detail-toggle[aria-expanded=true],
+  .westlake-v3.atlas-checkin #lightscape-dock #checkin-early-back {
+    min-height:44px;
+  }
+  .westlake-v3.atlas-checkin #westlake-now-banner :is(#lightscape-time-guide-action,#lightscape-only-fit) {
+    position:relative;
+  }
+  .westlake-v3.atlas-checkin #westlake-now-banner :is(#lightscape-time-guide-action,#lightscape-only-fit)::before {
+    content:''; position:absolute; inset:-6px 0;
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-spot-collapsed] :is(#lightscape-refine-settings,#lightscape-explore-l
+  .westlake-v3.atlas-checkin #lightscape-range-control,
+  .westlake-v3.atlas-checkin .wl-walk-limit {
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 37 页 ===
+    min-width:44px; height:44px; min-height:44px; line-height:normal;
+  }
+  .westlake-v3.atlas-checkin #lightscape-range-control #lightscape-map-range,
+  .westlake-v3.atlas-checkin #lightscape-dock #westlake-walk-limit {
+    min-width:44px; height:42px; min-height:42px; padding-block:11px; line-height:20px;
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock[data-spot-collapsed] :is(#lightscape-refine-settings,#lightscape-explore-l
+    padding-inline:9px;
+  }
+  .westlake-v3.atlas-checkin #lightscape-dock #westlake-quick-chips button[data-wl-chip] { padding-inline:8px; }
+  .westlake-v3.atlas-checkin #westlake-feature > span { padding:12px 46px 12px 14px; }
+  .westlake-v3.atlas-checkin #westlake-feature small { top:9px; left:11px; }
+  .westlake-v3.atlas-checkin #westlake-feature strong { font-size:1.25rem; }
+}
+@media (max-width:420px) {
+  .westlake-v3.atlas-checkin > header #westlake-time-pill[data-preview-date] {
+    flex-direction:column; justify-content:center; gap:0; padding-inline:12px; line-height:1.2;
+  }
+  .westlake-v3.atlas-checkin #westlake-time-pill[data-preview-date] svg { display:none; }
+  .westlake-v3.atlas-checkin #westlake-time-pill[data-preview-date] .westlake-time-pill-tag {
+    display:inline; font-size:.69rem; font-weight:500;
+  }
+}
+@media (max-width:359px) {
+  .westlake-v3.atlas-checkin .wl-walk-limit svg { display:none; }
+  .westlake-v3.atlas-checkin #lightscape-dock #westlake-walk-limit { padding-left:5px; }
+  .westlake-v3.atlas-checkin > header #westlake-origin-pill { padding-inline:6px; gap:3px; }
+  .westlake-v3.atlas-checkin > header #westlake-origin-pill svg { display:none; }
+  .westlake-v3.atlas-checkin #lightscape-dock #westlake-quick-chips { gap:2px; }
+  .westlake-v3.atlas-checkin #lightscape-dock #westlake-quick-chips button[data-wl-chip] { padding-inline:6px; }
+}
+@media (max-width:599px) and (max-height:730px), (min-width:600px) and (max-width:959px) and (max-height:520px) {
+  .westlake-v3 #westlake-feature { aspect-ratio:2.75; min-height:99px; }
+  .westlake-v3.atlas-checkin #westlake-feature > span { padding:8px 44px 8px 12px; gap:2px; }
+  .westlake-v3.atlas-checkin #westlake-feature strong { font-size:1.125rem; }
+  .westlake-v3.atlas-checkin #westlake-feature small { padding:3px 7px; }
+  .westlake-v3.atlas-checkin #westlake-now-context span:first-child,
+  .westlake-v3.atlas-checkin #westlake-now-context span + span::before { display:none; }
+}
+@media (min-width:600px) and (max-width:959px) and (max-height:520px) {
+  .westlake-v3.atlas-checkin.lightscape-mode #westlake-season-dock {
+    left:calc(clamp(302px,45%,356px) + var(--checkin-inset-start) + 12px);
+  }
+  .westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock[data-searched][data-spot-collapsed]:not([data-settings-ope
+    max-height:calc(100% - 80px - var(--wl-nav-reserve) - env(safe-area-inset-top));
+  }
+  .westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock[data-v3-drag-list][data-searched][data-spot-collapsed] {
+    max-height:calc(100% - 80px - var(--wl-nav-reserve) - env(safe-area-inset-top));
+  }
+}
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 38 页 ===
+@media (min-width:600px) and (max-width:679px) and (max-height:520px) {
+  .westlake-v3.atlas-checkin.lightscape-mode #westlake-season-dock { display:none; }
+}
+/* Native <select> / <option> / <optgroup> & date/time/search inputs contrast guard
+   (Prevents Windows Chromium/Edge white-on-white invisible dropdown popups in dark/night mode) */
+.westlake-v3.atlas-checkin :is(select, input, textarea, dialog) {
+  color-scheme: light;
+}
+.westlake-v3.atlas-checkin select option,
+.westlake-v3.atlas-checkin select optgroup {
+  background-color: #ffffff;
+  color: #141b14;
+}
+.westlake-v3.atlas-checkin[data-ui-theme=dark] :is(select, input, textarea, dialog) {
+  color-scheme: dark;
+}
+.westlake-v3.atlas-checkin[data-ui-theme=dark] select option,
+.westlake-v3.atlas-checkin[data-ui-theme=dark] select optgroup {
+  background-color: #18212b;
+  color: #f4f6f3;
+}
+.westlake-v3.atlas-checkin[data-season="spring"][data-ui-theme=dark] select option,
+.westlake-v3.atlas-checkin[data-season="spring"][data-ui-theme=dark] select optgroup {
+  background-color: #281620;
+  color: #fff3f7;
+}
+.westlake-v3.atlas-checkin[data-season="summer"][data-ui-theme=dark] select option,
+.westlake-v3.atlas-checkin[data-season="summer"][data-ui-theme=dark] select optgroup {
+  background-color: #13251c;
+  color: #eefbf3;
+}
+.westlake-v3.atlas-checkin[data-season="autumn"][data-ui-theme=dark] select option,
+.westlake-v3.atlas-checkin[data-season="autumn"][data-ui-theme=dark] select optgroup {
+  background-color: #261b12;
+  color: #fff5ea;
+}
+.westlake-v3.atlas-checkin[data-season="winter"][data-ui-theme=dark] select option,
+.westlake-v3.atlas-checkin[data-season="winter"][data-ui-theme=dark] select optgroup {
+  background-color: #162230;
+  color: #eef6ff;
+}
+.westlake-v3.atlas-checkin[data-ui-theme=dark] :is(#lightscape-date, #lightscape-clock) {
+  background-color: var(--wl-secondary);
+  color: var(--wl-text);
+  border-color: var(--wl-border);
+}
+.westlake-v3.atlas-checkin :is(input, textarea)::placeholder {
+  color: var(--wl-muted);
+  opacity: 0.92;
+}
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 39 页 ===
+/* Smooth fade when map destination/origin marker is occluded by bottom-left panels */
+.westlake-v3.atlas-checkin :is(#lightscape-destination-marker, #lightscape-origin-marker) {
+  transition: opacity 180ms ease;
+}
+.westlake-v3.atlas-checkin :is(#lightscape-destination-marker, #lightscape-origin-marker)[data-occluded="true"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* ==========================================================================
+   LIQUID-GLASS KINETIC BUTTONS & 4-SEASON CLICK MICRO-PARTICLES
+   ========================================================================== */
+.wl-tactile-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+  contain: strict;
+}
+.wl-fx-pulse {
+  position: absolute;
+  left: var(--tx, 50%);
+  top: var(--ty, 50%);
+  width: 66px;
+  height: 66px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* Winter: crystalline frost starburst + icy-rimmed snow puffs & diamond crystals */
+.wl-fx-pulse--winter {
+  border: 1.8px solid rgba(214, 244, 255, 0.96);
+  background: radial-gradient(circle, rgba(235, 251, 255, 0.78) 0%, rgba(128, 196, 242, 0.34) 46%, transparent 74%);
+  box-shadow: 0 0 20px rgba(132, 208, 255, 0.80), 0 0 4px rgba(24, 66, 108, 0.42), inset 0 0 14px rgba(255, 255, 255, 0.
+  animation: wl-winter-ring 780ms cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+}
+.wl-fx-pulse--winter::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1.4px dashed rgba(212, 242, 255, 0.82);
+  animation: wl-winter-spin 780ms ease-out forwards;
+}
+.wl-fx-pulse--winter i {
+  position: absolute;
+  left: 33px;
+  top: 30px;
+  width: var(--sz, 3.6px);
+  height: var(--sz, 3.6px);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 40 页 ===
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 2px rgba(26, 72, 114, 0.52), 0 0 8px rgba(142, 212, 255, 0.96), 0 0 12px rgba(255, 255, 255, 0.9);
+  animation: wl-snow-burst 880ms cubic-bezier(0.16, 0.78, 0.3, 1) var(--dl, 0ms) forwards;
+}
+.wl-fx-pulse--winter i.is-crystal {
+  border-radius: 1px;
+  width: calc(var(--sz, 3.6px) * 1.32);
+  height: calc(var(--sz, 3.6px) * 1.32);
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #ffffff 15%, #9ad8ff 100%);
+}
+/* Spring: double morning-dew ring + refractive droplet splash */
+.wl-fx-pulse--spring {
+  border: 1.8px solid rgba(252, 212, 226, 0.96);
+  background: radial-gradient(circle, rgba(255, 232, 240, 0.68) 0%, rgba(232, 152, 182, 0.28) 48%, transparent 72%);
+  box-shadow: 0 0 0 5px rgba(244, 176, 202, 0.34), 0 0 20px rgba(246, 184, 208, 0.62);
+  animation: wl-pulse-expand 740ms cubic-bezier(0.16, 0.88, 0.3, 1) forwards;
+}
+.wl-fx-pulse--spring i {
+  position: absolute;
+  left: 33px;
+  top: 33px;
+  width: var(--sz, 4.4px);
+  height: var(--sz, 4.4px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, #ffffff 0%, #ffe2ec 54%, #c9688d 100%);
+  box-shadow: 0 0 3px rgba(120, 38, 70, 0.38), 0 0 7px rgba(255, 214, 228, 0.92);
+  animation: wl-dew-splash 780ms cubic-bezier(0.16, 0.82, 0.28, 1) var(--dl, 0ms) forwards;
+}
+/* Summer: triple concentric liquid water-film ripple */
+.wl-fx-pulse--summer {
+  border: 1.8px solid rgba(196, 255, 234, 0.98);
+  box-shadow:
+    0 0 0 6px rgba(112, 238, 196, 0.34),
+    0 0 0 12px rgba(72, 216, 178, 0.18),
+    inset 0 0 14px rgba(226, 255, 244, 0.82);
+  animation: wl-summer-ripple 780ms cubic-bezier(0.16, 0.84, 0.3, 1) forwards;
+}
+.wl-fx-pulse--summer::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 1.4px solid rgba(214, 255, 242, 0.86);
+  animation: wl-summer-ripple 780ms cubic-bezier(0.16, 0.84, 0.3, 1) 100ms forwards;
+}
+/* Autumn: sunlit amber flare + drifting golden ginkgo sparks */
+.wl-fx-pulse--autumn {
+  width: 84px;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 41 页 ===
+  height: 84px;
+  border: 1.5px solid rgba(255, 224, 152, 0.88);
+  background: radial-gradient(ellipse, rgba(255, 224, 146, 0.66) 0%, rgba(232, 158, 62, 0.24) 48%, transparent 74%);
+  box-shadow: 0 0 20px rgba(244, 180, 82, 0.56);
+  animation: wl-pulse-expand 760ms cubic-bezier(0.18, 0.84, 0.32, 1) forwards;
+}
+.wl-fx-pulse--autumn i {
+  position: absolute;
+  left: 42px;
+  top: 42px;
+  width: var(--sz, 6.5px);
+  height: calc(var(--sz, 6.5px) * 0.72);
+  border-radius: 75% 75% 22% 22%;
+  background: linear-gradient(145deg, #fff5c8 0%, #f5bc48 56%, #c9761c 100%);
+  box-shadow: 0 0 6px rgba(255, 212, 114, 0.88);
+  animation: wl-leaf-burst 880ms cubic-bezier(0.18, 0.72, 0.26, 1) var(--dl, 0ms) forwards;
+}
+/* Specular diagonal prism sheen flash inside clicked buttons */
+.wl-sheen-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 6;
+}
+.wl-sheen-flash::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -65%;
+  width: 56%;
+  transform: skewX(-24deg);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.58) 50%, transparent 100%);
+  animation: wl-sheen-sweep 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+/* Pointer-tracked specular spotlight & gentle magnetic spring on interactive pills */
+.westlake-v3.atlas-checkin :is(
+  #westlake-origin-pill,
+  #westlake-time-pill,
+  #place-index-open,
+  #westlake-more-open,
+  #westlake-nav button,
+  #westlake-season-dock button,
+  #lightscape-refine-settings,
+  #lightscape-explore-list,
+  #lightscape-search-submit,
+  #lightscape-navigate,
+  #lightscape-route,
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 42 页 ===
+  #westlake-immersive-lake,
+  #lightscape-map-controls button,
+  #westlake-modes button,
+  .checkin-origin-actions button,
+  #westlake-scenes .westlake-solar-moments button,
+  #westlake-scenes .westlake-season-row button,
+  #westlake-scenes fieldset button
+) {
+  position: relative;
+  overflow: hidden;
+  transform: translate3d(var(--wl-mag-x, 0px), var(--wl-mag-y, 0px), 0);
+  transition: transform 320ms cubic-bezier(0.22, 1.38, 0.36, 1), background-color 200ms, border-color 200ms, box-shadow 
+}
+.westlake-v3.atlas-checkin > header #westlake-time-pill {
+  overflow: visible !important;
+}
+.westlake-v3.atlas-checkin :is(
+  #westlake-origin-pill,
+  #westlake-time-pill,
+  #place-index-open,
+  #westlake-more-open,
+  #westlake-nav button,
+  #westlake-season-dock button,
+  #lightscape-refine-settings,
+  #lightscape-explore-list,
+  #lightscape-search-submit,
+  #lightscape-navigate,
+  #lightscape-route,
+  #westlake-immersive-lake,
+  #lightscape-map-controls button,
+  #westlake-modes button,
+  .checkin-origin-actions button,
+  #westlake-scenes .westlake-solar-moments button,
+  #westlake-scenes .westlake-season-row button,
+  #westlake-scenes fieldset button
+)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(88px circle at var(--wl-mx, 50%) var(--wl-my, 50%), rgba(255, 255, 255, 0.30), transparent
+  transition: opacity 200ms ease;
+}
+@media (hover: hover) {
+  .westlake-v3.atlas-checkin :is(
+    #westlake-origin-pill,
+    #westlake-time-pill,
+    #place-index-open,
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 43 页 ===
+    #westlake-more-open,
+    #westlake-nav button,
+    #westlake-season-dock button,
+    #lightscape-refine-settings,
+    #lightscape-explore-list,
+    #lightscape-search-submit,
+    #lightscape-navigate,
+    #lightscape-route,
+    #westlake-immersive-lake,
+    #lightscape-map-controls button,
+    #westlake-modes button,
+    .checkin-origin-actions button,
+    #westlake-scenes .westlake-solar-moments button,
+    #westlake-scenes .westlake-season-row button,
+    #westlake-scenes fieldset button
+  ):hover::after {
+    opacity: 1;
+  }
+  .westlake-v3.atlas-checkin :is(
+    #westlake-origin-pill,
+    #westlake-time-pill,
+    #place-index-open,
+    #westlake-more-open,
+    #lightscape-refine-settings,
+    #lightscape-explore-list,
+    #lightscape-search-submit,
+    #lightscape-navigate,
+    #lightscape-route,
+    #westlake-immersive-lake,
+    #lightscape-map-controls button
+  ):hover {
+    transform: translate3d(var(--wl-mag-x, 0px), calc(var(--wl-mag-y, 0px) - 1.5px), 0) scale(1.025);
+  }
+}
+.westlake-v3.atlas-checkin :is(
+  #westlake-origin-pill,
+  #westlake-time-pill,
+  #place-index-open,
+  #westlake-more-open,
+  #westlake-nav button,
+  #westlake-season-dock button,
+  #lightscape-refine-settings,
+  #lightscape-explore-list,
+  #lightscape-search-submit,
+  #lightscape-navigate,
+  #lightscape-route,
+  #westlake-immersive-lake,
+  #lightscape-map-controls button,
+  #westlake-modes button,
+  .checkin-origin-actions button,
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 44 页 ===
+  #westlake-scenes .westlake-solar-moments button,
+  #westlake-scenes .westlake-season-row button,
+  #westlake-scenes fieldset button
+):active {
+  transform: translate3d(var(--wl-mag-x, 0px), var(--wl-mag-y, 0px), 0) scale(0.93);
+  transition-duration: 85ms;
+}
+/* Liquid-glass elastic pop on segmented pill activation */
+.wl-btn-pop {
+  animation: wl-pill-elastic 440ms cubic-bezier(0.22, 1.42, 0.36, 1);
+}
+@keyframes wl-pill-elastic {
+  0% { transform: scaleX(0.92) scaleY(0.95); }
+  42% { transform: scaleX(1.09) scaleY(0.94); }
+  74% { transform: scaleX(0.98) scaleY(1.03); }
+  100% { transform: scaleX(1) scaleY(1); }
+}
+/* Subtle snow-cap / seasonal glass surface settle bounce on dock interaction */
+.is-wl-reacting::before {
+  animation: wl-snow-cap-settle 460ms cubic-bezier(0.22, 1.38, 0.36, 1);
+}
+@keyframes wl-snow-cap-settle {
+  0% { transform: translateY(0) scaleY(1); }
+  30% { transform: translateY(1.8px) scaleY(0.93); }
+  66% { transform: translateY(-0.6px) scaleY(1.03); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+@keyframes wl-sheen-sweep {
+  from { left: -65%; opacity: 0.95; }
+  to { left: 130%; opacity: 0; }
+}
+@keyframes wl-pulse-expand {
+  from { opacity: 0.96; transform: translate(-50%, -50%) scale(0.26); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(2.35); }
+}
+@keyframes wl-winter-ring {
+  0% { opacity: 0.98; transform: translate(-50%, -50%) scale(0.24); }
+  40% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.05); }
+}
+@keyframes wl-winter-spin {
+  from { transform: rotate(0deg) scale(0.7); opacity: 0.9; }
+  to { transform: rotate(60deg) scale(1.32); opacity: 0; }
+}
+@keyframes wl-summer-ripple {
+  from { opacity: 0.96; transform: translate(-50%, -50%) scale(0.24); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(2.55); }
+}
+@keyframes wl-snow-burst {
+  0% { transform: translate(0, 0) scale(0.75); opacity: 1; }
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 45 页 ===
+  25% { transform: translate(calc(var(--dx) * 0.42), calc(var(--dy) * -0.22)) scale(1.12); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.28); opacity: 0; }
+}
+@keyframes wl-dew-splash {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+  36% { transform: translate(calc(var(--dx) * 0.65), calc(var(--dy) * 0.55 - 8px)) scale(1.08); opacity: 0.96; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.32); opacity: 0; }
+}
+@keyframes wl-leaf-burst {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.5); opacity: 0.98; }
+  35% { transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.3 - 10px)) rotate(calc(var(--rot, 120deg) * 0.45
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot, 160deg)) scale(0.45); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-tactile-fx-layer,
+  .wl-sheen-flash { display: none !important; }
+  .wl-btn-pop { animation: none !important; }
+}
+/* ==========================================================================
+   V3.9 Four-Season Tactile Map Markers & Jewel-Enamel Pin System
+   Harmonizes all map clusters, callout pills, origin/destination beacons,
+   spot beads, and landmark labels with the active seasonal day/night theme.
+   ========================================================================== */
+/* Default / Fallback tokens (Summer jade) */
+.westlake-v3.atlas-checkin {
+  --wl-pin-hi: #34966e;
+  --wl-pin-mid: #1a6949;
+  --wl-pin-deep: #0f3f2c;
+  --wl-pin-ink: #f7fff9;
+  --wl-pin-ring: rgb(248 255 250 / 94%);
+  --wl-pin-spec: rgb(224 255 236 / 54%);
+  --wl-pin-shadow: rgb(14 58 40 / 38%);
+  --wl-pin-halo: rgb(32 130 88 / 26%);
+  --wl-pin-halo-ring: #2f9c64;
+  --wl-pin-hover-hi: #42b484;
+  --wl-pin-hover-deep: #15593d;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(24 88 62 / 90%) 0%, rgb(13 54 38 / 93%) 100%);
+  --wl-pin-pill-border: rgb(198 250 220 / 56%);
+  --wl-pin-pill-ink: #f6fff9;
+  --wl-origin-icon: #aef8c8;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(246 254 249 / 90%) 0%, rgb(228 247 236 / 86%) 100%);
+  --wl-origin-tag-border: rgb(56 146 98 / 42%);
+  --wl-origin-tag-ink: #113a28;
+  --wl-bead-near-hi: #46c086;
+  --wl-bead-near-deep: #166644;
+  --wl-bead-mid-hi: #56a8c6;
+  --wl-bead-mid-deep: #245f7c;
+  --wl-bead-far-hi: #8a9eb6;
+  --wl-bead-far-deep: #4c5f76;
+  --wl-label-bg: rgb(244 252 247 / 82%);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 46 页 ===
+  --wl-label-border: rgb(72 152 108 / 34%);
+  --wl-label-ink: #153828;
+}
+/* --- SPRING MAP MARKERS (樱粉花信 · 胭脂玉釉) --- */
+.westlake-v3.atlas-checkin[data-season="spring"] {
+  --wl-pin-hi: #c4547b;
+  --wl-pin-mid: #963356;
+  --wl-pin-deep: #621d36;
+  --wl-pin-ink: #fff9fb;
+  --wl-pin-ring: rgb(255 247 250 / 95%);
+  --wl-pin-spec: rgb(255 224 236 / 58%);
+  --wl-pin-shadow: rgb(110 30 58 / 38%);
+  --wl-pin-halo: rgb(212 96 136 / 28%);
+  --wl-pin-halo-ring: #d65e87;
+  --wl-pin-hover-hi: #dc6890;
+  --wl-pin-hover-deep: #7a2644;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(146 48 82 / 90%) 0%, rgb(96 28 52 / 93%) 100%);
+  --wl-pin-pill-border: rgb(255 212 226 / 58%);
+  --wl-pin-pill-ink: #fff8fa;
+  --wl-origin-icon: #ffd4e3;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(255 248 250 / 92%) 0%, rgb(252 232 240 / 88%) 100%);
+  --wl-origin-tag-border: rgb(206 108 142 / 44%);
+  --wl-origin-tag-ink: #541b2f;
+  --wl-bead-near-hi: #eb769d;
+  --wl-bead-near-deep: #9c3458;
+  --wl-bead-mid-hi: #7cb092;
+  --wl-bead-mid-deep: #3e7156;
+  --wl-bead-far-hi: #9e8cb2;
+  --wl-bead-far-deep: #5e4e72;
+  --wl-label-bg: rgb(255 247 250 / 84%);
+  --wl-label-border: rgb(218 134 162 / 38%);
+  --wl-label-ink: #4b1a2c;
+}
+.westlake-v3.atlas-checkin[data-season="spring"][data-ui-theme="dark"] {
+  --wl-pin-hi: #ffe0ea;
+  --wl-pin-mid: #f29bb6;
+  --wl-pin-deep: #c45c80;
+  --wl-pin-ink: #2c0d18;
+  --wl-pin-ring: rgb(42 16 26 / 92%);
+  --wl-pin-spec: rgb(255 255 255 / 72%);
+  --wl-pin-shadow: rgb(242 154 181 / 36%);
+  --wl-pin-halo: rgb(245 166 190 / 32%);
+  --wl-pin-halo-ring: #f7acc4;
+  --wl-pin-hover-hi: #ffedf3;
+  --wl-pin-hover-deep: #d66c90;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(62 24 38 / 86%) 0%, rgb(34 14 22 / 90%) 100%);
+  --wl-pin-pill-border: rgb(252 184 206 / 52%);
+  --wl-pin-pill-ink: #fff2f6;
+  --wl-origin-icon: #330f1c;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(56 24 36 / 88%) 0%, rgb(32 14 22 / 90%) 100%);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 47 页 ===
+  --wl-origin-tag-border: rgb(248 176 198 / 44%);
+  --wl-origin-tag-ink: #ffeef4;
+  --wl-bead-near-hi: #ffbfd4;
+  --wl-bead-near-deep: #c8527a;
+  --wl-bead-mid-hi: #9ae0ba;
+  --wl-bead-mid-deep: #3d8460;
+  --wl-bead-far-hi: #c4b4dc;
+  --wl-bead-far-deep: #6b5888;
+  --wl-label-bg: rgb(44 20 30 / 82%);
+  --wl-label-border: rgb(246 176 198 / 32%);
+  --wl-label-ink: #fceef3;
+}
+/* --- SUMMER MAP MARKERS (荷风翠露 · 翡翠瓷釉) --- */
+.westlake-v3.atlas-checkin[data-season="summer"] {
+  --wl-pin-hi: #30986d;
+  --wl-pin-mid: #1a6d4b;
+  --wl-pin-deep: #0e412c;
+  --wl-pin-ink: #f5fff9;
+  --wl-pin-ring: rgb(245 255 249 / 95%);
+  --wl-pin-spec: rgb(210 255 230 / 56%);
+  --wl-pin-shadow: rgb(14 66 44 / 38%);
+  --wl-pin-halo: rgb(42 158 104 / 28%);
+  --wl-pin-halo-ring: #2fa06c;
+  --wl-pin-hover-hi: #3fb483;
+  --wl-pin-hover-deep: #14583c;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(22 92 64 / 90%) 0%, rgb(12 56 38 / 93%) 100%);
+  --wl-pin-pill-border: rgb(184 248 214 / 56%);
+  --wl-pin-pill-ink: #f5fff9;
+  --wl-origin-icon: #b4f8cc;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(244 253 248 / 92%) 0%, rgb(224 246 234 / 88%) 100%);
+  --wl-origin-tag-border: rgb(52 146 96 / 42%);
+  --wl-origin-tag-ink: #113b29;
+  --wl-bead-near-hi: #44c488;
+  --wl-bead-near-deep: #156b47;
+  --wl-bead-mid-hi: #4caac6;
+  --wl-bead-mid-deep: #1f607a;
+  --wl-bead-far-hi: #7c98ad;
+  --wl-bead-far-deep: #435c70;
+  --wl-label-bg: rgb(242 252 246 / 84%);
+  --wl-label-border: rgb(82 168 118 / 36%);
+  --wl-label-ink: #123928;
+}
+.westlake-v3.atlas-checkin[data-season="summer"][data-ui-theme="dark"] {
+  --wl-pin-hi: #cbfec0;
+  --wl-pin-mid: #68dc92;
+  --wl-pin-deep: #248850;
+  --wl-pin-ink: #072114;
+  --wl-pin-ring: rgb(12 34 24 / 92%);
+  --wl-pin-spec: rgb(255 255 255 / 72%);
+  --wl-pin-shadow: rgb(88 216 138 / 36%);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 48 页 ===
+  --wl-pin-halo: rgb(116 236 156 / 32%);
+  --wl-pin-halo-ring: #82ecaa;
+  --wl-pin-hover-hi: #deffd6;
+  --wl-pin-hover-deep: #2fa060;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(18 52 38 / 86%) 0%, rgb(10 30 22 / 90%) 100%);
+  --wl-pin-pill-border: rgb(146 238 182 / 52%);
+  --wl-pin-pill-ink: #ecfff3;
+  --wl-origin-icon: #0a2416;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(20 48 36 / 88%) 0%, rgb(12 28 22 / 90%) 100%);
+  --wl-origin-tag-border: rgb(134 228 170 / 44%);
+  --wl-origin-tag-ink: #e8faf0;
+  --wl-bead-near-hi: #9cf8b8;
+  --wl-bead-near-deep: #268c58;
+  --wl-bead-mid-hi: #8ad8f0;
+  --wl-bead-mid-deep: #2b7a98;
+  --wl-bead-far-hi: #a4bed2;
+  --wl-bead-far-deep: #4e6b82;
+  --wl-label-bg: rgb(18 40 30 / 82%);
+  --wl-label-border: rgb(134 226 168 / 30%);
+  --wl-label-ink: #eafaf0;
+}
+/* --- AUTUMN MAP MARKERS (枫桂琥珀 · 暖金陶釉) --- */
+.westlake-v3.atlas-checkin[data-season="autumn"] {
+  --wl-pin-hi: #cc6a28;
+  --wl-pin-mid: #9c4616;
+  --wl-pin-deep: #64280a;
+  --wl-pin-ink: #fffaf2;
+  --wl-pin-ring: rgb(255 249 240 / 95%);
+  --wl-pin-spec: rgb(255 232 192 / 60%);
+  --wl-pin-shadow: rgb(112 46 12 / 40%);
+  --wl-pin-halo: rgb(216 120 44 / 30%);
+  --wl-pin-halo-ring: #d87a2e;
+  --wl-pin-hover-hi: #e27e36;
+  --wl-pin-hover-deep: #7c3510;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(148 66 22 / 91%) 0%, rgb(96 38 10 / 94%) 100%);
+  --wl-pin-pill-border: rgb(255 222 174 / 58%);
+  --wl-pin-pill-ink: #fffaf2;
+  --wl-origin-icon: #ffe0ad;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(255 249 240 / 92%) 0%, rgb(248 232 210 / 88%) 100%);
+  --wl-origin-tag-border: rgb(198 118 52 / 44%);
+  --wl-origin-tag-ink: #4e220a;
+  --wl-bead-near-hi: #eb8c3c;
+  --wl-bead-near-deep: #a44816;
+  --wl-bead-mid-hi: #669ea4;
+  --wl-bead-mid-deep: #2e626a;
+  --wl-bead-far-hi: #9e8a78;
+  --wl-bead-far-deep: #5e4d3e;
+  --wl-label-bg: rgb(255 248 238 / 84%);
+  --wl-label-border: rgb(212 142 82 / 38%);
+  --wl-label-ink: #47210c;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 49 页 ===
+}
+.westlake-v3.atlas-checkin[data-season="autumn"][data-ui-theme="dark"] {
+  --wl-pin-hi: #ffe2b0;
+  --wl-pin-mid: #ee9c46;
+  --wl-pin-deep: #b65d18;
+  --wl-pin-ink: #2b1204;
+  --wl-pin-ring: rgb(42 22 10 / 92%);
+  --wl-pin-spec: rgb(255 255 255 / 72%);
+  --wl-pin-shadow: rgb(236 152 64 / 38%);
+  --wl-pin-halo: rgb(244 172 88 / 32%);
+  --wl-pin-halo-ring: #f6b668;
+  --wl-pin-hover-hi: #ffeed0;
+  --wl-pin-hover-deep: #cc6d22;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(62 34 16 / 88%) 0%, rgb(34 18 8 / 92%) 100%);
+  --wl-pin-pill-border: rgb(248 194 128 / 54%);
+  --wl-pin-pill-ink: #fff4e6;
+  --wl-origin-icon: #2d1405;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(56 32 16 / 88%) 0%, rgb(32 18 10 / 90%) 100%);
+  --wl-origin-tag-border: rgb(244 184 118 / 44%);
+  --wl-origin-tag-ink: #fcf2e6;
+  --wl-bead-near-hi: #ffc984;
+  --wl-bead-near-deep: #c4641c;
+  --wl-bead-mid-hi: #8ad2d6;
+  --wl-bead-mid-deep: #2e767e;
+  --wl-bead-far-hi: #c4b09c;
+  --wl-bead-far-deep: #6a5644;
+  --wl-label-bg: rgb(46 28 16 / 82%);
+  --wl-label-border: rgb(242 184 120 / 32%);
+  --wl-label-ink: #fcf2e6;
+}
+/* --- WINTER MAP MARKERS (冰川霜雪 · 霁蓝冰釉) --- */
+.westlake-v3.atlas-checkin[data-season="winter"] {
+  --wl-pin-hi: #427eb0;
+  --wl-pin-mid: #285a86;
+  --wl-pin-deep: #153452;
+  --wl-pin-ink: #f7fbff;
+  --wl-pin-ring: rgb(248 252 255 / 96%);
+  --wl-pin-spec: rgb(222 242 255 / 62%);
+  --wl-pin-shadow: rgb(20 52 82 / 40%);
+  --wl-pin-halo: rgb(76 144 201 / 30%);
+  --wl-pin-halo-ring: #4c90c9;
+  --wl-pin-hover-hi: #5492c6;
+  --wl-pin-hover-deep: #1e486e;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(34 78 118 / 91%) 0%, rgb(18 46 74 / 94%) 100%);
+  --wl-pin-pill-border: rgb(204 232 255 / 60%);
+  --wl-pin-pill-ink: #f5faff;
+  --wl-origin-icon: #cde8ff;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(246 251 255 / 92%) 0%, rgb(226 240 252 / 88%) 100%);
+  --wl-origin-tag-border: rgb(92 152 204 / 44%);
+  --wl-origin-tag-ink: #12304c;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 50 页 ===
+  --wl-bead-near-hi: #64a8df;
+  --wl-bead-near-deep: #225888;
+  --wl-bead-mid-hi: #6cb0b8;
+  --wl-bead-mid-deep: #2d6c76;
+  --wl-bead-far-hi: #94a4b8;
+  --wl-bead-far-deep: #506278;
+  --wl-label-bg: rgb(244 250 255 / 84%);
+  --wl-label-border: rgb(118 172 218 / 38%);
+  --wl-label-ink: #15324c;
+}
+.westlake-v3.atlas-checkin[data-season="winter"][data-ui-theme="dark"] {
+  --wl-pin-hi: #e8f5ff;
+  --wl-pin-mid: #94c9f6;
+  --wl-pin-deep: #4886be;
+  --wl-pin-ink: #081a2c;
+  --wl-pin-ring: rgb(14 26 40 / 92%);
+  --wl-pin-spec: rgb(255 255 255 / 78%);
+  --wl-pin-shadow: rgb(139 196 244 / 38%);
+  --wl-pin-halo: rgb(148 202 248 / 34%);
+  --wl-pin-halo-ring: #9ad0fa;
+  --wl-pin-hover-hi: #f4faff;
+  --wl-pin-hover-deep: #5898d2;
+  --wl-pin-pill-bg: linear-gradient(155deg, rgb(24 44 68 / 86%) 0%, rgb(13 26 42 / 90%) 100%);
+  --wl-pin-pill-border: rgb(186 224 255 / 54%);
+  --wl-pin-pill-ink: #f0f8ff;
+  --wl-origin-icon: #091d30;
+  --wl-origin-tag-bg: linear-gradient(155deg, rgb(22 40 60 / 88%) 0%, rgb(12 24 38 / 90%) 100%);
+  --wl-origin-tag-border: rgb(174 214 250 / 46%);
+  --wl-origin-tag-ink: #eef6ff;
+  --wl-bead-near-hi: #b6dfff;
+  --wl-bead-near-deep: #3a7cb8;
+  --wl-bead-mid-hi: #94dce2;
+  --wl-bead-mid-deep: #327e8a;
+  --wl-bead-far-hi: #b2c4d8;
+  --wl-bead-far-deep: #5a6e84;
+  --wl-label-bg: rgb(18 32 48 / 82%);
+  --wl-label-border: rgb(176 216 250 / 32%);
+  --wl-label-ink: #eef6ff;
+}
+/* 1. Cluster Medallion Buttons (3D Glazed Ceramic Dome + Specular Rim) */
+.westlake-v3.atlas-checkin .westlake-pin-cluster {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  isolation: isolate;
+  background: transparent;
+  color: var(--wl-pin-ink);
+  font-size: .78rem;
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 51 页 ===
+  font-weight: 750;
+  letter-spacing: -.01em;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 16%);
+  filter: none;
+  cursor: pointer;
+}
+.westlake-v3.atlas-checkin[data-ui-theme="dark"] .westlake-pin-cluster {
+  background: transparent;
+  color: var(--wl-pin-ink);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 35%);
+}
+.westlake-v3.atlas-checkin .westlake-pin-cluster::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  z-index: -1;
+  background: radial-gradient(circle at 32% 24%, var(--wl-pin-hi) 0%, var(--wl-pin-mid) 48%, var(--wl-pin-deep) 100%);
+  border: 2px solid var(--wl-pin-ring);
+  box-shadow:
+    0 6px 14px var(--wl-pin-shadow),
+    0 2px 5px rgb(0 0 0 / 20%),
+    0 0 0 1px rgb(0 0 0 / 8%),
+    inset 0 2px 3px var(--wl-pin-spec),
+    inset 0 -2.5px 4px rgb(0 0 0 / 22%);
+  transition: transform 240ms cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 220ms ease, background 220ms ease;
+}
+.westlake-v3.atlas-checkin .westlake-pin-cluster::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 13px;
+  width: 14px;
+  height: 6px;
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(255 255 255 / 44%) 0%, transparent 100%);
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+.westlake-v3.atlas-checkin .westlake-pin-cluster:is(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--wl-pin-ink);
+}
+.westlake-v3.atlas-checkin .westlake-pin-cluster:is(:hover, :focus-visible)::before {
+  transform: scale(1.13);
+  background: radial-gradient(circle at 32% 24%, var(--wl-pin-hover-hi) 0%, var(--wl-pin-mid) 52%, var(--wl-pin-hover-de
+  box-shadow:
+    0 8px 18px var(--wl-pin-shadow),
+    0 0 0 4px var(--wl-pin-halo),
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 52 页 ===
+    inset 0 2px 3.5px var(--wl-pin-spec),
+    inset 0 -2px 4px rgb(0 0 0 / 20%);
+}
+.westlake-v3.atlas-checkin .westlake-pin-cluster:is(:hover, :focus-visible)::after {
+  transform: scale(1.13) translateY(-1px);
+}
+.westlake-v3.atlas-checkin .westlake-pin-cluster:active::before {
+  transform: scale(0.94);
+  transition-duration: 90ms;
+}
+/* 2. Active Destination Callout Pill (Glazed Seasonal Glass Pill) */
+.westlake-v3.atlas-checkin #lightscape-position-hint {
+  padding: 7px 14px;
+  border: 1.25px solid var(--wl-pin-pill-border);
+  border-radius: var(--wl-r-pill);
+  background: var(--wl-pin-pill-bg);
+  color: var(--wl-pin-pill-ink);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+  backdrop-filter: blur(14px) saturate(165%);
+  font-size: .8125rem;
+  font-weight: 660;
+  letter-spacing: .005em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 22%);
+  box-shadow:
+    0 8px 22px var(--wl-pin-shadow),
+    0 2px 6px rgb(0 0 0 / 18%),
+    inset 0 1px 0 var(--wl-pin-spec),
+    inset 0 -1px 0 rgb(0 0 0 / 16%);
+  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 220ms ease;
+}
+.westlake-v3.atlas-checkin #lightscape-position-hint:hover {
+  transform: translateX(-50%) translateY(-1.5px);
+  box-shadow:
+    0 11px 26px var(--wl-pin-shadow),
+    0 0 0 3px var(--wl-pin-halo),
+    inset 0 1px 0 var(--wl-pin-spec);
+}
+/* 3. Destination Target Beacon Orb (Seasonal Luminous Gem) */
+.westlake-v3.atlas-checkin .lightscape-destination-marker,
+.westlake-v3.atlas-checkin #lightscape-destination-marker[data-distance-band] {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid var(--wl-pin-ring);
+  outline: none;
+  background: radial-gradient(circle at 34% 26%, var(--wl-pin-hi) 0%, var(--wl-pin-mid) 52%, var(--wl-pin-deep) 100%);
+  box-shadow:
+    0 0 0 4px var(--wl-pin-halo),
+    0 6px 16px var(--wl-pin-shadow),
+    0 2px 4px rgb(0 0 0 / 22%),
+    inset 0 1.5px 2px var(--wl-pin-spec);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 53 页 ===
+}
+.westlake-v3.atlas-checkin #lightscape-destination-marker[data-position-hint]::after {
+  border-color: var(--wl-pin-halo-ring);
+}
+/* 4. Origin Compass Medallion & Glass Tag ("出发点") */
+.westlake-v3.atlas-checkin .lightscape-origin-symbol {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--wl-r-pill);
+  border: 2px solid var(--wl-pin-ring);
+  background: radial-gradient(circle at 32% 24%, var(--wl-pin-hi) 0%, var(--wl-pin-mid) 50%, var(--wl-pin-deep) 100%);
+  color: var(--wl-origin-icon);
+  box-shadow:
+    0 6px 16px var(--wl-pin-shadow),
+    0 0 0 3px var(--wl-pin-halo),
+    inset 0 1.5px 2.5px var(--wl-pin-spec),
+    inset 0 -2px 3px rgb(0 0 0 / 20%);
+}
+.westlake-v3.atlas-checkin .lightscape-origin-symbol svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.85;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 18%));
+}
+.westlake-v3.atlas-checkin #lightscape-origin-label {
+  padding: 4px 10px;
+  border-radius: var(--wl-r-pill);
+  border: 1px solid var(--wl-origin-tag-border);
+  background: var(--wl-origin-tag-bg);
+  color: var(--wl-origin-tag-ink);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  box-shadow:
+    0 5px 14px var(--wl-pin-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 62%);
+}
+.westlake-v3.atlas-checkin .lightscape-origin-marker[data-overlap]::before {
+  background: var(--wl-pin-mid);
+  border-color: var(--wl-pin-ring);
+}
+/* 5. Individual Spot Beads (3D Glass-Enamel Dots with Seasonal Distance Palette) */
+.westlake-v3.atlas-checkin .lightscape-explore-pin::before,
+.westlake-v3.atlas-checkin .lightscape-explore-pin[data-distance-band]::before {
+  width: 11px;
+  height: 11px;
+  border: 1.75px solid var(--wl-pin-ring);
+  background: radial-gradient(circle at 34% 26%, var(--wl-bead-near-hi) 0%, var(--wl-bead-near-deep) 100%);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 54 页 ===
+  box-shadow:
+    0 3px 7px rgb(0 0 0 / 28%),
+    0 0 0 1px rgb(0 0 0 / 8%),
+    inset 0 1px 1.5px rgb(255 255 255 / 55%);
+  transition: transform 220ms cubic-bezier(0.22, 1.4, 0.36, 1), box-shadow 200ms ease, border-color 180ms ease;
+}
+.westlake-v3.atlas-checkin .lightscape-explore-pin[data-distance-band="middle"]::before {
+  background: radial-gradient(circle at 34% 26%, var(--wl-bead-mid-hi) 0%, var(--wl-bead-mid-deep) 100%);
+}
+.westlake-v3.atlas-checkin .lightscape-explore-pin[data-distance-band="far"]::before {
+  background: radial-gradient(circle at 34% 26%, var(--wl-bead-far-hi) 0%, var(--wl-bead-far-deep) 100%);
+}
+.westlake-v3.atlas-checkin .lightscape-explore-pin[data-distance-band][data-suitable]::before {
+  width: 17px;
+  height: 17px;
+  box-shadow:
+    0 4px 10px var(--wl-pin-shadow),
+    0 0 0 2.5px var(--wl-pin-halo),
+    inset 0 1.5px 2px rgb(255 255 255 / 58%);
+}
+.westlake-v3.atlas-checkin .lightscape-explore-pin[data-distance-band][aria-pressed="true"]::before {
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle at 34% 26%, var(--wl-pin-hi) 0%, var(--wl-pin-deep) 100%);
+  border-color: var(--wl-pin-ring);
+  outline: none;
+  box-shadow:
+    0 0 0 4px var(--wl-pin-halo),
+    0 5px 14px var(--wl-pin-shadow),
+    inset 0 1.5px 2px var(--wl-pin-spec);
+}
+.westlake-v3.atlas-checkin .lightscape-explore-pin[data-distance-band]:is(:hover, :focus-visible)::before {
+  transform: scale(1.28);
+  border-color: #ffffff;
+  box-shadow:
+    0 0 0 4px var(--wl-pin-halo),
+    0 6px 14px var(--wl-pin-shadow),
+    inset 0 1.5px 2px rgb(255 255 255 / 65%);
+}
+/* 6. Map Landmark Labels Harmonized to Seasonal Frosted Glass */
+.westlake-v3.atlas-checkin[data-season] .map-label:not(.trip-pin, .route-marker, .place-dot, .selected) {
+  background: var(--wl-label-bg);
+  color: var(--wl-label-ink);
+  border: 1px solid var(--wl-label-border);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  box-shadow:
+    0 4px 12px var(--wl-pin-shadow),
+    inset 0 1px 0 rgb(255 255 255 / 48%);
+}
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 55 页 ===
+.westlake-v3.atlas-checkin[data-season] .map-label.selected {
+  background: var(--wl-pin-pill-bg);
+  color: var(--wl-pin-pill-ink);
+  border: 1.25px solid var(--wl-pin-pill-border);
+  box-shadow:
+    0 7px 18px var(--wl-pin-shadow),
+    inset 0 1px 0 var(--wl-pin-spec);
+}
+/* ==========================================================================
+   V3.9.1 Spring-Physics Liquid-Glass Sliding Pill Thumbs & Kinetic Range Bubble
+   Real Hooke's-law gliding thumbs + live horizontal drag-scrubbing across
+   nav, season dock, quick chips, travel modes, and scene controls.
+   ========================================================================== */
+/* Keep positioned ancestors intact; only give static segmented rows position:relative */
+.westlake-v3.atlas-checkin :is(
+  #westlake-quick-chips[data-wl-seg],
+  #westlake-modes[data-wl-seg],
+  #westlake-scenes .westlake-solar-moments[data-wl-seg],
+  #westlake-scenes .westlake-season-row[data-wl-seg],
+  #westlake-scenes fieldset > div[data-wl-seg]
+) {
+  position: relative;
+}
+.westlake-v3.atlas-checkin [data-wl-seg] {
+  touch-action: pan-y;
+}
+.westlake-v3.atlas-checkin [data-wl-seg][data-wl-scrubbing="true"] {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Buttons float cleanly above the gliding liquid-glass thumb */
+.westlake-v3.atlas-checkin [data-wl-seg] > button {
+  position: relative;
+  z-index: 1;
+}
+/* Active button cedes its static fill to the gliding .wl-seg-thumb (preserve #westlake-return-now CTA) */
+.westlake-v3.atlas-checkin [data-wl-seg="nav"] > button[aria-current],
+.westlake-v3.atlas-checkin [data-wl-seg="season"] > button[data-wl-season-quick][aria-pressed="true"],
+.westlake-v3.atlas-checkin [data-wl-seg="chip"] > button[data-wl-chip][aria-pressed="true"],
+.westlake-v3.atlas-checkin [data-wl-seg="cta"] > button[aria-pressed="true"],
+.westlake-v3.atlas-checkin [data-wl-seg="scene"] > button[aria-pressed="true"],
+.westlake-v3.atlas-checkin [data-wl-seg="scene-soft"] > button[aria-pressed="true"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.westlake-v3.atlas-checkin [data-wl-seg="chip"] > button[data-wl-chip][aria-pressed="true"]::after {
+  display: none !important;
+}
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 56 页 ===
+/* Core Gliding Liquid-Glass Thumb */
+.westlake-v3.atlas-checkin .wl-seg-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--wl-r-pill);
+  opacity: 0;
+  transform-origin: center center;
+  will-change: transform, width, height;
+  overflow: hidden;
+  transition: opacity 180ms ease, filter 220ms ease, box-shadow 220ms ease, background 260ms ease, border-color 260ms ea
+}
+/* Top specular liquid glass highlight arc inside the gliding thumb */
+.westlake-v3.atlas-checkin .wl-seg-thumb::before {
+  content: "";
+  position: absolute;
+  inset: 1px 6px auto 6px;
+  height: 44%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgb(255 255 255 / 54%) 0%, rgb(255 255 255 / 0%) 100%);
+  opacity: calc(0.36 + var(--wl-seg-glow, 0) * 0.56);
+  pointer-events: none;
+}
+/* Motion-induced internal prism sheen */
+.westlake-v3.atlas-checkin .wl-seg-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 30%, rgb(255 255 255 / 42%) 0%, transparent 72%);
+  opacity: calc(var(--wl-seg-glow, 0) * 0.85);
+  pointer-events: none;
+}
+/* Variant 1: Main Nav (#westlake-nav) */
+.westlake-v3.atlas-checkin [data-wl-seg="nav"] > .wl-seg-thumb {
+  background: var(--wl-btn-active-bg, var(--wl-secondary));
+  border: 1.25px solid var(--wl-btn-active-border, var(--wl-border));
+  box-shadow:
+    var(--wl-btn-active-shadow, 0 4px 12px rgb(16 24 16 / 12%)),
+    inset 0 1.5px 0 rgb(255 255 255 / 68%);
+}
+.westlake-v3.atlas-checkin[data-ui-theme="dark"] [data-wl-seg="nav"] > .wl-seg-thumb {
+  box-shadow:
+    var(--wl-btn-active-shadow, 0 4px 14px rgb(0 0 0 / 30%)),
+    inset 0 1px 0 rgb(255 255 255 / 26%);
+}
+/* Variant 2: Four-Season Dock (#westlake-season-dock) */
+.westlake-v3.atlas-checkin [data-wl-seg="season"] > .wl-seg-thumb {
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 57 页 ===
+  background: var(--wl-mint);
+  border: 1px solid rgb(255 255 255 / 46%);
+  box-shadow:
+    0 5px 14px var(--wl-pin-shadow, rgb(16 24 16 / 18%)),
+    inset 0 1.5px 0 rgb(255 255 255 / 55%),
+    inset 0 -1.5px 3px rgb(0 0 0 / 10%);
+}
+/* Variant 3: Quick Filter Chips (实拍 · 当季 · 全部) */
+.westlake-v3.atlas-checkin [data-wl-seg="chip"] > .wl-seg-thumb {
+  border-radius: var(--wl-r-pill);
+  background: var(--wl-btn-active-bg, var(--wl-surface));
+  border: 1.25px solid var(--wl-btn-active-border, var(--wl-primary));
+  box-shadow:
+    var(--wl-btn-active-shadow, 0 3px 10px rgb(16 24 16 / 10%)),
+    inset 0 1px 0 rgb(255 255 255 / 65%);
+}
+.westlake-v3.atlas-checkin[data-ui-theme="dark"] [data-wl-seg="chip"] > .wl-seg-thumb {
+  box-shadow:
+    var(--wl-btn-active-shadow, 0 4px 12px rgb(0 0 0 / 26%)),
+    inset 0 1px 0 rgb(255 255 255 / 22%);
+}
+/* Variant 4: CTA Modes (#westlake-modes: 自动 / 步行 / 骑行) */
+.westlake-v3.atlas-checkin [data-wl-seg="cta"] > .wl-seg-thumb {
+  background: var(--wl-btn-cta-bg, var(--wl-primary));
+  border: 1px solid rgb(255 255 255 / 26%);
+  box-shadow: var(--wl-btn-cta-shadow, 0 6px 16px rgb(16 24 16 / 22%));
+}
+/* Variant 5: Scene Panel High-Contrast Rows (日出/正午/日落, 白天/夜景, 3D/2D/湖畔) */
+.westlake-v3.atlas-checkin [data-wl-seg="scene"] > .wl-seg-thumb {
+  background: var(--wl-btn-active-ink, var(--wl-primary));
+  border: 1px solid rgb(255 255 255 / 24%);
+  box-shadow:
+    var(--wl-btn-active-shadow, 0 4px 12px rgb(16 24 16 / 18%)),
+    inset 0 1px 0 rgb(255 255 255 / 28%);
+}
+.westlake-v3.atlas-checkin[data-ui-theme="dark"] [data-wl-seg="scene"] > .wl-seg-thumb {
+  background: var(--wl-btn-cta-bg);
+  box-shadow: var(--wl-btn-cta-shadow);
+}
+.westlake-v3.atlas-checkin[data-ui-theme="dark"] [data-wl-seg="scene"] > button[aria-pressed="true"] {
+  color: var(--wl-btn-cta-ink);
+}
+/* Variant 6: Scene Panel Season Row (当月/春/夏/秋/冬) */
+.westlake-v3.atlas-checkin [data-wl-seg="scene-soft"] > .wl-seg-thumb {
+  background: var(--wl-btn-active-bg, var(--wl-surface));
+  border: 1.25px solid var(--wl-btn-active-border, var(--wl-primary));
+  box-shadow:
+    var(--wl-btn-active-shadow, 0 4px 12px rgb(16 24 16 / 12%)),
+    inset 0 1px 0 rgb(255 255 255 / 55%);
+}
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 58 页 ===
+.westlake-v3.atlas-checkin [data-wl-seg="scene-soft"] > button[aria-pressed="true"] {
+  color: var(--wl-btn-active-ink, var(--wl-text)) !important;
+  font-weight: 700;
+}
+/* Liquid-Glass Magnifying Lens State while Drag-Scrubbing */
+.westlake-v3.atlas-checkin [data-wl-seg][data-wl-scrubbing="true"] > .wl-seg-thumb {
+  filter: brightness(1.06) saturate(1.16);
+  box-shadow:
+    0 10px 26px var(--wl-pin-shadow, rgb(16 24 16 / 24%)),
+    0 0 0 3px var(--wl-pin-halo, rgb(255 255 255 / 28%)),
+    inset 0 2px 3px rgb(255 255 255 / 72%),
+    inset 0 -2px 4px rgb(0 0 0 / 12%);
+}
+.westlake-v3.atlas-checkin .wl-seg-thumb.is-gliding {
+  filter: brightness(1.03) saturate(1.08);
+}
+/* Kinetic Floating Glass Value Bubble above Elastic Range Sliders */
+.westlake-v3.atlas-checkin :is(#lightscape-distance-value, #westlake-solar-readout) {
+  transition: opacity 180ms ease;
+}
+.westlake-v3.atlas-checkin :is(#lightscape-distance-value, #westlake-solar-readout)[data-slider-active="true"] {
+  opacity: 0;
+}
+.westlake-v3.atlas-checkin .wl-elastic-bubble {
+  position: absolute;
+  top: -28px;
+  left: calc(22px + (100% - 44px) * var(--wl-p-num, .25));
+  padding: 4px 10px;
+  border-radius: var(--wl-r-pill);
+  background: var(--wl-pin-pill-bg, var(--wl-primary));
+  color: var(--wl-pin-pill-ink, #ffffff);
+  border: 1px solid var(--wl-pin-pill-border, rgb(255 255 255 / 45%));
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
+  font-size: .74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 8;
+  opacity: 0;
+  transform-origin: center bottom;
+  transform: translate3d(-50%, 8px, 0) scale(0.76) rotate(var(--wl-bubble-tilt, 0deg));
+  box-shadow:
+    0 8px 20px var(--wl-pin-shadow, rgb(0 0 0 / 24%)),
+    inset 0 1px 0 rgb(255 255 255 / 46%);
+  transition:
+    opacity 180ms ease,
+    transform 280ms cubic-bezier(0.22, 1.48, 0.36, 1);
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 59 页 ===
+}
+@media (max-width: 959px) {
+  .westlake-v3.atlas-checkin .wl-elastic-slider[data-slider-for="lightscape-distance-slider"] .wl-elastic-bubble {
+    left: calc(18px + (100% - 36px) * var(--wl-p-num, .25));
+  }
+}
+.westlake-v3.atlas-checkin .wl-elastic-slider[data-dragging="true"] .wl-elastic-bubble {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1) rotate(var(--wl-bubble-tilt, 0deg));
+}
+/* Tactile Detent Micro-Ripple on Range Thumb when Crossing Discrete Ticks */
+.westlake-v3.atlas-checkin .wl-elastic-thumb.is-detent {
+  box-shadow:
+    0 0 0 6px var(--wl-pin-halo, rgb(255 255 255 / 32%)),
+    0 6px 18px var(--wl-pin-shadow, rgb(0 0 0 / 22%)),
+    inset 0 2px 3px rgb(255 255 255 / 85%) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .westlake-v3.atlas-checkin .wl-seg-thumb,
+  .westlake-v3.atlas-checkin .wl-elastic-bubble {
+    transition: none !important;
+  }
+}
+/* Restrained motion: stable controls and continuity between map and content. */
+.westlake-v3.atlas-checkin[data-motion="restrained"] {
+  --wl-ease:cubic-bezier(.22,.7,.25,1);
+  --wl-sheet-settle:cubic-bezier(.22,.7,.25,1);
+  --wl-press:120ms;
+  --wl-hover-time:140ms;
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] :is(
+  #westlake-origin-pill,#westlake-time-pill,#westlake-more-open,#place-index-open,
+  #westlake-nav button,#westlake-season-dock button,#lightscape-refine-settings,
+  #lightscape-explore-list,#lightscape-search-submit,#lightscape-navigate,
+  #lightscape-route,#westlake-immersive-lake,#lightscape-map-controls button,
+  #westlake-modes button,.checkin-origin-actions button,#westlake-scenes button
+) {
+  transform:none !important;
+  animation:none !important;
+  transition:background-color 140ms ease-out,border-color 140ms ease-out,color 140ms ease-out,opacity 120ms ease-out,box
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] button:not(:disabled):active { opacity:.86; }
+.westlake-v3.atlas-checkin[data-motion="restrained"] :is(
+  #westlake-nav,#westlake-season-dock,#westlake-time-pill
+)::before {
+  animation:none !important;
+  transform:none !important;
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] :is(
+  .wl-fx-pulse,.wl-sheen-flash
+
+=== 西湖光景 V1.0.0 源程序鉴别材料  第 60 页 ===
+) { display:none; }
+.westlake-v3.atlas-checkin[data-motion="restrained"] .wl-seg-thumb.is-gliding { filter:none; }
+.westlake-v3.atlas-checkin[data-motion="restrained"] :is(
+  .westlake-pin-cluster,.lightscape-explore-pin
+)::before,
+.westlake-v3.atlas-checkin[data-motion="restrained"] .westlake-pin-cluster::after {
+  transform:none !important;
+  transition:background-color 140ms ease-out,border-color 140ms ease-out,opacity 140ms ease-out;
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] .westlake-pin-cluster:is(:hover,:focus-visible)::before {
+  box-shadow:0 4px 10px var(--wl-pin-shadow),inset 0 1px 2px var(--wl-pin-spec);
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] #lightscape-position-hint:hover {
+  transform:translateX(-50%);
+  box-shadow:0 6px 16px var(--wl-pin-shadow);
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] :is(#westlake-feature,#westlake-spot-window):hover img {
+  transform:none;
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] :is(
+  #lightscape-distance-value,#westlake-solar-readout,.checkin-distance-scale span
+) { transform:none; transition:color 140ms ease-out; }
+.westlake-v3.atlas-checkin[data-motion="restrained"] .wl-elastic-slider[data-dragging="true"] {
+  --wl-track-h:8px;
+  --wl-thumb-w:22px;
+  --wl-thumb-h:17px;
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] .wl-elastic-thumb {
+  transform:translate(-50%,-50%) !important;
+  transition:left 140ms ease-out,box-shadow 140ms ease-out;
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] .wl-elastic-slider[data-dragging="true"] .wl-elastic-thumb {
+  transition:box-shadow 140ms ease-out;
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] .wl-elastic-fill { transition:width 140ms ease-out; }
+.westlake-v3.atlas-checkin[data-motion="restrained"] .wl-elastic-bubble,
+.westlake-v3.atlas-checkin[data-motion="restrained"] .wl-elastic-slider[data-dragging="true"] .wl-elastic-bubble {
+  transform:translate3d(-50%,0,0);
+  transition:opacity 140ms ease-out;
+}
+.westlake-v3.atlas-checkin[data-motion="restrained"] #westlake-season-toast {
+  transform:translate(-50%,0);
+  transition:opacity 180ms ease-out;
+}
+@media (prefers-reduced-motion:reduce) {
+  .westlake-v3.atlas-checkin[data-motion="restrained"] :is(
+    button,.wl-elastic-thumb,.wl-elastic-fill,.wl-elastic-bubble,
+    #westlake-season-toast
+  ) { transition:none !important; }
+}
+
