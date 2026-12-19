@@ -4,6 +4,114 @@ Spatial dataset:
 https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json
 Retrieved 2026-11-23. This project reuses spatial data only; application and modeling code are original to this project.
 
+林地、湖面和建筑细节
+树冠位置依据本项目的地形、绿地、水岸、道路与建筑轮廓推算，树种、树高和树量仅作环境模拟。林地遮挡、湖面反光、坡屋脊、窗格与屋面材质为程序模拟，未逐株或逐栋实测。树冠纹理由本项目生成。
+
+山上地标的建模依据
+雷峰塔、保俶塔与城隍阁为本项目按实景照片、公开建筑资料和地图轮廓绘制的程序化模型。建筑高度采用公开资料的近似值，檐角曲线、层间比例、颜色和灯光按照片估算。台基向下延伸以适应地形网格。图库照片仅用作外观参考。
+雷峰塔　清华同衡《雷峰新塔设计》、杭州城研中心《重建雷峰塔》及《佛塔篇·杭州雷峰塔》。建筑主体按五层八角、通高约 71.6 米建模。
+https://www.thupdi.com/project/view?id=1782
+https://m.thepaper.cn/baijiahao_6867916
+https://www.zgs.org.tw/ebook/book17-1/book17-1.pdf#page=80
+保俶塔　杭州文保资料。八面七层，通高 45.3 米，底层边长 3.26 米。
+https://wbdl.hzwbzx.cn/house?id=44
+https://hznews.hangzhou.com.cn/wghz/content/2024-04/25/content_8720355.htm
+城隍阁　设计单位项目介绍及杭州网实景资料。按通高 41.6 米和吴山建筑轮廓建模。
+https://www.hzyly.com/mobile/case-show.aspx?id=534
+https://hznews.hangzhou.com.cn/wghz/content/2019-01/24/content_7138032.htm
+
+城市建筑与西湖景点的近景模型
+以下模型由本项目根据地图轮廓、公开设计资料和实景照片绘制。塔楼幕墙、檐角、桥面铺装、灯饰和夜间发光效果按照片近似。模型供地图浏览，尺寸和构件不具备测绘精度。近景镜头对准建筑主体，游览入口和拍摄点仍使用各自的坐标。
+
+城市建筑
+西湖文化广场　https://www.ziad.cn/product/213.html
+https://commons.wikimedia.org/wiki/File:Westlake_Cultural_Square,_Hangzhou.jpg
+https://hznews.hangzhou.com.cn/tupian/content/2016-01/12/content_6041201.htm
+杭州中心　https://www.gpchicago.com/architecture/four-seasons-hotel-hangzhou-hangzhou-center/
+黄龙体育中心　https://www.hangzhou2022.cn/xwzx/jdxw/ttxw/202208/t20220809_51541.shtml
+浙江展览馆　https://commons.wikimedia.org/wiki/File:Zhejiang_Exhibition_Hall_01_2017-02.jpg
+浙江图书馆曙光路馆区　https://www.ziad.cn/product/217.html
+湖滨银泰 in77　https://www.shzsun.com/news_show.php?id=23
+杭州体育馆　https://z.hangzhou.com.cn/2020/rwwhql/content/content_7734444.htm
+杭州游泳健身中心　https://www.hzzx.gov.cn/cshz/content/2022-06/23/content_8288210.htm
+浙江美术馆　https://www.archiposition.com/items/20180714120618
+杭州大厦购物城　https://ori.hangzhou.com.cn/ornews/content/2009-09/24/content_2783712.htm
+
+湖岸、堤桥和园林
+断桥残雪　https://www.hzarchives.org.cn/info/6791
+https://z.hangzhou.com.cn/011xhsy/content/2011-06/21/content_3773072.htm
+白堤锦带桥　https://hznews.hangzhou.com.cn/chengshi/content/2013-09/15/content_4893927.htm
+苏堤六桥　https://hznews.hangzhou.com.cn/wghz/content/2019-03/15/content_7162087.htm
+三潭印月　https://hznews.hangzhou.com.cn/chengshi/content/2018-09/24/content_7072403_0.htm
+集贤亭　https://hznews.hangzhou.com.cn/wghz/content/2022-11/01/content_8388755.htm
+长桥公园双投桥和夕影亭　https://mdaily.hangzhou.com.cn/mrsb/2025/02/26/article_detail_3_20250226A034.html
+平湖秋月　https://tidenews.com.cn/news.html?id=2850172
+湖心亭　https://commons.wikimedia.org/wiki/Category:Huxin_Pavilion
+净慈寺　https://zjjcmspublic.oss-cn-hangzhou-zwynet-d01-a.internet.cloud.zj.gov.cn/jcms_files/jcms1/web3028/site/attach/0/130d29cd6c7e4a758eca7b4cde84df84.pdf#page=22
+钱王祠　https://z.hangzhou.com.cn/2020/rwwhql/content/content_7752302.htm
+文澜阁　https://wbdl.hzwbzx.cn/house?id=14
+
+城市建筑与西湖景点第二批近景模型
+国大城市广场按设计单位公布的主塔高度 130 米建模。六和塔取八面十三层的外观。太子湾风车和曲院风荷御碑的位置按园路和照片估算。法喜寺两侧廊庑按地形和院落轮廓示意，六和塔山坡及台阶适配地图高程。国大屏幕为自绘的湖山图案。画面中的花带、荷叶和锦鲤是静态场景细节。实景图片仅用于核对外形。照片点和建筑位置分开保留。
+
+城市建筑
+国大城市广场　椭圆主塔、弧形屏幕和十层裙房
+https://www.gmp.de/cn/news/41/press/4898/extending-the-existing-plaza
+https://www.gmp.de/cn/projects/3250/gda-plaza
+杭州嘉里中心　转角玻璃门厅、退台花池和采光天窗
+https://www1.hkexnews.hk/listedco/listconews/sehk/2017/0405/ltn20170405963_c.pdf#page=20
+https://www.kerryprops.com/cn/property-details/74/hangzhou-kerry-centre?location=1&type=4
+浙江世界贸易中心　弧形蓝玻璃、白色横带和落客雨篷
+https://b2b.travelrich.tw/ebook/237/237.pdf#page=66
+浙江胜利剧院　橙色雨篷和六个立体招牌字
+https://tidenews.com.cn/news.html?id=2650870&source=1
+https://pic.hangzhou.com.cn/hzyx/content/content_8671139_0.html
+浙大玉泉图书馆　阅览室双翼、中央书库与砖红色窗间墙
+https://www.hangchow.org/index.php/base/news_show/cid/11886
+https://touch.travel.qunar.com/comment/6090862
+浙大邵逸夫体育馆　长跨屋盖、东侧门廊与宽阶梯
+https://edp.zju.edu.cn/news/953
+杭州少年儿童图书馆　主入口坡道和东侧折面窗
+https://commons.wikimedia.org/wiki/File:杭州少年儿童图书馆正门_20190820.jpg
+https://www.zjhzlib.cn/fwwd/405.htm
+杭州博物馆　南北两馆、白墙黛瓦与三翼庭院
+https://paper.people.com.cn/rmrbhwb/html/2021-01/12/content_2028493.htm
+浙江西湖美术馆　分厅、木色窗框与临街台阶
+https://you.ctrip.com/sight/hangzhou14/1476659.html
+中国丝绸博物馆　S 形展廊、椭圆门厅和放射状天窗
+https://www.archiposition.com/items/20180525103044
+https://www.dkjz.com.cn/cn/yieji/jienenpinggu/20151112/114.html
+
+西湖景区
+六和塔　八角十三层塔身、木檐围廊和登塔石阶
+https://www.hzarchives.org.cn/info/1551
+https://z.hangzhou.com.cn/2021/syjy/content/content_8159557.html
+灵隐寺　大雄宝殿三重歇山顶、香炉与双石塔
+https://www.lingyinsi.org/detail_44_7946.html
+https://www.lingyinsi.org/detail_22_13932.html
+https://www.lingyinsi.org/detail_22_15352.html
+上天竺法喜寺　放生池、石拱桥与依山而建的廊庑
+https://tidenews.com.cn/news.html?id=2831603
+https://www.hztyzx.org.cn/article/7816.html
+岳王庙　五开间重檐门楼、匾额与红墙
+https://z.hangzhou.com.cn/2021/syjy/content/content_8114446.html
+白塔公园　闸口白塔的九层石檐、须弥座与浮雕龛
+https://wbdl.hzwbzx.cn/house?id=7
+太子湾公园　逍遥坡风车的木格风叶和弧形花带
+https://xixishidi.cn/blog/100.html
+https://th.trip.com/moments/detail/hangzhou-14-142938412/
+浴鹄湾　霁虹桥石拱、霁虹榭与飞虹廊
+https://travel.hangzhou.com.cn/content/2019-12/19/content_7644925.htm
+郭庄　临水景苏阁、白墙花窗与两宜轩
+https://www.hzyly.com/mobile/case-show.aspx?id=458
+https://blog.sina.com.cn/s/blog_5f33d9e30102z5v5.html
+曲院风荷　御碑亭、刻字石碑和北侧门廊
+https://z.hangzhou.com.cn/011xhsy/content/2011-06/21/content_3772927.htm
+https://www.sohu.com/a/329681819_737538
+花港观鱼　濠上乐水榭、竹廊和红鱼池锦鲤
+https://www.hzarchives.org.cn/info/6773
+https://blog.sina.com.cn/s/blog_520b11410102zqmd.html
+
 Visitor route network:
 trip-network.json contains OpenStreetMap road geometry and derived mode permissions for the atlas bounds. It is an ODbL 1.0 database from © OpenStreetMap contributors; dates are stored as data metadata when present. Directional permissions, stairs and bicycle access are evaluated separately. The permanently restricted Su and Bai Causeways and Broken Bridge are excluded from riding.
 https://download.openstreetmap.fr/extracts/asia/china/zhejiang.osm.pbf
