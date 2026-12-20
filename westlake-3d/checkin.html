@@ -444,7 +444,32 @@ body.westlake-v3.atlas-checkin #wl-egret-story .wl-egret-caption {
   .westlake-v3.atlas-checkin #loader { transition:none !important; }
   .wl-scroll .wl-egret:active::after { opacity:.6; transform:scale(1.3); }
 }
-</style>
+/* Night West Lake boot scene. The path is driven by the existing determinate progress value. */
+.atlas-checkin #loader { --wl-boot-progress: 0; position: fixed !important; inset: 0 !important; z-index: 9000 !important; display: grid !important; place-items: center; width: 100% !important; height: 100dvh !important; min-height: 100vh; box-sizing: border-box; overflow: hidden; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #07121a !important; color: #ffe8b0 !important; isolation: isolate; opacity: 1; pointer-events: auto; transition: opacity 760ms cubic-bezier(.22,.61,.36,1), visibility 760ms linear; }
+.atlas-checkin #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.atlas-checkin #loader > :not(.wl-night-loader-bg):not(.wl-night-loader-lights):not(.wl-night-loader-copy):not(.checkin-boot-progress) { visibility: hidden !important; }
+.wl-night-loader-bg { position: absolute; inset: 0; z-index: -3; background: #07121a url("launch/westlake-night.webp") center / cover no-repeat; transform: scale(1.015); }
+.wl-night-loader-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 52% 56%, transparent 20%, rgba(3,10,16,.2) 68%, rgba(3,10,16,.72) 100%), linear-gradient(180deg, rgba(3,12,20,.38), rgba(3,10,16,.12) 48%, rgba(3,10,16,.55)); }
+.wl-night-loader-lights { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.wl-lake-guide { fill: none; stroke: rgba(255,220,145,.2); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wl-lake-progress { fill: none; stroke: #ffd889; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--wl-boot-progress)); filter: url(#wl-night-glow); vector-effect: non-scaling-stroke; transition: stroke-dashoffset 180ms linear; }
+.wl-lake-trace { fill: none; stroke: rgba(167,225,190,.38); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 15; vector-effect: non-scaling-stroke; opacity: .62; }
+.wl-night-shore-lights { opacity: 0; transform-origin: 960px 540px; transition: opacity 460ms ease; }
+.wl-night-shore-lights circle { fill: #ffdda0; stroke: #fff4ce; stroke-width: 1.5; r: 5; opacity: .9; }
+#loader.wl-boot-complete .wl-night-shore-lights { opacity: 1; }
+#loader.wl-boot-complete .wl-night-shore-lights circle { animation: wl-shore-bloom 920ms cubic-bezier(.22,.61,.36,1) both; animation-delay: calc(var(--wl-light-i) * 38ms); }
+@keyframes wl-shore-bloom { 0% { opacity: 0; transform: scale(.2); } 55% { opacity: 1; transform: scale(1.35); } 100% { opacity: .82; transform: scale(1); } }
+.wl-night-loader-copy { position: absolute; left: max(24px, env(safe-area-inset-left) + 24px); bottom: max(28px, env(safe-area-inset-bottom) + 28px); z-index: 2; display: grid; gap: 8px; text-align: left; color: #fff0c4; text-shadow: 0 2px 20px rgba(0,0,0,.45); pointer-events: none; }
+.wl-night-loader-copy strong { font: 600 clamp(24px, 4vw, 48px)/1.1 "Songti SC", "STSong", serif; letter-spacing: .18em; }
+.wl-night-loader-copy span { font: 400 12px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: .18em; color: rgba(255,238,193,.78); }
+.atlas-checkin #loader .checkin-boot-progress { position: absolute; left: max(24px, env(safe-area-inset-left) + 24px); right: max(24px, env(safe-area-inset-right) + 24px); bottom: max(14px, env(safe-area-inset-bottom) + 14px); z-index: 2; width: auto; transform: none; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 0; margin: 0; }
+.atlas-checkin #loader #checkin-loading-label { color: rgba(255,238,193,.78); font: 500 12px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: .12em; text-align: right; }
+.atlas-checkin #loader #checkin-progress { width: 100%; height: 2px; border: 0; border-radius: 2px; background: rgba(255,228,160,.22); -webkit-appearance: none; appearance: none; }
+.atlas-checkin #loader #checkin-progress::-webkit-progress-bar { background: rgba(255,228,160,.22); }
+.atlas-checkin #loader #checkin-progress::-webkit-progress-value { background: #ffd889; box-shadow: 0 0 12px rgba(255,216,137,.8); }
+.atlas-checkin #loader #checkin-progress::-moz-progress-bar { background: #ffd889; }
+@media (max-width: 599px) { .wl-night-loader-copy strong { font-size: 28px; } .wl-night-loader-copy span { font-size: 11px; } .wl-lake-progress { stroke-width: 6; } }
+@media (prefers-reduced-motion: reduce) { .atlas-checkin #loader { transition-duration: 120ms; } .wl-lake-progress { transition: none; } #loader.wl-boot-complete .wl-night-shore-lights circle { animation: none; opacity: .85; } }</style>
 <link rel="stylesheet" href="style-9f5ddbd64d.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
@@ -456,7 +481,7 @@ body.westlake-v3.atlas-checkin #wl-egret-story .wl-egret-caption {
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-3JLTBHZT.js?v=hover-portal-20261220">
+<link rel="modulepreload" href="app-3JLTBHZT.js?v=night-loader-20261220">
 <link rel="modulepreload" href="map-GLWYU7XB.js">
 <link rel="modulepreload" href="map-OCKLCC54.js">
 <link rel="modulepreload" href="map-UPEJCTU7.js"><meta name="atlas-city-worker" content="atlas-city-worker-DOHW2XX4.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
@@ -468,7 +493,15 @@ body.westlake-v3.atlas-checkin #wl-egret-story .wl-egret-caption {
 </head>
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
 <div id="loader">
-  <figure class="wl-scroll" data-shown>
+  <div class="wl-night-loader-bg" aria-hidden="true"></div>
+  <svg class="wl-night-loader-lights" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><filter id="wl-night-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+    <path class="wl-lake-guide" pathLength="100" d="M 826 294 C 760 344 714 424 710 517 C 706 607 758 671 741 742 C 724 815 766 905 842 962 C 928 1027 1058 1042 1174 1005 C 1281 971 1355 891 1370 796 C 1385 705 1336 640 1340 553 C 1344 452 1293 360 1214 306 C 1103 231 934 219 826 294 Z" />
+    <path class="wl-lake-progress" pathLength="100" d="M 826 294 C 760 344 714 424 710 517 C 706 607 758 671 741 742 C 724 815 766 905 842 962 C 928 1027 1058 1042 1174 1005 C 1281 971 1355 891 1370 796 C 1385 705 1336 640 1340 553 C 1344 452 1293 360 1214 306 C 1103 231 934 219 826 294 Z" />
+    <path class="wl-lake-trace" d="M 872 328 C 824 382 799 449 804 522 C 810 592 850 654 829 722 C 805 801 849 876 918 916" />
+    <g class="wl-night-shore-lights" filter="url(#wl-night-glow)"><circle style="--wl-light-i:0" cx="816" cy="318" r="5" /><circle style="--wl-light-i:1" cx="753" cy="400" r="4" /><circle style="--wl-light-i:2" cx="722" cy="516" r="5" /><circle style="--wl-light-i:3" cx="752" cy="636" r="4" /><circle style="--wl-light-i:4" cx="745" cy="760" r="5" /><circle style="--wl-light-i:5" cx="789" cy="880" r="4" /><circle style="--wl-light-i:6" cx="864" cy="976" r="5" /><circle style="--wl-light-i:7" cx="988" cy="1021" r="4" /><circle style="--wl-light-i:8" cx="1112" cy="1018" r="5" /><circle style="--wl-light-i:9" cx="1235" cy="965" r="4" /><circle style="--wl-light-i:10" cx="1320" cy="874" r="5" /><circle style="--wl-light-i:11" cx="1364" cy="756" r="4" /><circle style="--wl-light-i:12" cx="1352" cy="634" r="5" /><circle style="--wl-light-i:13" cx="1334" cy="500" r="4" /><circle style="--wl-light-i:14" cx="1285" cy="390" r="5" /><circle style="--wl-light-i:15" cx="1200" cy="318" r="4" /><circle style="--wl-light-i:16" cx="1068" cy="267" r="5" /><circle style="--wl-light-i:17" cx="935" cy="262" r="4" /></g>
+  </svg>
+  <div class="wl-night-loader-copy" aria-hidden="true"><strong>夜游西湖</strong><span>灯火沿湖岸缓缓点亮</span></div>  <figure class="wl-scroll" data-shown>
     <picture aria-hidden="true">
       <!-- Embedded previews can be 0 × 0 before layout, matching every minimum aspect ratio. -->
       <source media="(max-width:0px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
@@ -496,6 +529,20 @@ body.westlake-v3.atlas-checkin #wl-egret-story .wl-egret-caption {
   </div>
 </div>
 <script>
+(() => {
+  const loader = document.getElementById('loader');
+  const progress = document.getElementById('checkin-progress');
+  if (!loader || !progress || window.__westlakeNightLoaderSync) return;
+  window.__westlakeNightLoaderSync = true;
+  const sync = () => {
+    const value = Math.max(0, Math.min(100, Number(progress.value) || 0));
+    loader.style.setProperty('--wl-boot-progress', value.toFixed(3));
+    if (value >= 99.95) loader.classList.add('wl-boot-complete');
+    if (!loader.hidden && !loader.classList.contains('hidden')) requestAnimationFrame(sync);
+  };
+  requestAnimationFrame(sync);
+})();
+</script><script>
 // Desktop and mobile use the same determinate startup scale.
 document.getElementById('checkin-progress').max = 100;
 if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatform?.()) {
@@ -1196,7 +1243,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
   }
 })();
 </script>
-<script type="module" src="app-3JLTBHZT.js?v=hover-portal-20261220" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-3JLTBHZT.js?v=night-loader-20261220" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多功能</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
