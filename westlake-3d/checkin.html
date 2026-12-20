@@ -469,7 +469,11 @@ body.westlake-v3.atlas-checkin #wl-egret-story .wl-egret-caption {
 .atlas-checkin #loader #checkin-progress::-webkit-progress-value { background: #ffd889; box-shadow: 0 0 12px rgba(255,216,137,.8); }
 .atlas-checkin #loader #checkin-progress::-moz-progress-bar { background: #ffd889; }
 @media (max-width: 599px) { .wl-night-loader-copy strong { font-size: 28px; } .wl-night-loader-copy span { font-size: 11px; } .wl-lake-progress { stroke-width: 6; } }
-@media (prefers-reduced-motion: reduce) { .atlas-checkin #loader { transition-duration: 120ms; } .wl-lake-progress { transition: none; } #loader.wl-boot-complete .wl-night-shore-lights circle { animation: none; opacity: .85; } }</style>
+@media (prefers-reduced-motion: reduce) { .atlas-checkin #loader { transition-duration: 120ms; } .wl-lake-progress { transition: none; } #loader.wl-boot-complete .wl-night-shore-lights circle { animation: none; opacity: .85; } }/* Keep the night cover above the legacy cover rules. */
+body.atlas-edition.atlas-checkin[data-map-loading] #loader,
+body.atlas-edition.atlas-checkin[data-map-warming] #loader { position: fixed !important; inset: 0 !important; display: grid !important; place-items: center; background: #07121a !important; color: #ffe8b0 !important; }
+.wl-night-loader-bg { z-index: 0 !important; }
+.wl-night-loader-lights { z-index: 1 !important; }</style>
 <link rel="stylesheet" href="style-9f5ddbd64d.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
