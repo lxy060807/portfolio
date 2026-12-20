@@ -1880,6 +1880,11 @@ body.westlake-v3.atlas-checkin #stage #lightscape-dock {
     backdrop-filter: none !important;
     border-radius: 0 !important;
   }
+  /* The desktop map stays fully visible. The periphery veil is useful on the
+     small-screen focus state, but its masked blur reads as a pale board here. */
+  body.westlake-v3.atlas-checkin.lightscape-mode #stage > #map-periphery {
+    display: none !important;
+  }
 }
 body.westlake-v3.atlas-checkin > header .brand .brand-mark {
   background: linear-gradient(145deg, #CF523D, #A83727) !important;
