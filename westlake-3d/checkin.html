@@ -448,7 +448,7 @@ body.westlake-v3.atlas-checkin #wl-egret-story .wl-egret-caption {
 .atlas-checkin #loader { --wl-boot-progress: 0; position: fixed !important; inset: 0 !important; z-index: 9000 !important; display: grid !important; place-items: center; width: 100% !important; height: 100dvh !important; min-height: 100vh; box-sizing: border-box; overflow: hidden; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #07121a !important; color: #ffe8b0 !important; isolation: isolate; opacity: 1; pointer-events: auto; transition: opacity 760ms cubic-bezier(.22,.61,.36,1), visibility 760ms linear; }
 .atlas-checkin #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .atlas-checkin #loader > :not(.wl-night-loader-bg):not(.wl-night-loader-lights):not(.wl-night-loader-copy):not(.checkin-boot-progress) { visibility: hidden !important; }
-.wl-night-loader-bg { position: absolute; inset: 0; z-index: -3; background: #07121a url("launch/westlake-night.webp") center / cover no-repeat; transform: scale(1.015); }
+.wl-night-loader-bg { position: absolute; inset: 0; z-index: -3; background: #07121a url("launch/westlake-night.webp") center / contain no-repeat; transform: scale(1.015); }
 .wl-night-loader-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 52% 56%, transparent 20%, rgba(3,10,16,.2) 68%, rgba(3,10,16,.72) 100%), linear-gradient(180deg, rgba(3,12,20,.38), rgba(3,10,16,.12) 48%, rgba(3,10,16,.55)); }
 .wl-night-loader-lights { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .wl-lake-guide { fill: none; stroke: rgba(255,220,145,.2); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -498,7 +498,7 @@ body.atlas-edition.atlas-checkin[data-map-warming] #loader { position: fixed !im
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
 <div id="loader">
   <div class="wl-night-loader-bg" aria-hidden="true"></div>
-  <svg class="wl-night-loader-lights" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <svg class="wl-night-loader-lights" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <defs><filter id="wl-night-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
     <path class="wl-lake-guide" pathLength="100" d="M 826 294 C 760 344 714 424 710 517 C 706 607 758 671 741 742 C 724 815 766 905 842 962 C 928 1027 1058 1042 1174 1005 C 1281 971 1355 891 1370 796 C 1385 705 1336 640 1340 553 C 1344 452 1293 360 1214 306 C 1103 231 934 219 826 294 Z" />
     <path class="wl-lake-progress" pathLength="100" d="M 826 294 C 760 344 714 424 710 517 C 706 607 758 671 741 742 C 724 815 766 905 842 962 C 928 1027 1058 1042 1174 1005 C 1281 971 1355 891 1370 796 C 1385 705 1336 640 1340 553 C 1344 452 1293 360 1214 306 C 1103 231 934 219 826 294 Z" />
