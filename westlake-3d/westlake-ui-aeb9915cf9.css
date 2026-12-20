@@ -1868,6 +1868,19 @@ body.westlake-v3.atlas-checkin #stage #lightscape-dock {
   border-radius: var(--lake-panel) !important;
   box-shadow: var(--jade-panel-shadow) !important;
 }
+/* The desktop dock is a positioning grid for its child cards. Keep the grid
+   itself transparent so it never becomes a full-width white board over the
+   map. The spot and console children keep their own surfaces. */
+@media (min-width:960px) {
+  body.westlake-v3.atlas-checkin.lightscape-mode #stage > #lightscape-dock {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-radius: 0 !important;
+  }
+}
 body.westlake-v3.atlas-checkin > header .brand .brand-mark {
   background: linear-gradient(145deg, #CF523D, #A83727) !important;
   border-radius: 50% !important;
