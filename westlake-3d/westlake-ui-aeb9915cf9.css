@@ -369,6 +369,14 @@ body.westlake-v3.atlas-checkin #stage :is(#lightscape-recenter,#lightscape-zoom-
   body.westlake-v3.atlas-checkin.lightscape-mode #stage:has(#lightscape-dock[data-catalogue]) #lightscape-map-controls {
     right: var(--lake-right); width: var(--lake-tap); padding: 0;
   }
+  /* Keep the catalogue heading and map controls on separate rows on phones.
+     The range select is interactive, so placing it over the zoom button makes
+     the button impossible to tap on narrow viewports. */
+  @media (max-width:959px) {
+    body.westlake-v3.atlas-checkin.lightscape-mode #stage:has(#lightscape-dock[data-catalogue]) #lightscape-map-controls {
+      top: calc(var(--lake-row) + var(--lake-tap) + 8px);
+    }
+  }
   body.westlake-v3.atlas-checkin.lightscape-mode #stage:has(#lightscape-dock[data-catalogue]) footer {
     top: calc(var(--lake-row) + var(--lake-tap)); left: var(--lake-left);
   }
@@ -1862,29 +1870,23 @@ body.westlake-v3.atlas-checkin :is(#westlake-more-dialog,#checkin-directory,#pla
   -webkit-backdrop-filter: var(--jade-blur) !important;
   backdrop-filter: var(--jade-blur) !important;
 }
+/* The itinerary can occupy most of a phone viewport. A large frosted sheet
+   makes every map pixel behind it expensive to composite while the user plans
+   a trip, so keep this panel opaque and lightweight on mobile. */
+@media (max-width:959px) {
+  body.westlake-v3.atlas-checkin #stage #atlas-details[data-mode="trip"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #atlas-details[data-mode="trip"]::before {
+    display: none !important;
+  }
+}
 body.westlake-v3.atlas-checkin #stage #lightscape-dock {
   background-color: var(--lake-paper) !important;
   background-image: var(--jade-aura) !important;
   border-radius: var(--lake-panel) !important;
   box-shadow: var(--jade-panel-shadow) !important;
-}
-/* The desktop dock is a positioning grid for its child cards. Keep the grid
-   itself transparent so it never becomes a full-width white board over the
-   map. The spot and console children keep their own surfaces. */
-@media (min-width:960px) {
-  body.westlake-v3.atlas-checkin.lightscape-mode #stage > #lightscape-dock {
-    background: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    border-radius: 0 !important;
-  }
-  /* The desktop map stays fully visible. The periphery veil is useful on the
-     small-screen focus state, but its masked blur reads as a pale board here. */
-  body.westlake-v3.atlas-checkin.lightscape-mode #stage > #map-periphery {
-    display: none !important;
-  }
 }
 body.westlake-v3.atlas-checkin > header .brand .brand-mark {
   background: linear-gradient(145deg, #CF523D, #A83727) !important;
