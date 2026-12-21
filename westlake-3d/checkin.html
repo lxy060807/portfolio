@@ -512,7 +512,7 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-KAOHW62Z.js?v=loader-origin-no-wrap5-20261220">
+<link rel="modulepreload" href="app-KAOHW62Z.js?v=loader-gate-stable-20261221">
 <link rel="modulepreload" href="map-GLWYU7XB.js">
 <link rel="modulepreload" href="map-OCKLCC54.js">
 <link rel="modulepreload" href="map-UPEJCTU7.js"><meta name="atlas-city-worker" content="atlas-city-worker-DOHW2XX4.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
@@ -1270,7 +1270,77 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
   }
 })();
 </script>
-<script type="module" src="app-KAOHW62Z.js?v=loader-origin-no-wrap5-20261220" onerror="atlasQuickSearch.fail()"></script>
+<script id="wl-loader-ready-gate">
+(() => {
+  const loader = document.getElementById('loader');
+  const body = document.body;
+  if (!loader || !body) return;
+
+  // The app's first render can finish before the remaining GPU work is visible.
+  // Keep the full-screen loader until the scene has rendered several stable frames.
+  let released = false;
+  let stableSince = 0;
+  let lastGeometryKey = '';
+  let observer;
+  let poll;
+
+  const keepCovered = () => {
+    if (released) return;
+    if (!body.hasAttribute('data-map-loading')) body.setAttribute('data-map-warming', '');
+    if (loader.hidden) loader.hidden = false;
+    if (loader.classList.contains('hidden')) loader.classList.remove('hidden');
+  };
+
+  const readState = () => {
+    let diagnostics = null;
+    try { diagnostics = window.__sceneDiagnostics?.() || null; } catch {}
+    const canvas = document.querySelector('#scene canvas');
+    const progress = Number(document.querySelector('#checkin-progress')?.value || 0);
+    const ready = !!diagnostics?.ready;
+    const rendered = Number(diagnostics?.performance?.renderFrame || 0);
+    const geometries = Number(diagnostics?.geometries || 0);
+    const triangles = Number(diagnostics?.triangles || 0);
+    const canvasReady = !!canvas && canvas.width > 0 && canvas.height > 0 && canvas.clientWidth > 0 && canvas.clientHeight > 0;
+    const streaming = !!diagnostics?.performance?.streaming;
+    const key = [geometries, triangles, canvas?.width || 0, canvas?.height || 0].join(':');
+    return { ready, rendered, geometries, triangles, canvasReady, streaming, progress, key };
+  };
+
+  const releaseWhenStable = () => {
+    if (released) return;
+    keepCovered();
+    const state = readState();
+    const complete = state.ready && state.rendered >= 12 && state.geometries > 0 && state.triangles > 0 && state.canvasReady && !state.streaming && state.progress >= 99.95;
+    if (!complete) {
+      stableSince = 0;
+      lastGeometryKey = state.key;
+      return;
+    }
+    if (state.key !== lastGeometryKey) {
+      lastGeometryKey = state.key;
+      stableSince = performance.now();
+      return;
+    }
+    if (!stableSince) stableSince = performance.now();
+    if (performance.now() - stableSince < 450) return;
+
+    released = true;
+    observer?.disconnect();
+    if (poll) clearInterval(poll);
+    loader.classList.add('wl-boot-complete', 'hidden');
+    loader.hidden = true;
+    body.removeAttribute('data-map-warming');
+  };
+
+  observer = new MutationObserver(() => {
+    if (!released) keepCovered();
+  });
+  observer.observe(body, { attributes: true, attributeFilter: ['data-map-loading', 'data-map-warming'] });
+  observer.observe(loader, { attributes: true, attributeFilter: ['class', 'hidden'] });
+  poll = setInterval(releaseWhenStable, 100);
+  requestAnimationFrame(releaseWhenStable);
+})();
+</script><script type="module" src="app-KAOHW62Z.js?v=loader-gate-stable-20261221" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多功能</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
