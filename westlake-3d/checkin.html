@@ -1294,7 +1294,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
   const readState = () => {
     let diagnostics = null;
     try { diagnostics = window.__sceneDiagnostics?.() || null; } catch {}
-    const canvas = document.querySelector('#scene canvas');
+    const canvas = document.querySelector('#scene');
     const progress = Number(document.querySelector('#checkin-progress')?.value || 0);
     const ready = !!diagnostics?.ready;
     const rendered = Number(diagnostics?.performance?.renderFrame || 0);
