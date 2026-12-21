@@ -482,7 +482,7 @@ body.atlas-edition.atlas-checkin[data-map-warming] #loader { position: fixed !im
 .wl-lake-origin { transform: none !important; transform-origin: 0 0; }
 .wl-lake-origin { fill: #ffd36f; stroke: #fff0b8; stroke-width: 1.5; r: 5.5; opacity: .96; filter: url(#wl-night-glow); vector-effect: non-scaling-stroke; }
 #loader.wl-boot-complete .wl-lake-origin { opacity: .72; }
-.wl-lake-progress { stroke: #ffd36f; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100 100; filter: url(#wl-night-glow); }
+.wl-lake-progress { stroke: #ffd36f; stroke-width: 8; stroke-linecap: butt; stroke-linejoin: round; stroke-dasharray: 100 100; filter: url(#wl-night-glow); }
 .wl-lake-aura { fill: none; stroke: #ffd77d; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; filter: url(#wl-night-glow); vector-effect: non-scaling-stroke; }
 .wl-city-lights { opacity: 0; transform-origin: 960px 540px; transform: scale(.36); }
 .wl-city-lights circle { fill: #ffd77d; opacity: .72; }
@@ -512,7 +512,7 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-8ce2ee2e48.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-KAOHW62Z.js?v=loader-fixed-tail-20261220">
+<link rel="modulepreload" href="app-KAOHW62Z.js?v=loader-fixed-tail-static-20261220">
 <link rel="modulepreload" href="map-GLWYU7XB.js">
 <link rel="modulepreload" href="map-OCKLCC54.js">
 <link rel="modulepreload" href="map-UPEJCTU7.js"><meta name="atlas-city-worker" content="atlas-city-worker-DOHW2XX4.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
@@ -1261,7 +1261,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
   }
 })();
 </script>
-<script type="module" src="app-KAOHW62Z.js?v=loader-fixed-tail-20261220" onerror="atlasQuickSearch.fail()"></script>
+<script type="module" src="app-KAOHW62Z.js?v=loader-fixed-tail-static-20261220" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多功能</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
