@@ -1286,7 +1286,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
 
   const keepCovered = () => {
     if (released) return;
-    if (!body.hasAttribute('data-map-loading')) body.setAttribute('data-map-warming', '');
+    if (!body.hasAttribute('data-map-loading') && !body.hasAttribute('data-map-warming')) body.setAttribute('data-map-warming', '');
     if (loader.hidden) loader.hidden = false;
     if (loader.classList.contains('hidden')) loader.classList.remove('hidden');
   };
