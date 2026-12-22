@@ -489,7 +489,7 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-4d3991845e.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-IBNOOR5Z.js">
+<link rel="modulepreload" href="app-ALV6G27Y.js">
 <link rel="modulepreload" href="map-5MUMD2HB.js">
 <link rel="modulepreload" href="map-YJTIW2MX.js">
 <link rel="modulepreload" href="map-UPEJCTU7.js"><meta name="atlas-city-worker" content="atlas-city-worker-6NGK7LXU.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
@@ -497,7 +497,7 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
 <link rel="stylesheet" href="westlake-v3-1505ecce07.css">
-<link rel="stylesheet" href="westlake-ui-aeb9915cf9.css">
+<link rel="stylesheet" href="westlake-ui-5ddd37f6f7.css">
 </head>
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
 <div id="loader">
@@ -1173,17 +1173,24 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
         <button id="lightscape-time-guide-action" type="button"></button>
       </div>
       </div><div id="westlake-quick-chips" role="group" aria-label="快捷筛选">
-        <button type="button" data-wl-chip="real" aria-pressed="true">实拍</button>
-        <button type="button" data-wl-chip="season" aria-pressed="false">当季</button>
-        <button type="button" data-wl-chip="all" aria-pressed="false">全部 <small id="westlake-all-count"></small></button>
+        <button type="button" data-wl-chip="real" aria-pressed="true">此刻必拍</button>
+        <button type="button" data-wl-chip="season" aria-pressed="false">当季限定</button>
+        <button type="button" data-wl-chip="all" aria-pressed="false">全览 <small id="westlake-all-count"></small></button>
         <label class="wl-walk-limit">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.5V12l3 1.75"/></svg>
           <select id="westlake-walk-limit" aria-label="步行用时上限，选择时切换到步行"><option value="0">步行用时</option><option value="15">15 分钟内</option><option value="30">30 分钟内</option><option value="45">45 分钟内</option></select>
         </label>
       </div>
+      <div id="westlake-mood-chips" role="group" aria-label="气象与出片氛围筛选">
+        <button type="button" data-wl-mood="auto" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 11.7 7.3 16.5 9 11.7 10.7 10 15.5 8.3 10.7 3.5 9 8.3 7.3Z"/></svg><span>顺时</span></button>
+        <button type="button" data-wl-mood="fog" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8.5c2-1.4 4-1.4 6 0s4 1.4 8 0M3 12c2.5-1.2 4.5-1.2 7 0s4.5 1.2 7 0M5 15.2h10"/></svg><span>晨雾</span></button>
+        <button type="button" data-wl-mood="sunset" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14h15M5.5 14a4.5 4.5 0 0 1 9 0M10 4.5v2M5 7.5l1.3 1.3M15 7.5l-1.3 1.3"/></svg><span>日落</span></button>
+        <button type="button" data-wl-mood="snow" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M4 6.5l12 7M16 6.5l-12 7"/></svg><span>雪景</span></button>
+        <button type="button" data-wl-mood="night" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14.5 12.2A5.5 5.5 0 0 1 7.8 5.5a5.8 5.8 0 1 0 6.7 6.7Z"/></svg><span>夜色</span></button>
+      </div>
       <div id="westlake-now-banner">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.75 17h18.5M6.5 17a5.5 5.5 0 0 1 11 0M12 4.5v2.5M5.4 9.4l1.5 1.5M18.6 9.4l-1.5 1.5M8 20.5h8"/></svg>
-        <span id="westlake-now-context"></span><button id="lightscape-only-fit" type="button" aria-pressed="false" aria-label="只看宜拍机位">宜拍</button>
+        <span id="westlake-now-context"></span><button id="lightscape-only-fit" type="button" aria-pressed="false" aria-label="只看此刻出片机位">此刻出片</button>
       </div>
       <button id="westlake-feature" type="button" hidden>
         <img alt="" width="448" height="224" decoding="async">
@@ -1777,7 +1784,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
   poll = setInterval(releaseWhenStable, 70);
   requestAnimationFrame(releaseWhenStable);
 })();
-</script><script type="module" src="app-IBNOOR5Z.js" onerror="atlasQuickSearch.fail()"></script>
+</script><script type="module" src="app-ALV6G27Y.js" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多功能</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
