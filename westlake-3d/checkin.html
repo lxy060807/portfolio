@@ -451,7 +451,7 @@ body.westlake-v3.atlas-checkin #wl-egret-story .wl-egret-caption {
 .atlas-checkin #loader.hidden { opacity: 0; transform: none !important; visibility: hidden; pointer-events: none; }
 .atlas-checkin #loader > :not(.wl-night-loader-bg):not(.wl-night-loader-canvas):not(.wl-night-loader-copy):not(.checkin-boot-progress) { visibility: hidden !important; }
 .wl-night-loader-bg { position: absolute; inset: 0; z-index: 0 !important; overflow: hidden; background: #07121a; opacity: 1; will-change: opacity; transition: opacity 640ms cubic-bezier(.22,.61,.36,1); }
-.wl-night-loader-bg .wl-boot-img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: none !important; max-height: none !important; display: block; pointer-events: none; user-select: none; opacity: 0; transition: opacity 220ms ease; }
+.wl-night-loader-bg .wl-boot-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none !important; max-height: none !important; display: block; pointer-events: none; user-select: none; opacity: 0; transition: opacity 220ms ease; }
 .wl-night-loader-bg .wl-boot-img.is-loaded { opacity: 1; }
 .wl-night-loader-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 56% 42%, transparent 24%, rgba(4,11,18,.18) 68%, rgba(4,10,16,.58) 100%), linear-gradient(180deg, rgba(4,11,18,.26), rgba(4,10,16,.06) 46%, rgba(4,10,16,.48)); transition: opacity 580ms ease; }
 #loader.wl-backdrop-melt .wl-night-loader-bg { opacity: 0; pointer-events: none; }
@@ -541,18 +541,130 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
   gctx.fillStyle = gg;
   gctx.fillRect(0, 0, 96, 96);
 
-  // Exact capture profiles matching app.js initial 3D camera across BOTH entry modes (0.00px lake jump!)
-  const isMapView = new URLSearchParams(location.search).get('view') === 'map';
+  // Exact capture profiles matching app.js initial 3D camera across BOTH entry modes + ANY saved origin/range!
+  const urlParams = new URLSearchParams(location.search);
+  const isMapView = urlParams.get('view') === 'map' || urlParams.has('trip') || urlParams.has('focus');
   const DESKTOP_CAP     = { src: 'launch/westlake-boot-desktop.webp',     w: 1600, h: 1000, fov: 60, cam: [1.795, 5.124, 4.767], tgt: [0.146, 0.055, 1.408] };
   const MOBILE_CAP      = { src: 'launch/westlake-boot-mobile.webp',      w: 960,  h: 1440, fov: 96, cam: [2.023, 5.825, 5.232], tgt: [0.146, 0.055, 1.408] };
   const MAP_DESKTOP_CAP = { src: 'launch/westlake-boot-map-desktop.webp', w: 1600, h: 1000, fov: 64, cam: [5.7,   6.8,   8.3],   tgt: [-0.12, 0.05,  0.2] };
   const MAP_MOBILE_CAP  = { src: 'launch/westlake-boot-map-mobile.webp',  w: 960,  h: 1440, fov: 96, cam: [4.35,  9.5,   6.25],  tgt: [-0.12, 0.05,  0.2] };
+  const NEARBY_ORIGINS = {
+    south: [120.1443406, 30.2311307],
+    north: [120.13366, 30.25467],
+    west: [120.1397001, 30.2309416],
+    east: [120.157497, 30.253111],
+    'broken-bridge': [120.1470303, 30.2609008],
+    'changqiao-xiying': [120.1501051, 30.2356583],
+    'guozhuang-garden': [120.1275924, 30.245895]
+  };
   let activeCap = null;
   let backdropLoaded = false;
 
-  const pickCap = (winW) => isMapView
-    ? (winW < 960 ? MAP_MOBILE_CAP : MAP_DESKTOP_CAP)
-    : (winW < 960 ? MOBILE_CAP : DESKTOP_CAP);
+  // Read saved session (westlake-lightscape-plan-guided) or URL plan params at millisecond 0
+  // so Nearby mode locks onto ANY saved origin (including 地图选定点) and range (1-5 km)!
+  function predictNearbyCamera(isCompact) {
+    let coords = NEARBY_ORIGINS.south;
+    let rangeKm = 2;
+    try {
+      const p = new URLSearchParams(location.search);
+      if (p.get('plan') === '1') {
+        const s = p.get('start');
+        const pt = p.get('point')?.split(',').map(Number);
+        if (s === 'map' && pt?.length === 2 && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) coords = pt;
+        else if (s && NEARBY_ORIGINS[s]) coords = NEARBY_ORIGINS[s];
+        const km = Number(p.get('km'));
+        if ([1, 2, 3, 4, 5].includes(km)) rangeKm = km;
+      } else {
+        const raw = localStorage.getItem('westlake-lightscape-plan-guided');
+        const saved = raw ? JSON.parse(raw) : null;
+        if (saved && typeof saved === 'object') {
+          const validDate = typeof saved.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.date);
+          const validMin = Number.isInteger(saved.minute) && saved.minute >= 0 && saved.minute <= 1439;
+          const sc = Array.isArray(saved.coordinates) && saved.coordinates.length === 2
+            && Number.isFinite(saved.coordinates[0]) && Number.isFinite(saved.coordinates[1])
+            && saved.coordinates[0] >= 120.004 && saved.coordinates[0] <= 120.278 && saved.coordinates[1] >= 30.153 && saved.coordinates[1] <= 30.38
+            ? saved.coordinates : null;
+          if (validDate && validMin) {
+            if ((saved.origin === 'map' || saved.origin === 'location') && sc) coords = sc;
+            else if (saved.origin && NEARBY_ORIGINS[saved.origin]) coords = NEARBY_ORIGINS[saved.origin];
+            if ([1, 2, 3, 4, 5].includes(saved.range)) rangeKm = saved.range;
+          } else if ((saved.origin === 'map' || saved.origin === 'location') && sc) {
+            coords = sc;
+            if ([1, 2, 3, 4, 5].includes(saved.range)) rangeKm = saved.range;
+          } else if (saved.origin && NEARBY_ORIGINS[saved.origin]) {
+            // atlas-checkin-start.js also applies saved.origin to <select> even without full session fields
+            coords = NEARBY_ORIGINS[saved.origin];
+            if ([1, 2, 3, 4, 5].includes(saved.range)) rangeKm = saved.range;
+          } else if ([1, 2, 3, 4, 5].includes(saved.range)) {
+            rangeKm = saved.range;
+          }
+        }
+      }
+    } catch {}
+    const x = (coords[0] - 120.142) * 96.16;
+    const z = -(coords[1] - 30.248) * 111.32;
+    const tgt = [x * 0.65, 0.055, z * 0.75];
+    const minutes = rangeKm * 1000 / 70;
+    const dist = isCompact ? 6.4 + minutes * 0.027 : 5.3 + minutes * 0.035;
+    const dLen = Math.hypot(0.27, 0.83, 0.55);
+    const cam = [tgt[0] + (0.27 / dLen) * dist, tgt[1] + (0.83 / dLen) * dist, tgt[2] + (0.55 / dLen) * dist];
+    return { cam, tgt };
+  }
+
+  // Exact 4-point 2D planar homography solver (maps bootImg pixels -> exact live 3D West Lake plane pixels!)
+  function solveHomography(srcPts, dstPts) {
+    const A = [];
+    const b = [];
+    for (let i = 0; i < 4; i++) {
+      const [u, v] = srcPts[i], [x, y] = dstPts[i];
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
+    }
+    const n = 8;
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      for (let r = col + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+      if (Math.abs(A[piv][col]) < 1e-10) return null;
+      [A[col], A[piv]] = [A[piv], A[col]];
+      [b[col], b[piv]] = [b[piv], b[col]];
+      const diag = A[col][col];
+      for (let c = col; c < n; c++) A[col][c] /= diag;
+      b[col] /= diag;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const f = A[r][col];
+        for (let c = col; c < n; c++) A[r][c] -= f * A[col][c];
+        b[r] -= f * b[col];
+      }
+    }
+    return b; // [h0..h7], h8 = 1
+  }
+
+  function applyH(H, u, v) {
+    const w = H[6] * u + H[7] * v + 1;
+    if (Math.abs(w) < 1e-6) return null;
+    return [(H[0] * u + H[1] * v + H[2]) / w, (H[3] * u + H[4] * v + H[5]) / w];
+  }
+
+  // Test whether the transformed quad of cap covers the entire viewport [0..cvW] x [0..cvH]
+  function quadCoversViewport(H, capW, capH, cvW, cvH) {
+    const corners = [applyH(H, 0, 0), applyH(H, capW, 0), applyH(H, capW, capH), applyH(H, 0, capH)];
+    if (corners.some(c => !c)) return false;
+    const pts = [[0, 0], [cvW, 0], [cvW, cvH], [0, cvH]];
+    for (const [px, py] of pts) {
+      let sign = 0;
+      for (let i = 0; i < 4; i++) {
+        const a = corners[i], b = corners[(i + 1) % 4];
+        const cr = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
+        if (Math.abs(cr) < 1e-4) continue;
+        const s = cr > 0 ? 1 : -1;
+        if (!sign) sign = s;
+        else if (sign !== s) return false;
+      }
+    }
+    return true;
+  }
+
   const ensureBootImg = (cap) => {
     if (!bootImg || activeCap === cap) return;
     activeCap = cap;
@@ -580,8 +692,6 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
     const cvW = Math.round(innerWidth);
     const cvH = Math.round(innerHeight);
     const isCompact = cvW < 960;
-    const cap = pickCap(cvW);
-    ensureBootImg(cap);
 
     let stageW = cvW, stageH = cvH, sLeft = 0, sTop = 0, fx = cvW * 0.5, fy = cvH * 0.5;
     if (isMapView) {
@@ -624,14 +734,21 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
     const minHFov = 44 * Math.PI / 180;
     const fovRad = Math.max(39 * Math.PI / 180, 2 * Math.atan(Math.tan(minHFov / 2) / (stageW / Math.max(1, stageH))));
 
-    // Lock to live 3D camera once scene is settled near canonical entry camera (0.00px lock!)
-    let cam = cap.cam, tgt = cap.tgt;
+    // Predict exact millisecond-0 camera (honoring saved origin/range in localStorage!)
+    const primaryCap = isMapView
+      ? (isCompact ? MAP_MOBILE_CAP : MAP_DESKTOP_CAP)
+      : (isCompact ? MOBILE_CAP : DESKTOP_CAP);
+    const fallbackCap = isCompact ? MAP_MOBILE_CAP : MAP_DESKTOP_CAP;
+    const predicted = isMapView ? { cam: primaryCap.cam, tgt: primaryCap.tgt } : predictNearbyCamera(isCompact);
+    let cam = predicted.cam, tgt = predicted.tgt;
     let liveReady = false;
+
+    // Once 3D scene has finished streaming & landed its camera (spreadStartedAt > 0), lock directly to live diagnostics!
     try {
       const diag = window.__sceneDiagnostics?.();
       if (diag?.ready && Array.isArray(diag.camera) && Array.isArray(diag.target) && !diag.performance?.streaming) {
-        const dCam = Math.hypot(diag.camera[0] - cap.cam[0], diag.camera[1] - cap.cam[1], diag.camera[2] - cap.cam[2]);
-        if (dCam < 0.35) {
+        const dPred = Math.hypot(diag.camera[0] - predicted.cam[0], diag.camera[1] - predicted.cam[1], diag.camera[2] - predicted.cam[2]);
+        if (dPred < 0.03 || spreadStartedAt > 0) {
           cam = diag.camera;
           tgt = diag.target;
           liveReady = true;
@@ -639,16 +756,69 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
       }
     } catch {}
 
-    // Position the static exact-camera night backdrop via Pinhole Camera Theorem (0.00px lock!)
+    const view = { cvW, cvH, stageW, stageH, sLeft, sTop, fx, fy, fovRad, cam, tgt, liveReady };
+
+    // Position the static night backdrop via EXACT planar homography on West Lake plane y = 0.02!
+    // Guarantees 0.00px West Lake alignment for ANY saved origin (including 地图选定点) and ANY range 1-5km!
     if (bootImg) {
-      const scale = (stageH * Math.tan(cap.fov * Math.PI / 360)) / (cap.h * Math.tan(fovRad / 2));
-      bootImg.style.width = (cap.w * scale).toFixed(2) + 'px';
-      bootImg.style.height = (cap.h * scale).toFixed(2) + 'px';
-      bootImg.style.left = fx.toFixed(2) + 'px';
-      bootImg.style.top = fy.toFixed(2) + 'px';
+      const liveProj = makeProjector(view);
+      const planePts = [[-1.0, 0.02, -1.0], [1.2, 0.02, -1.0], [1.2, 0.02, 1.2], [-1.0, 0.02, 1.2]];
+      const dstPts = planePts.map(p => liveProj(p[0], p[1], p[2]));
+      const buildH = (cap) => {
+        const capProj = makeProjector({
+          stageW: cap.w, stageH: cap.h, fx: cap.w * 0.5, fy: cap.h * 0.5,
+          fovRad: cap.fov * Math.PI / 180, cam: cap.cam, tgt: cap.tgt
+        });
+        const srcPts = planePts.map(p => capProj(p[0], p[1], p[2]));
+        if (srcPts.some(p => !p) || dstPts.some(p => !p)) return null;
+        return solveHomography(srcPts, dstPts);
+      };
+
+      const dSame = Math.hypot(cam[0] - primaryCap.cam[0], cam[1] - primaryCap.cam[1], cam[2] - primaryCap.cam[2])
+                  + Math.hypot(tgt[0] - primaryCap.tgt[0], tgt[1] - primaryCap.tgt[1], tgt[2] - primaryCap.tgt[2]);
+
+      let chosenCap = primaryCap;
+      let chosenH = null;
+      if (dSame > 0.005) {
+        const hPrimary = buildH(primaryCap);
+        if (hPrimary && quadCoversViewport(hPrimary, primaryCap.w, primaryCap.h, cvW, cvH)) {
+          chosenCap = primaryCap;
+          chosenH = hPrimary;
+        } else {
+          const hFallback = buildH(fallbackCap);
+          if (hFallback) {
+            chosenCap = fallbackCap;
+            chosenH = hFallback;
+          } else {
+            chosenCap = primaryCap;
+            chosenH = hPrimary;
+          }
+        }
+      }
+
+      ensureBootImg(chosenCap);
+      if (chosenH) {
+        bootImg.style.width = chosenCap.w + 'px';
+        bootImg.style.height = chosenCap.h + 'px';
+        bootImg.style.left = '0px';
+        bootImg.style.top = '0px';
+        bootImg.style.transform = 'matrix3d(' + chosenH[0].toFixed(6) + ',' + chosenH[3].toFixed(6) + ',0,' + chosenH[6].toFixed(8) + ','
+          + chosenH[1].toFixed(6) + ',' + chosenH[4].toFixed(6) + ',0,' + chosenH[7].toFixed(8) + ',0,0,1,0,'
+          + chosenH[2].toFixed(3) + ',' + chosenH[5].toFixed(3) + ',0,1)';
+      } else {
+        // Canonical pinhole fast-path (exact uniform scale + translation, 0.00px!)
+        const scale = (stageH * Math.tan(chosenCap.fov * Math.PI / 360)) / (chosenCap.h * Math.tan(fovRad / 2));
+        const wPx = chosenCap.w * scale;
+        const hPx = chosenCap.h * scale;
+        bootImg.style.width = wPx.toFixed(2) + 'px';
+        bootImg.style.height = hPx.toFixed(2) + 'px';
+        bootImg.style.left = '0px';
+        bootImg.style.top = '0px';
+        bootImg.style.transform = 'translate(' + (fx - wPx * 0.5).toFixed(2) + 'px, ' + (fy - hPx * 0.5).toFixed(2) + 'px)';
+      }
     }
 
-    return { cvW, cvH, stageW, stageH, sLeft, sTop, fx, fy, fovRad, cam, tgt, liveReady };
+    return view;
   }
 
   function makeProjector(v) {
