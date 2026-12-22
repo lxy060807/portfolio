@@ -1256,6 +1256,24 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
 </div>
 <div id="lightscape-explore-pins" role="group" aria-label="附近可达机位" hidden></div><div id="lightscape-catalogue-pins" role="group" aria-label="全图打卡点" hidden></div><div id="westlake-pin-clusters" role="group" aria-label="聚合打卡点"></div>
 <div id="lightscape-origin-crosshair" aria-hidden="true" hidden></div>
+<div id="wl-spot-picker-hud" class="wl-spot-picker-hud" hidden>
+  <div class="wl-spot-picker-top">
+    <span class="wl-picker-seal" aria-hidden="true">落标</span>
+    <div class="wl-picker-copy">
+      <strong id="wl-spot-picker-zone">拖动 3D 地图或轻点画面</strong>
+      <small id="wl-spot-picker-coords">将朱印准星对准你的西湖私藏机位</small>
+    </div>
+  </div>
+  <div id="wl-spot-picker-reticle" class="wl-spot-picker-reticle" aria-hidden="true">
+    <span class="wl-reticle-ring"></span>
+    <span class="wl-reticle-dot"></span>
+    <span class="wl-reticle-tag">机位落点</span>
+  </div>
+  <div class="wl-spot-picker-bar">
+    <button id="wl-spot-picker-cancel" type="button" class="wl-picker-btn">返回编辑</button>
+    <button id="wl-spot-picker-confirm" type="button" class="wl-picker-btn wl-picker-btn--primary">就定这里 ✓</button>
+  </div>
+</div>
 <div id="lightscape-map-key" hidden><i></i><span id="lightscape-map-caption">步行可达</span><span id="lightscape-photo-key" hidden>宜拍</span><span id="lightscape-route-key" hidden>步行路线</span>
     <details id="lightscape-distance-legend" hidden><summary>距离图例</summary>
       <div class="checkin-legend-content"><span id="lightscape-distance-basis"></span>
@@ -1362,6 +1380,15 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.75 17h18.5M6.5 17a5.5 5.5 0 0 1 11 0M12 4.5v2.5M5.4 9.4l1.5 1.5M18.6 9.4l-1.5 1.5M8 20.5h8"/></svg>
         <span id="westlake-now-context"></span><button id="lightscape-only-fit" type="button" aria-pressed="false" aria-label="只看此刻出片机位">此刻出片</button>
       </div>
+      <div id="wl-contribute-bar" class="wl-contribute-bar">
+        <button id="wl-contribute-open" type="button" class="wl-contribute-cta" aria-haspopup="dialog" aria-controls="wl-spot-studio">
+          <span class="wl-contribute-seal" aria-hidden="true">留笺</span>
+          <span class="wl-contribute-text"><strong>+ 添一处私藏机位</strong><small>标地点·季候·起雾人少建议</small></span>
+        </button>
+        <button id="wl-my-spots-open" type="button" class="wl-contribute-mine" aria-haspopup="dialog" aria-controls="wl-spot-studio" title="查看我收藏和发布的机位">
+          <span>私藏</span><em id="wl-my-spots-count">0</em>
+        </button>
+      </div>
       <button id="westlake-feature" type="button" hidden>
         <img alt="" width="448" height="224" decoding="async">
         <span><small></small><strong></strong><span></span></span>
@@ -1394,6 +1421,22 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
       <div class="lightscape-spot-heading"><h2 id="lightscape-spot-title" tabindex="-1">正在读取西湖路网</h2><button id="lightscape-share" type="button" aria-label="复制拍摄计划链接" title="复制拍摄计划链接" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.75M8.25 7.5 12 3.75l3.75 3.75"/><path d="M8.5 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5"/></svg></button></div>
       <p id="lightscape-spot-time" role="status"></p>
       <p id="lightscape-condition"></p><p id="lightscape-photo-missing" class="westlake-photo-placeholder" hidden>暂无已核实实拍</p><p id="westlake-spot-description" hidden></p>
+      <section id="wl-user-spot-note" class="wl-user-spot-note" aria-label="旅人私藏机位建议" hidden>
+        <div class="wl-note-head">
+          <span class="wl-note-seal" id="wl-note-badge">旅人私藏</span>
+          <span class="wl-note-meta" id="wl-note-meta"></span>
+        </div>
+        <div class="wl-note-chips" id="wl-note-chips"></div>
+        <p class="wl-note-quote" id="wl-note-quote"></p>
+        <div class="wl-note-footer">
+          <span class="wl-note-author" id="wl-note-author"></span>
+          <div class="wl-note-actions">
+            <button id="wl-user-spot-share" type="button">分享给好友</button>
+            <button id="wl-user-spot-edit" type="button">编辑</button>
+            <button id="wl-user-spot-delete" type="button" class="wl-danger">删除</button>
+          </div>
+        </div>
+      </section>
       <p id="lightscape-weather" hidden></p>
       <div class="lightscape-spot-actions"><button id="lightscape-catalogue-back" type="button" hidden>返回附近搜索</button><button id="lightscape-photo-toggle" type="button" aria-expanded="false" aria-controls="lightscape-photo lightscape-spot-body" hidden></button>
         <button id="lightscape-navigate" type="button" aria-haspopup="dialog" hidden>去导航</button>
@@ -1697,6 +1740,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
   <p id="lightscape-origin-search-status" role="status"></p>
   <ul id="lightscape-origin-results" aria-label="匹配的出发点"></ul>
 </dialog>
+
 <script>(() => {
   const $ = id => document.getElementById(id);
   const body = document.body;
@@ -2002,6 +2046,147 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
   </button></form>
 </dialog>
+<dialog id="wl-spot-studio" class="wl-spot-studio" aria-labelledby="wl-studio-title">
+  <div class="wl-studio-shell">
+    <div class="wl-studio-header">
+      <div class="wl-studio-brand">
+        <span class="wl-studio-seal" aria-hidden="true">西湖留笺</span>
+        <h2 id="wl-studio-title">藏一处私藏机位</h2>
+      </div>
+      <div class="wl-studio-tabs" role="tablist" aria-label="机位管理切换">
+        <button id="wl-studio-tab-create" type="button" role="tab" aria-selected="true">✍️ 留新机位</button>
+        <button id="wl-studio-tab-mine" type="button" role="tab" aria-selected="false">🔖 我的私藏 <span id="wl-studio-mine-badge">0</span></button>
+      </div>
+      <button id="wl-studio-close" type="button" class="wl-studio-close" aria-label="关闭窗口"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+
+    <div id="wl-studio-composer" class="wl-studio-composer">
+      <div class="wl-studio-stepper" role="group" aria-label="添加机位步骤">
+        <button type="button" data-studio-goto="1" aria-current="step"><i>1</i><span>落标定景</span></button>
+        <span class="wl-step-line" aria-hidden="true"></span>
+        <button type="button" data-studio-goto="2"><i>2</i><span>择时选季</span></button>
+        <span class="wl-step-line" aria-hidden="true"></span>
+        <button type="button" data-studio-goto="3"><i>3</i><span>写给后来人</span></button>
+      </div>
+
+      <div class="wl-studio-body">
+        <!-- STEP 1: Location, Name & Photo/Cover -->
+        <section class="wl-studio-step" data-studio-step="1">
+          <div class="wl-field-row">
+            <label for="wl-spot-name">机位名称 <em>必填</em></label>
+            <button id="wl-spot-inspire" type="button" class="wl-mini-btn">🎲 换个灵感示例</button>
+          </div>
+          <input id="wl-spot-name" type="text" maxlength="26" placeholder="例如：曲院风荷暗窗红枫、北山街梧桐长椅…" autocomplete="off">
+
+          <div class="wl-field-row">
+            <label>机位坐标 <em>在 3D 西湖上落点</em></label>
+            <span id="wl-spot-loc-pill" class="wl-loc-pill">湖西与杨公堤</span>
+          </div>
+          <div class="wl-loc-card">
+            <div class="wl-loc-readout">
+              <strong id="wl-spot-loc-summary">已定位 · 净慈寺周边湖岸</strong>
+              <small id="wl-spot-loc-coords">120.1400, 30.2330</small>
+            </div>
+            <div class="wl-loc-actions">
+              <button id="wl-studio-pick-map" type="button" class="wl-loc-btn wl-loc-btn--primary">📍 在 3D 地图上落点</button>
+              <button id="wl-studio-use-origin" type="button" class="wl-loc-btn">🧭 用当前出发点</button>
+            </div>
+          </div>
+          <input id="wl-spot-hint" type="text" maxlength="60" placeholder="具体站位指引（选填，如：3号门进门左转第二个花窗）" autocomplete="off">
+
+          <div class="wl-field-row">
+            <label>机位照片或诗意封面 <em>选填实拍</em></label>
+            <button id="wl-spot-photo-clear" type="button" class="wl-mini-btn" hidden>改用诗意封面</button>
+          </div>
+          <div class="wl-photo-studio">
+            <label class="wl-photo-drop" for="wl-spot-photo-input" id="wl-spot-photo-drop">
+              <input id="wl-spot-photo-input" type="file" accept="image/*" hidden>
+              <img id="wl-spot-photo-preview" alt="" hidden>
+              <div id="wl-spot-photo-placeholder" class="wl-photo-placeholder">
+                <strong>📷 点此上传你的实拍美照</strong>
+                <small>自动压缩存本地 · 也可下方选一套东方诗意封面</small>
+              </div>
+            </label>
+            <div id="wl-cover-themes" class="wl-cover-themes" role="group" aria-label="选择诗意封面风格"></div>
+          </div>
+        </section>
+
+        <!-- STEP 2: Season, Time Window & Atmospheric Vibes -->
+        <section class="wl-studio-step" data-studio-step="2" hidden>
+          <div class="wl-field-row">
+            <label>最适合哪个季节去？ <em>可多选</em></label>
+            <span id="wl-season-summary" class="wl-loc-pill">秋</span>
+          </div>
+          <div id="wl-studio-seasons" class="wl-season-grid" role="group" aria-label="适宜季节"></div>
+
+          <div class="wl-field-row">
+            <label>哪个时间段光线最绝？ <em>单选</em></label>
+          </div>
+          <div id="wl-studio-times" class="wl-time-grid" role="radiogroup" aria-label="最佳拍摄时段"></div>
+
+          <div class="wl-field-row">
+            <label>什么天气 / 氛围最加分？ <em>可多选</em></label>
+          </div>
+          <div id="wl-studio-vibes" class="wl-chip-wrap" role="group" aria-label="气象与氛围加分项"></div>
+        </section>
+
+        <!-- STEP 3: Crowd Tips, Insider Advice & Live Postcard Preview -->
+        <section class="wl-studio-step" data-studio-step="3" hidden>
+          <div class="wl-field-row">
+            <label>给后来人的实用贴士 <em>一键点选人少/避坑建议</em></label>
+          </div>
+          <div id="wl-studio-crowd" class="wl-chip-wrap" role="group" aria-label="人少与拍摄贴士"></div>
+
+          <div class="wl-field-row">
+            <label for="wl-spot-advice">写给后来人的悄悄话 <em>告诉大家怎么拍最好看、何时人最少</em></label>
+          </div>
+          <textarea id="wl-spot-advice" rows="3" maxlength="240" placeholder="例如：起雾的早晨或雨后天晴绝美！工作日8点前几乎包场，站在石栏左侧用 2x 长焦可以把红枫和亭子框在一起…"></textarea>
+
+          <div class="wl-author-row">
+            <label for="wl-spot-author">留笺落款</label>
+            <input id="wl-spot-author" type="text" maxlength="16" placeholder="西湖旅人（选填）" autocomplete="off">
+          </div>
+
+          <!-- Live Collectible Postcard Preview -->
+          <div class="wl-postcard-wrap">
+            <div class="wl-postcard-label">实时机位笺预览 · 提交后立刻出现在「此刻附近」与 3D 地图</div>
+            <div id="wl-studio-postcard" class="wl-postcard">
+              <img id="wl-postcard-img" alt="">
+              <div class="wl-postcard-scrim"></div>
+              <div class="wl-postcard-content">
+                <div class="wl-postcard-badges" id="wl-postcard-badges"></div>
+                <strong id="wl-postcard-title">未命名机位</strong>
+                <p id="wl-postcard-sub"></p>
+                <p id="wl-postcard-advice"></p>
+              </div>
+              <div id="wl-postcard-stamp" class="wl-postcard-stamp" aria-hidden="true">朱印<br>收录</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p id="wl-studio-error" class="wl-studio-error" role="alert" hidden></p>
+
+      <div class="wl-studio-footer">
+        <button id="wl-studio-prev" type="button" class="wl-studio-btn" hidden>上一步</button>
+        <span id="wl-studio-step-hint" class="wl-studio-step-hint">第 1 / 3 步 · 定好地点就能入图</span>
+        <button id="wl-studio-next" type="button" class="wl-studio-btn wl-studio-btn--primary">下一步：择时选季 →</button>
+        <button id="wl-studio-submit" type="button" class="wl-studio-btn wl-studio-btn--seal" hidden>🔖 钤印收录 · 加入地图</button>
+      </div>
+    </div>
+
+    <div id="wl-studio-mine" class="wl-studio-mine" hidden>
+      <p class="wl-mine-note">你的私藏机位保存在本机浏览器中，可随时点「分享链接」发给朋友，对方打开即可自动导入并在 3D 地图上定位。</p>
+      <div id="wl-mine-list" class="wl-mine-list"></div>
+      <div id="wl-mine-empty" class="wl-mine-empty" hidden>
+        <strong>还没有私藏机位</strong>
+        <p>去西湖遇到绝美角落？把它标注在 3D 地图上，写下起雾、日落或人少的独家秘籍吧。</p>
+        <button id="wl-mine-empty-cta" type="button" class="wl-studio-btn wl-studio-btn--seal">+ 留第一处机位</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<div id="wl-spot-toast" class="wl-spot-toast" role="status" aria-live="polite" hidden></div>
 <script>
 (() => {
   const story = document.getElementById('wl-egret-story');
