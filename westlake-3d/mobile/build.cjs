@@ -107,8 +107,6 @@ async function build(){
   for (const src of ['westlake-boot-mobile','westlake-boot-map-mobile']){
     write(src+'.webp',await sharp('launch/'+src+'.webp').resize(640).webp({quality:68}).toBuffer());
   }
-  // Keep the recovery path inline: even if all other requests fail it still works.
-  const map=await require('./guide.cjs')();
   const source=name=>read('mobile/'+name+'.js').toString().replace(/\r\n/g,'\n').trim();
   let html=read('checkin.html').toString().replace(/\r\n/g,'\n');
   function inline(id,body){
@@ -117,10 +115,7 @@ async function build(){
     assert(start!==-1&&end>start&&!body.includes('</script>'));
     html=html.slice(0,html.indexOf('>',start)+1)+body+html.slice(end);
   }
-  inline('wl-guide-data',JSON.stringify(map).replaceAll('<','\\u003c'));
   inline('wl-map-assets','\n'+source('boot')+'\n');
-  inline('wl-offline-guide','\n'+source('guide').replace('/* INLINE_MAP */',
-    "JSON.parse(document.getElementById('wl-guide-data').textContent)")+'\n');
   fs.writeFileSync('checkin.html',html);
   for(const file of ['app-YZ7OMR73.js','atlas-city-worker-ZG73EHYC.js']){
     const js=read(file).toString().replace(/\r\n/g,'\n');

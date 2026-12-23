@@ -1,0 +1,84 @@
+// Run from westlake-3d with Node and Bun installed. Keep the Antigravity UI
+// and camera code shared with the desktop build. Fail if its hooks change.
+const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+process.chdir(path.dirname(__dirname));
+const read=name=>fs.readFileSync(name,'utf8').replace(/\r\n/g,'\n');
+const original=read('app-YZ7OMR73.js');
+function between(start,end){
+  const i=original.indexOf(start), j=original.indexOf(end,i);
+  assert(i!==-1&&j>i,start+' .. '+end);
+  return original.slice(i,j);
+}
+async function build(){
+  let app=original;
+  const replace=(from,to)=>{
+    assert(app.includes(from),'Missing hook '+from.slice(0,70));
+    app=app.replace(from,()=>to);
+  };
+  const causes=(await import('../map-ZM2ANRP6.js')).T;
+  const trailIds=new Set([...between('var Dy="https://','function Qf(').matchAll(/Mn\("(\d+)"/g)].map(m=>m[1]));
+  const roads=JSON.parse(read('westlake.json')).roads.filter(road=>causes.has(road.id)||trailIds.has(road.id))
+    .map(({id,walk,kind,nodes,c})=>trailIds.has(id)?{id,walk,kind,nodes,c}:{id,c});
+  for(const id of [...causes,...trailIds]) assert(roads.some(r=>r.id===id),'Missing path '+id);
+  const shore='async function addShoreFeatures(){const e={roads:'+JSON.stringify(roads)+'},B=Pg(e.roads,dt),ke=null;'+
+    between('let pt=mt?[]:null,fe=_g(','let[ne,de]=dt(nn[6].c)').replace('t||kt.populateRoads(e.roads,Va,dt,cn,co,e.bbox);','')+
+    between('let qe=Bg({project:dt','Object.assign(ei.userData,{bbox:e.bbox')+
+    'return Ve}';
+  const scene=read('mobile/scene.js').replace('/* ATLAS_CAMERA */',()=>between('if(Gp)for(let C of uo.restore()', 'if(on){Cl(4,"正在连接湖畔步道")'));
+  replace(between('async function jb(){','var na=()=>'),scene+'\n'+shore+'\n');
+  replace(between('async function Bb(e,','function mr(){'),'');
+  replace(between('async function Fb(e){','async function Zo(e,'),`
+    import {buildRoute} from './mobile/routes-v2.js';
+    async function getGraph(){
+      const routeSource=await window.wlTakeAsset('mobile/route-v2.bin');
+      const graph=await zp({routeSource});
+      x1=!!graph;
+      return vf(graph || buildRoute({routeSource}));
+    }
+    function k1(){return Tl??=getGraph().catch(err=>{Tl=null;throw err})}
+  `);
+  replace('./mobile/routes-v1.js','./mobile/routes-v2.js');
+  // Selecting a search result already opens its detail sheet. Skip the
+  // intermediate catalogue layout and measure the dock just once.
+  replace('xe&&u==="all"?Ul():lt&&ks(!1),Qn=x,Yi(a,','xe&&u==="all"?Ul(null,true):lt&&ks(!1),Qn=x,Yi(a,');
+  replace('function Ul(a){if(So?.stop(),lt)','function Ul(a,selecting=false){if(So?.stop(),lt)');
+  replace('Lo(!1),so(!1),to(!0),f.removeAttribute("data-spot-peek")','Lo(!1),so(!1),selecting||to(!0),f.removeAttribute("data-spot-peek")');
+  replace('Er(),Dn()}function ks(a=!0)','Er(),selecting||Dn()}function ks(a=!0)');
+  replace('We=he?f.getBoundingClientRect().height:0,Te=W&&An&&!J','We=he&&!u?f.getBoundingClientRect().height:0,Te=W&&An&&!J');
+  replace('he&&od(!0,We),he&&W&&U1(a)','We&&od(!0,We),he&&W&&U1(a)');
+  replace('return Qe("day"),{rayEnvironment:B','return Qe("day"),{mobileNight:d,rayEnvironment:B');
+  replace('R0=mt?Hd():null,j0=mt?Hd(!0):null','R0=null,j0=null');
+  replace('N2(r,l,d,h,m,g,b,s);','');
+  replace('ea=Hf(Qt,Ot.matches)','ea=null');
+  replace('function Cl(e,t){Co&&','function Cl(e,t){window.wlMapProgress?.(_0(e));Co&&');
+  replace(between('  const sections=[document.querySelector("header")','  Cl(97,"正在呈现全景");'),`
+  const sections=[document.querySelector("header"),document.querySelector("main")];
+  await Hb();zl();
+  if(window.wlLayoutQueue){
+    const queue=window.wlLayoutQueue; delete window.wlLayoutQueue;
+    for(const update of queue)update({instant:true});
+  }
+  `);
+  replace('await na()}async function zb(){','}async function zb(){');
+  replace('kt.update(e,it,rt,Ce.target),','kt.update(e,it,rt,Ce.target),updateMobile(e),');
+  // One continuous ground mesh replaces the separate terrain rim.
+  replace(between('un&&yn&&(un.visible=','li.expandByScalar(.035)'),'');
+  replace('jb();\n\nvar nearbyPhotoObserver','jb().catch(window.wlLoadFailed);\n\nvar nearbyPhotoObserver');
+  replace('on&&(yu=setTimeout(()=>{if(Ti&&!Ji)window.wlGuide?.fail()},6e4));','');
+  replace('()=>window.wlGuide?.fail()','()=>window.wlLoadFailed(Error("WebGL context lost"))');
+  const scratch='.mobile-entry.js';
+  fs.writeFileSync(scratch,app);
+  try{
+    execFileSync('bun',['build',scratch,'--target=browser','--minify','--external=./map-YNIOCOAB.js','--external=./map-KI4WTU4X.js','--outfile=app-mobile-v1.js'],{stdio:'inherit'});
+  }finally{fs.unlinkSync(scratch)}
+  const output='app-mobile-v1.js';
+  const license='/*! '+read('THREE-LICENSE.txt').trim()+' */\n';
+  fs.writeFileSync(output,license+read(output).replace(/[ \t]+$/gm,''));
+  let html=read('checkin.html');
+  const tag='<script id="wl-map-assets">';
+  assert(html.includes(tag));
+  html=html.slice(0,html.indexOf(tag)+tag.length)+'\n'+read('mobile/boot.js').trim()+'\n'+html.slice(html.indexOf('</script>',html.indexOf(tag)));
+  fs.writeFileSync('checkin.html',html);
+}
+build().catch(error=>{console.error(error);process.exitCode=1});
