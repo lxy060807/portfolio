@@ -2995,7 +2995,50 @@ html body.westlake-v3.atlas-checkin #loader > :is(strong, p, button) {
   visibility: visible !important; pointer-events: auto; color: inherit;
 }
 html body.westlake-v3.atlas-checkin #loader > button { color: #163734; background: #ffedc7; }
+
+/* Place labels and gesture readouts sit above the WebGL canvas. */
+.wl-press-surface, .wl-press-surface *, .wl-gesture-overlay, .wl-gesture-overlay * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wl-press-surface img { -webkit-user-drag: none; }
+.wl-press-surface :is(input, textarea, select, [contenteditable], a[href]),
+.wl-press-surface :is([contenteditable], a[href]) * {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
 </style>
+<script id="wl-touch-places">
+(() => {
+  if (!navigator.maxTouchPoints && !('ontouchstart' in window) && !matchMedia('(any-pointer: coarse)').matches) return;
+  // Bind to stable layers so newly rendered pins and their nested text are covered.
+  const surfaces = document.querySelectorAll([
+    '#scene', '#labels', '#lightscape-markers', '#lightscape-explore-pins',
+    '#lightscape-catalogue-pins', '#westlake-pin-clusters', '#wl-spot-picker-hud',
+    '#westlake-origin-pill', '#lightscape-recenter', '#westlake-season-dock',
+    '#westlake-nav', '#wl-restore-panels', '#lightscape-settings-toggle',
+    '#westlake-feature', '#lightscape-explore-options',
+    '#checkin-directory-results', '#lightscape-origin-results', '#place-results',
+    '.place-head', '.lightscape-spot-heading'
+  ].join(','));
+  // WebViews can send a long-press contextmenu with no right mouse button.
+  // Leave pointer and touch events intact for picking, dragging and pinch zoom.
+  function guard(event) {
+    const el = event.target.nodeType === 1 ? event.target : event.target.parentElement;
+    if (!el || el.isContentEditable || el.closest('input, textarea, select, a[href]')) return;
+    if (event.cancelable) event.preventDefault();
+    // The marker's desktop contextmenu handler expects an Element, not a text node.
+    if (event.type === 'contextmenu') event.stopPropagation();
+  }
+  for (const surface of surfaces) {
+    surface.classList.add('wl-press-surface');
+    surface.addEventListener('selectstart', guard, true);
+    surface.addEventListener('contextmenu', guard, true);
+  }
+})();
+</script>
 <script id="wl-mobile-search">
 (() => {
   // A fast pan can suppress the next emulated mouse click. Activate a short
