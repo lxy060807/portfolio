@@ -57,8 +57,14 @@ async function build(){
   replace('!e.routeSource&&(window.wlCityWorker=null)','window.wlRouteWorker=null');
   // Selecting a search result already opens its detail sheet. Skip the
   // intermediate catalogue layout and measure the dock just once.
+  replace('function Qh(a){if(!Je||!Yt)xe?Ul(a):Yt||zo(!0,null,a);mi.open("all")}',
+    'function Qh(a){if(!Je)xe?Ul(a):Yt||zo(!0,null,a);mi.open("all")}');
   replace('xe&&u==="all"?Ul():lt&&ks(!1),Qn=x,Yi(a,','xe&&u==="all"?Ul(null,true):lt&&ks(!1),Qn=x,Yi(a,');
   replace('function Ul(a){if(So?.stop(),lt)','function Ul(a,selecting=false){if(So?.stop(),lt)');
+  replace('if(Yt||zo(!0,null,a),!Yt)return;u&&vt.matches','if(Yt||zo(!0,null,a,selecting),!Yt)return;u&&vt.matches');
+  replace('fullMap:u,list:W&&!H?hh():null,top:f.scrollTop','fullMap:u,list:!u&&W&&!H?hh():null,top:u?0:f.scrollTop');
+  replace('function zo(a,u,x){if(!(!pn||Yt===a))','function zo(a,u,x,selecting=false){if(!(!pn||Yt===a))');
+  replace('to(W?!!Pt:!vt.matches||!!Pt),!D.value','selecting||to(W?!!Pt:!vt.matches||!!Pt),!D.value');
   replace('Lo(!1),so(!1),to(!0),f.removeAttribute("data-spot-peek")','Lo(!1),so(!1),selecting||to(!0),f.removeAttribute("data-spot-peek")');
   replace('Er(),Dn()}function ks(a=!0)','Er(),selecting||Dn()}function ks(a=!0)');
   replace('We=he?f.getBoundingClientRect().height:0,Te=W&&An&&!J','We=he&&!u?f.getBoundingClientRect().height:0,Te=W&&An&&!J');

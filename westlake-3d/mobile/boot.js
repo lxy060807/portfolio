@@ -25,7 +25,7 @@
   if(compact)window.wlLayoutQueue=new Set();
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   if (!Array.prototype.at) Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?i+this.length:i]},configurable:true});
-  window.wlEntry=compact?'./app-mobile-v3.js':'./app-YZ7OMR73.js?v=mobile-lake-9';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=4':'./app-YZ7OMR73.js?v=mobile-lake-9';
   for (const href of compact?[window.wlEntry]:[window.wlEntry,'./map-ZM2ANRP6.js','./map-YJTIW2MX.js']){
     const link=document.createElement('link');
     link.rel='modulepreload';link.href=href;
@@ -60,6 +60,14 @@
       window.wlRouteWorker=worker;
       worker.onerror=()=>{worker.terminate();window.wlRouteWorker=null};
     }catch{}
+    // For the full-map camera only fetch the optional list after the GPU
+    // fence. The planner runs only when the visitor asks for nearby places.
+    window.wlPrepareNearby=()=>{
+      delete window.wlPrepareNearby;
+      const trip=pair('nearby-v3');
+      pending.set('mobile/route-v2.bin',trip.then(parts=>parts[0]).catch(()=>null));
+      pending.set('checkin-spots-01c535c2b0.json',trip.then(parts=>new TextDecoder().decode(parts[1])).catch(()=>null));
+    };
     // Begin the next set while the browser finishes parsing the module.
     // Stagger downloads to avoid delaying WebGL setup on a slow link.
     let started=false;
@@ -67,11 +75,7 @@
       if(started)return;
       started=true;
       window.wlCity=pair('scenery-v3').catch(()=>[]);
-      if(nearby){
-        const trip=pair('nearby-v3');
-        pending.set('mobile/route-v2.bin',trip.then(parts=>parts[0]).catch(()=>null));
-        pending.set('checkin-spots-01c535c2b0.json',trip.then(parts=>new TextDecoder().decode(parts[1])).catch(()=>null));
-      }
+      if(nearby)window.wlPrepareNearby();
     };
     // Start secondary requests even when a WebView holds the load event.
     setTimeout(window.wlBeginCity,3500);

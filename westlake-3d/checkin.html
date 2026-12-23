@@ -4,7 +4,26 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172e2c"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
 <title>西湖光景 · 3D 实拍地图</title>
-<script id="wl-boot-preload">(()=>{var m=new URLSearchParams(location.search).get('view')==='map',c=innerWidth<960,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=m?(c?'mobile/westlake-boot-map-mobile.webp':'launch/westlake-boot-map-desktop.webp'):(c?'mobile/westlake-boot-mobile.webp':'launch/westlake-boot-desktop.webp');document.head.appendChild(l);})();</script>
+<script id="wl-boot-preload">
+(() => {
+  const mobile=innerWidth<960, url=new URL(location.href), params=url.searchParams;
+  // The public showcase still points to the original nearby demo. Select
+  // the full 3D camera before preload, without a second HTML navigation.
+  // Never override a shared location, itinerary, filter or explicit view.
+  if(mobile && params.get('v')==='origin-search' && params.get('nearby')==='1'
+     && !url.hash && [...params.keys()].every(k=>k==='nearby'||k==='v'||k==='from'||k==='isappinstalled'||k.startsWith('utm_'))){
+    params.delete('nearby');
+    params.set('view','map');
+    try { history.replaceState(history.state,'',url.href); } catch {}
+  }
+  const map=new URLSearchParams(location.search).get('view')==='map';
+  const link=document.createElement('link');
+  link.rel='preload'; link.as='image'; link.fetchPriority='high';
+  link.href=map?(mobile?'mobile/westlake-boot-map-mobile.webp':'launch/westlake-boot-map-desktop.webp')
+               :(mobile?'mobile/westlake-boot-mobile.webp':'launch/westlake-boot-desktop.webp');
+  document.head.appendChild(link);
+})();
+</script>
 <link rel="preload" as="style" href="checkin-layout-v1.css?v=9">
 <link id="atlas-packed-map" rel="alternate" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <script id="wl-map-assets">
@@ -35,7 +54,7 @@
   if(compact)window.wlLayoutQueue=new Set();
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   if (!Array.prototype.at) Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?i+this.length:i]},configurable:true});
-  window.wlEntry=compact?'./app-mobile-v3.js':'./app-YZ7OMR73.js?v=mobile-lake-9';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=4':'./app-YZ7OMR73.js?v=mobile-lake-9';
   for (const href of compact?[window.wlEntry]:[window.wlEntry,'./map-ZM2ANRP6.js','./map-YJTIW2MX.js']){
     const link=document.createElement('link');
     link.rel='modulepreload';link.href=href;
@@ -70,6 +89,14 @@
       window.wlRouteWorker=worker;
       worker.onerror=()=>{worker.terminate();window.wlRouteWorker=null};
     }catch{}
+    // For the full-map camera only fetch the optional list after the GPU
+    // fence. The planner runs only when the visitor asks for nearby places.
+    window.wlPrepareNearby=()=>{
+      delete window.wlPrepareNearby;
+      const trip=pair('nearby-v3');
+      pending.set('mobile/route-v2.bin',trip.then(parts=>parts[0]).catch(()=>null));
+      pending.set('checkin-spots-01c535c2b0.json',trip.then(parts=>new TextDecoder().decode(parts[1])).catch(()=>null));
+    };
     // Begin the next set while the browser finishes parsing the module.
     // Stagger downloads to avoid delaying WebGL setup on a slow link.
     let started=false;
@@ -77,11 +104,7 @@
       if(started)return;
       started=true;
       window.wlCity=pair('scenery-v3').catch(()=>[]);
-      if(nearby){
-        const trip=pair('nearby-v3');
-        pending.set('mobile/route-v2.bin',trip.then(parts=>parts[0]).catch(()=>null));
-        pending.set('checkin-spots-01c535c2b0.json',trip.then(parts=>new TextDecoder().decode(parts[1])).catch(()=>null));
-      }
+      if(nearby)window.wlPrepareNearby();
     };
     // Start secondary requests even when a WebView holds the load event.
     setTimeout(window.wlBeginCity,3500);
@@ -3003,6 +3026,7 @@ html body.westlake-v3.atlas-checkin #loader > button { color: #163734; backgroun
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.body.removeAttribute("data-map-warming");
     window.__westlakeIgniteRoads?.();
+    window.wlPrepareNearby?.();
     loader.inert = true;
     setTimeout(() => window.__westlakeMeltBackdrop?.(), reduced ? 0 : 40);
     setTimeout(() => {
