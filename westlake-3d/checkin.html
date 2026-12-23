@@ -5,10 +5,10 @@
 <meta name="theme-color" content="#172e2c"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
 <title>西湖光景 · 3D 实拍地图</title>
 <script id="wl-boot-preload">(()=>{var m=new URLSearchParams(location.search).get('view')==='map',c=innerWidth<960,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=m?(c?'launch/westlake-boot-map-mobile.webp':'launch/westlake-boot-map-desktop.webp'):(c?'launch/westlake-boot-mobile.webp':'launch/westlake-boot-desktop.webp');document.head.appendChild(l);})();</script>
-<link rel="modulepreload" href="app-YZ7OMR73.js?v=mobile-full-7">
+<link rel="modulepreload" href="app-YZ7OMR73.js?v=mobile-packed-8">
 <link rel="modulepreload" href="map-ZM2ANRP6.js">
 <link rel="modulepreload" href="map-YJTIW2MX.js">
-<link rel="modulepreload" href="map-UPEJCTU7.js">
+<link rel="preload" as="style" href="checkin-layout-v1.css">
 <link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
 <script id="wl-map-assets">
 (() => {
@@ -23,18 +23,46 @@
   const pending = new Map();
   // Consume bodies immediately, even when the renderer module is still in transit.
   const request = async (name, signal) => {
-    const priority = name.startsWith('nature/') ? 'low' : 'auto';
+    const priority = name.includes('surfaces') ? 'high' : 'auto';
     const response = await fetch('./' + name, { signal, priority });
     if (!response.ok) throw new Error(name + ': ' + response.status);
     return name.endsWith('.bin') ? response.arrayBuffer() :
       name.endsWith('.png') ? response.blob() : response.text();
   };
   const start = name => pending.set(name, request(name, AbortSignal.timeout?.(24000)).catch(() => null));
-  for (const name of ['checkin-map-detail-a919c0bf41.json','building-footprints.json',
-    'westlake-horizon-ad3324f765.json','context-building-footprints-e787047efe.json',
-    'building-height-estimates-7d752a9403.json','nature/groves-v1.bin','nature/groves-rim.bin','nature/crowns-v1.png']) start(name);
-  if (compact) start('nature/groves-mobile-v1.png');
-  else { start('nature/groves-v1.png'); start('nature/groves-rim.png'); }
+  const layers = ['checkin-map-detail-a919c0bf41.json','westlake-horizon-ad3324f765.json',
+    'context-building-footprints-e787047efe.json','building-height-estimates-7d752a9403.json'];
+  const trees = ['nature/groves-v1.bin','nature/groves-rim.bin','nature/crowns-v1.png'];
+  // One round trip per group. A missing archive falls back to its original files.
+  const unpack = async name => {
+    const data = await request('nature/' + name, AbortSignal.timeout?.(18000));
+    let offset = 4 + new DataView(data).getUint32(0, true);
+    const index = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, offset - 4)));
+    const files = new Map();
+    for (const [key, length] of index) {
+      const bytes = new Uint8Array(data, offset, length);
+      files.set('nature/' + key, key.endsWith('.bin') ? bytes.slice().buffer :
+        new Blob([bytes], {type:key.endsWith('.png') ? 'image/png' : 'image/webp'}));
+      offset += length;
+    }
+    if (offset !== data.byteLength) throw Error('Incomplete texture archive');
+    return files;
+  };
+  const scene = request('checkin-layers-v1.json', AbortSignal.timeout?.(18000)).then(JSON.parse).catch(() => null);
+  for (const name of layers) pending.set(name, scene.then(data => data?.[name]));
+  start('building-footprints.json');
+  if (compact) {
+    const surfaces = unpack('checkin-surfaces-v1.bin');
+    window.wlSurfaces = surfaces.then(files => {
+      const textureURLs = {};
+      for (const [name, blob] of files) textureURLs[name.slice(7,-5)] = URL.createObjectURL(blob);
+      window.WESTLAKE_EMBEDDED_NATURE = textureURLs;
+    }).catch(() => {});
+    const forest = unpack('checkin-forest-v1.bin').catch(() => null);
+    for (const name of [...trees,'nature/groves-mobile-v1.png']) pending.set(name, forest.then(files => files?.get(name)));
+  } else {
+    for (const name of [...trees,'nature/groves-v1.png','nature/groves-rim.png']) start(name);
+  }
   if (new URLSearchParams(location.search).get('nearby') === '1') {
     start('trip-network-packed-74b302b292.json');
     start('checkin-spots-01c535c2b0.json');
@@ -525,12 +553,12 @@ html body.atlas-checkin[data-map-loading] #loader { position: fixed; inset: 0; z
 html body.atlas-checkin[data-map-loading] #loader > .wl-scroll { display: none !important; visibility: hidden !important; }
 html body.atlas-checkin[data-map-loading] #loader.hidden, html body.atlas-checkin[data-map-loading] #loader[hidden] { opacity: 0; visibility: hidden; pointer-events: none; }
 html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data-map-loading] > main { visibility: hidden; }
-</style><link rel="stylesheet" href="style-9f5ddbd64d.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="vendor/photoswipe.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="gallery.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="lightscape-f01ed8603b.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="edition-bf1e2a6810.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="checkin-4d17687442.css" media="print" onload="this.media='all'">
+</style><link rel="stylesheet" href="checkin-layout-v1.css" media="print" fetchpriority="high" onload="this.media='all'">
+
+
+
+
+
 <meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json">
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
@@ -540,12 +568,12 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 
 
 <meta name="atlas-city-worker" content="atlas-city-worker-ZG73EHYC.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
-<link rel="stylesheet" href="westlake-v2-fa315f7b24.css" media="print" onload="this.media='all'">
+
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
-<link rel="stylesheet" href="westlake-v3-6f4f08d281.css" media="print" fetchpriority="high" onload="this.media='all'">
 
-<link rel="stylesheet" href="westlake-ui-3668bc62d4.css" media="print" fetchpriority="high" onload="this.media='all'">
+
+
 <style id="wl-mobile-jiangnan-ui">
 /* Keep the boot scene in the same visual family as the lighting that will open below it. */
 html[data-loader-tone="day"] .atlas-checkin #loader,
@@ -2944,7 +2972,7 @@ html body.westlake-v3.atlas-checkin #loader > button { color: #163734; backgroun
       loader.querySelectorAll('figure').forEach(node => node.remove());
     }, reduced ? 150 : 530);
   };
-</script><script type="module" src="app-YZ7OMR73.js?v=mobile-full-7" onerror="atlasQuickSearch.fail()"></script>
+</script><script type="module" src="app-YZ7OMR73.js?v=mobile-packed-8" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多功能</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
