@@ -1347,6 +1347,137 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
   to { opacity: 1; transform: translate3d(-50%, 0, 0); }
 }
 </style>
+
+<style id="wl-mobile-junian-ui">
+/* Mobile-first visual pass: static glass surfaces, lightweight content reveal. */
+@media (max-width: 600px) {
+  body.westlake-v3.atlas-checkin {
+    --wl-ink: #24453d;
+    --wl-ink-soft: #5f756a;
+    --wl-paper: rgba(249, 247, 238, .88);
+    --wl-paper-strong: rgba(249, 247, 238, .96);
+    --wl-line: rgba(58, 94, 79, .18);
+  }
+
+  body.westlake-v3.atlas-checkin #stage {
+    min-height: 100dvh;
+  }
+
+  /* Keep the glass surface still. Only its contents receive the reveal. */
+  body.westlake-v3.atlas-checkin #nearby-home,
+  body.westlake-v3.atlas-checkin #lightscape-dock {
+    box-sizing: border-box;
+    border: 1px solid rgba(255,255,255,.32);
+    background: var(--wl-paper);
+    color: var(--wl-ink);
+    box-shadow: 0 14px 34px rgba(31, 67, 57, .16);
+    -webkit-backdrop-filter: blur(16px) saturate(1.08);
+    backdrop-filter: blur(16px) saturate(1.08);
+  }
+
+  body.westlake-v3.atlas-checkin #nearby-home {
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+    border-radius: 20px;
+  }
+
+  body.westlake-v3.atlas-checkin #lightscape-dock {
+    border-radius: 22px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  body.westlake-v3.atlas-checkin #nearby-home > *,
+  body.westlake-v3.atlas-checkin #lightscape-dock > *,
+  body.westlake-v3.atlas-checkin #lightscape-dock .lightscape-console > * {
+    animation: wl-mobile-reveal 520ms cubic-bezier(.22,.7,.24,1) both;
+  }
+  body.westlake-v3.atlas-checkin #nearby-home > *:nth-child(2),
+  body.westlake-v3.atlas-checkin #lightscape-dock > *:nth-child(2),
+  body.westlake-v3.atlas-checkin #lightscape-dock .lightscape-console > *:nth-child(2) { animation-delay: 70ms; }
+  body.westlake-v3.atlas-checkin #nearby-home > *:nth-child(3),
+  body.westlake-v3.atlas-checkin #lightscape-dock > *:nth-child(3),
+  body.westlake-v3.atlas-checkin #lightscape-dock .lightscape-console > *:nth-child(3) { animation-delay: 140ms; }
+
+  body.westlake-v3.atlas-checkin #lightscape-dock .lightscape-spot {
+    min-height: 44px;
+    border-color: var(--wl-line);
+    background: rgba(255,255,255,.38);
+  }
+  body.westlake-v3.atlas-checkin #lightscape-dock :is(button, a, summary) {
+    min-height: 44px;
+  }
+  body.westlake-v3.atlas-checkin #lightscape-search-submit,
+  body.westlake-v3.atlas-checkin #lightscape-open {
+    min-height: 48px;
+    border-radius: 14px;
+    background: #2f6657;
+    color: #fffaf0;
+    box-shadow: 0 7px 16px rgba(36, 83, 68, .18);
+  }
+
+  /* Keep the first screen quiet. Details remain available through the existing controls. */
+  body.westlake-v3.atlas-checkin[data-early-search] #lightscape-dock {
+    padding-inline: 10px;
+  }
+  body.westlake-v3.atlas-checkin[data-early-search] #lightscape-dock .lightscape-console {
+    padding: 0 4px 8px;
+  }
+  body.westlake-v3.atlas-checkin[data-early-search] #lightscape-search-title {
+    margin-right: 48px;
+    color: var(--wl-ink);
+    font: 600 1.05rem/1.35 "Songti SC","STSong","Microsoft YaHei",serif;
+    letter-spacing: .02em;
+  }
+  body.westlake-v3.atlas-checkin[data-early-search] :is(.checkin-distance-scale,.checkin-transport-field,.checkin-time,.lightscape-range,.lightscape-choices,.lightscape-extra-controls) {
+    display: none;
+  }
+  body.westlake-v3.atlas-checkin[data-early-search] .checkin-more > summary {
+    color: var(--wl-ink-soft);
+    font-size: .78rem;
+  }
+  body.westlake-v3.atlas-checkin[data-early-search] #lightscape-search-submit {
+    margin-top: 8px;
+  }
+
+  /* Selected result stays prominent. Supporting copy can be opened from More/Details. */
+  body.westlake-v3.atlas-checkin:not([data-early-search]) #lightscape-dock .lightscape-spot:not([aria-selected="true"]):not(.is-active) {
+    opacity: .82;
+  }
+  body.westlake-v3.atlas-checkin:not([data-early-search]) #lightscape-dock :is(.lightscape-spot-description,.lightscape-spot-meta,.lightscape-spot-note) {
+    color: var(--wl-ink-soft);
+    font-size: .76rem;
+    line-height: 1.45;
+  }
+  body.westlake-v3.atlas-checkin:not([data-early-search]) #lightscape-dock :is(.lightscape-spot-description,.lightscape-spot-note) {
+    display: none;
+  }
+  body.westlake-v3.atlas-checkin:not([data-early-search]) #lightscape-dock .lightscape-spot.is-active :is(.lightscape-spot-description,.lightscape-spot-note),
+  body.westlake-v3.atlas-checkin:not([data-early-search]) #lightscape-dock .lightscape-spot[aria-selected="true"] :is(.lightscape-spot-description,.lightscape-spot-note) {
+    display: block;
+  }
+
+  body.westlake-v3.atlas-checkin dialog {
+    max-width: calc(100vw - 20px);
+    border-radius: 20px;
+  }
+}
+
+@keyframes wl-mobile-reveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.westlake-v3.atlas-checkin #nearby-home > *,
+  body.westlake-v3.atlas-checkin #lightscape-dock > *,
+  body.westlake-v3.atlas-checkin #lightscape-dock .lightscape-console > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+</style>
+
 </head>
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
 <div id="loader">
