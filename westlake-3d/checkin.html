@@ -4,14 +4,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172e2c"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
 <title>西湖光景 · 3D 实拍地图</title>
-<script id="wl-boot-preload">(()=>{var m=new URLSearchParams(location.search).get('view')==='map',c=innerWidth<960,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=m?(c?'launch/westlake-boot-map-mobile.webp':'launch/westlake-boot-map-desktop.webp'):(c?'launch/westlake-boot-mobile.webp':'launch/westlake-boot-desktop.webp');document.head.appendChild(l);})();</script>
+<script id="wl-boot-preload">(()=>{var m=new URLSearchParams(location.search).get('view')==='map',c=innerWidth<960,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority=c?'low':'high';l.href=m?(c?'launch/westlake-boot-map-mobile.webp':'launch/westlake-boot-map-desktop.webp'):(c?'launch/westlake-boot-mobile.webp':'launch/westlake-boot-desktop.webp');document.head.appendChild(l);})();</script>
 <script id="wl-loader-tone-preflight">(()=>{
   const p = new URLSearchParams(location.search);
   const explicit = String(p.get('lighting') || p.get('scene') || '').toLowerCase();
   const tone = explicit === 'night' || explicit === 'rain' ? 'night' : 'day';
   document.documentElement.dataset.loaderTone = tone;
 })();</script>
-<link rel="preload" as="image" href="checkin-preview-start-00027d74ad.webp" fetchpriority="low">
+<link rel="preload" as="image" href="checkin-preview-start-00027d74ad.webp" fetchpriority="high">
 <link rel="preload" as="image" href="launch/song-lake.webp" media="not all and (min-aspect-ratio:4/5)">
 <link rel="preload" as="image" href="launch/song-lake-wide.webp" media="(min-width:1px) and (min-aspect-ratio:7/5)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23245b4d'/%3E%3Cpath d='M6 22Q18 4 30 22M6 28Q20 22 34 28' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
@@ -490,12 +490,12 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <link rel="stylesheet" href="lightscape-f01ed8603b.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-bf1e2a6810.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="checkin-4d17687442.css" media="print" onload="this.media='all'">
-<meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
+<meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin><script id="wl-mobile-map-preload">if (innerWidth < 960) { const link = document.getElementById("atlas-packed-map"); if (link) { link.setAttribute("href", link.dataset.mobileHref || "checkin-map-mobile-start-b1b072e8fb.json"); link.setAttribute("media", "all"); } }</script>
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-01c535c2b0.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-YZ7OMR73.js">
+<link rel="modulepreload" href="app-YZ7OMR73.js" media="(min-width: 960px)">
 
 
 <meta name="atlas-city-worker" content="atlas-city-worker-ZG73EHYC.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
@@ -2808,6 +2808,19 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
     if (released) return;
     keepCovered();
     const state = readState();
+    // On compact screens, show the cached static map preview while WebGL and base data continue loading.
+    const mobilePreview = matchMedia('(max-width: 959px)').matches;
+    const preview = document.querySelector('#checkin-map-preview');
+    if (mobilePreview && preview?.complete && preview.naturalWidth > 0 && !window.__ready) {
+      released = true;
+      observer?.disconnect();
+      if (poll) clearInterval(poll);
+      loader.inert = true;
+      loader.classList.add('wl-mobile-preview-ready', 'wl-loader-exit', 'hidden');
+      body.removeAttribute('data-map-warming');
+      setTimeout(() => { loader.hidden = true; }, reduced ? 120 : 240);
+      return;
+    }
     // The base map can be shown while optional detail layers and vegetation continue in the background.
     const baseComplete = !!window.__ready;
     if (baseComplete) {
