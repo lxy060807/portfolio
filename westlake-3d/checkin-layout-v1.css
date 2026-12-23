@@ -4108,18 +4108,18 @@ body[data-atlas-view=map] #nearby-home, .lightscape-mode #nearby-home { display:
   }
 }
 /* westlake-v2-fa315f7b24.css */
-@font-face {
+@media(min-width:960px){@font-face {
   font-family: 'Westlake Sans'; src: url('fonts/noto-sans-sc.woff2') format('woff2');
   font-style: normal; font-weight: 400 700; font-display: swap;
-}
-@font-face {
+}}
+@media(min-width:960px){@font-face {
   font-family: 'Westlake Serif'; src: url('fonts/noto-serif-sc.woff2') format('woff2');
   font-style: normal; font-weight: 500 600; font-display: swap;
-}
-@font-face {
+}}
+@media(min-width:960px){@font-face {
   font-family: Inter; src: url('fonts/inter.woff2') format('woff2');
   font-style: normal; font-weight: 400 700; font-display: swap;
-}
+}}
 
 /* Primitives, semantic theme roles, then component aliases. Keep media values in
    sync with app.js: narrow 599, stacked 959, short landscape 520, wide 1440. */
