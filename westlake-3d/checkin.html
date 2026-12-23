@@ -4,16 +4,57 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172e2c"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
 <title>西湖光景 · 3D 实拍地图</title>
-<script id="wl-boot-preload">(()=>{var m=new URLSearchParams(location.search).get('view')==='map',c=innerWidth<960,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority=c?'low':'high';l.href=m?(c?'launch/westlake-boot-map-mobile.webp':'launch/westlake-boot-map-desktop.webp'):(c?'launch/westlake-boot-mobile.webp':'launch/westlake-boot-desktop.webp');document.head.appendChild(l);})();</script>
+<script id="wl-boot-preload">(()=>{var m=new URLSearchParams(location.search).get('view')==='map',c=innerWidth<960,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=m?(c?'launch/westlake-boot-map-mobile.webp':'launch/westlake-boot-map-desktop.webp'):(c?'launch/westlake-boot-mobile.webp':'launch/westlake-boot-desktop.webp');document.head.appendChild(l);})();</script>
+<link rel="modulepreload" href="app-YZ7OMR73.js?v=mobile-full-7">
+<link rel="modulepreload" href="map-ZM2ANRP6.js">
+<link rel="modulepreload" href="map-YJTIW2MX.js">
+<link rel="modulepreload" href="map-UPEJCTU7.js">
+<link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin>
+<script id="wl-map-assets">
+(() => {
+  const compact = innerWidth < 960 || window.Capacitor?.isNativePlatform?.();
+  if (compact && window.Worker) {
+    try {
+      const worker = new Worker('./atlas-city-worker-ZG73EHYC.js',{type:'module'});
+      window.wlCityWorker = worker;
+      worker.onerror = () => { worker.terminate(); window.wlCityWorker = null; };
+    } catch {}
+  }
+  const pending = new Map();
+  // Consume bodies immediately, even when the renderer module is still in transit.
+  const request = async (name, signal) => {
+    const priority = name.startsWith('nature/') ? 'low' : 'auto';
+    const response = await fetch('./' + name, { signal, priority });
+    if (!response.ok) throw new Error(name + ': ' + response.status);
+    return name.endsWith('.bin') ? response.arrayBuffer() :
+      name.endsWith('.png') ? response.blob() : response.text();
+  };
+  const start = name => pending.set(name, request(name, AbortSignal.timeout?.(24000)).catch(() => null));
+  for (const name of ['checkin-map-detail-a919c0bf41.json','building-footprints.json',
+    'westlake-horizon-ad3324f765.json','context-building-footprints-e787047efe.json',
+    'building-height-estimates-7d752a9403.json','nature/groves-v1.bin','nature/groves-rim.bin','nature/crowns-v1.png']) start(name);
+  if (compact) start('nature/groves-mobile-v1.png');
+  else { start('nature/groves-v1.png'); start('nature/groves-rim.png'); }
+  if (new URLSearchParams(location.search).get('nearby') === '1') {
+    start('trip-network-packed-74b302b292.json');
+    start('checkin-spots-01c535c2b0.json');
+  }
+  window.wlTakeAsset = async (name, signal) => {
+    const job = pending.get(name);
+    pending.delete(name);
+    return (await job) ?? request(name, signal);
+  };
+  window.wlHasAsset = name => pending.has(name);
+})();
+</script>
 <script id="wl-loader-tone-preflight">(()=>{
   const p = new URLSearchParams(location.search);
   const explicit = String(p.get('lighting') || p.get('scene') || '').toLowerCase();
-  const tone = explicit === 'night' || explicit === 'rain' ? 'night' : 'day';
+  const hour = new Date(Date.now() + 8 * 3600000).getUTCHours();
+  const autoNight = !explicit && p.get('nearby') === '1' && (hour < 6 || hour >= 19);
+  const tone = explicit === 'night' || explicit === 'rain' || autoNight ? 'night' : 'day';
   document.documentElement.dataset.loaderTone = tone;
 })();</script>
-<link rel="preload" as="image" href="checkin-preview-start-00027d74ad.webp" fetchpriority="high">
-<link rel="preload" as="image" href="launch/song-lake.webp" media="not all and (min-aspect-ratio:4/5)">
-<link rel="preload" as="image" href="launch/song-lake-wide.webp" media="(min-width:1px) and (min-aspect-ratio:7/5)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23245b4d'/%3E%3Cpath d='M6 22Q18 4 30 22M6 28Q20 22 34 28' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
 <style>body.atlas-checkin { margin: 0; }
 #checkin-map-preview { display: none; }
@@ -455,7 +496,7 @@ body.westlake-v3.atlas-checkin #wl-egret-story .wl-egret-caption {
 .atlas-checkin #loader { --wl-boot-progress: 0; position: fixed !important; inset: 0 !important; z-index: 9000 !important; display: block !important; width: 100% !important; height: 100dvh !important; min-height: 100vh; box-sizing: border-box; overflow: hidden; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: #ffe8b0 !important; isolation: isolate; opacity: 1; transform: none !important; pointer-events: auto; will-change: opacity; scroll-padding-right: clamp(264px, 25vw, 320px); scroll-padding-bottom: calc(var(--wl-nav-height, 60px) + env(safe-area-inset-bottom, 0px)); transition: opacity 720ms cubic-bezier(.22,.61,.36,1), visibility 720ms linear; }
 .atlas-checkin #loader.wl-loader-exit,
 .atlas-checkin #loader.hidden { opacity: 0; transform: none !important; visibility: hidden; pointer-events: none; }
-.atlas-checkin #loader > :not(.wl-night-loader-bg):not(.wl-night-loader-canvas):not(.wl-night-loader-copy):not(.checkin-boot-progress) { visibility: hidden !important; }
+.atlas-checkin #loader > :not(.wl-night-loader-bg):not(.wl-night-loader-canvas):not(.wl-night-loader-copy):not(.checkin-boot-progress):not(strong, p, button) { visibility: hidden !important; }
 .wl-night-loader-bg { position: absolute; inset: 0; z-index: 0 !important; overflow: hidden; background: #07121a; opacity: 1; will-change: opacity; transition: opacity 640ms cubic-bezier(.22,.61,.36,1); }
 .wl-night-loader-bg .wl-boot-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none !important; max-height: none !important; display: block; pointer-events: none; user-select: none; opacity: 0; transition: opacity 220ms ease; }
 .wl-night-loader-bg .wl-boot-img.is-loaded { opacity: 1; }
@@ -490,21 +531,21 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <link rel="stylesheet" href="lightscape-f01ed8603b.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="edition-bf1e2a6810.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="checkin-4d17687442.css" media="print" onload="this.media='all'">
-<meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json"><link id="atlas-packed-map" rel="preload" href="checkin-map-start-b1b072e8fb.json" media="(min-width: 960px)" data-mobile-href="checkin-map-mobile-start-b1b072e8fb.json" data-scenery="checkin-map-detail-a919c0bf41.json" as="fetch" crossorigin><script id="wl-mobile-map-preload">if (innerWidth < 960) { const link = document.getElementById("atlas-packed-map"); if (link) { link.setAttribute("href", link.dataset.mobileHref || "checkin-map-mobile-start-b1b072e8fb.json"); link.setAttribute("media", "all"); } }</script>
+<meta id="atlas-context-data" data-buildings="context-building-footprints-e787047efe.json">
 <meta name="atlas-horizon-data" content="westlake-horizon-ad3324f765.json">
 <meta name="atlas-building-height-data" content="building-height-estimates-7d752a9403.json">
 <meta name="atlas-checkin-data" content="checkin-spots-01c535c2b0.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
-<link rel="modulepreload" href="app-YZ7OMR73.js" media="(min-width: 960px)">
+
 
 
 <meta name="atlas-city-worker" content="atlas-city-worker-ZG73EHYC.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
 <link rel="stylesheet" href="westlake-v2-fa315f7b24.css" media="print" onload="this.media='all'">
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
-<link rel="stylesheet" href="westlake-v3-6f4f08d281.css">
+<link rel="stylesheet" href="westlake-v3-6f4f08d281.css" media="print" fetchpriority="high" onload="this.media='all'">
 
-<link rel="stylesheet" href="westlake-ui-3668bc62d4.css">
+<link rel="stylesheet" href="westlake-ui-3668bc62d4.css" media="print" fetchpriority="high" onload="this.media='all'">
 <style id="wl-mobile-jiangnan-ui">
 /* Keep the boot scene in the same visual family as the lighting that will open below it. */
 html[data-loader-tone="day"] .atlas-checkin #loader,
@@ -1349,7 +1390,7 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
 </style>
 </head>
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
-<div id="loader">
+<div id="loader" data-ink-boot>
   <div class="wl-night-loader-bg" aria-hidden="true"><img class="wl-boot-img" alt="" decoding="sync" fetchpriority="high" /></div>
   <canvas class="wl-night-loader-canvas" aria-hidden="true"></canvas>
   <div class="wl-night-loader-copy" aria-hidden="true"><strong id="wl-loader-title">夜游西湖</strong><span id="wl-loader-subtitle">灯火沿湖岸缓缓点亮</span></div>
@@ -1363,7 +1404,7 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
 (() => {
   const loader = document.getElementById('loader');
   const progress = document.getElementById('checkin-progress');
-  const cv = loader?.querySelector('.wl-night-loader-canvas');
+  let cv = loader?.querySelector('.wl-night-loader-canvas');
   const bootImg = loader?.querySelector('.wl-boot-img');
   const title = document.getElementById('wl-loader-title');
   const subtitle = document.getElementById('wl-loader-subtitle');
@@ -1378,26 +1419,8 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
   }
 
   const DATA = JSON.parse(dataEl.textContent || '{}');
-  const ctx = cv.getContext('2d', { alpha: true });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
-  const easeOutQuart = t => 1 - Math.pow(1 - t, 4);
-
-  // Pre-rendered ultra-soft radial warm-gold glow sprite (fast 60fps additive bokeh & pulse heads)
-  const glowSprite = document.createElement('canvas');
-  glowSprite.width = glowSprite.height = 96;
-  const gctx = glowSprite.getContext('2d');
-  const gg = gctx.createRadialGradient(48, 48, 0, 48, 48, 48);
-  gg.addColorStop(0, 'rgba(255,251,235,1)');
-  gg.addColorStop(0.18, 'rgba(255,226,154,0.74)');
-  gg.addColorStop(0.45, 'rgba(255,168,58,0.22)');
-  gg.addColorStop(0.76, 'rgba(255,134,24,0.05)');
-  gg.addColorStop(1, 'rgba(255,120,16,0)');
-  gctx.fillStyle = gg;
-  gctx.fillRect(0, 0, 96, 96);
-
-  // Exact capture profiles matching app.js initial 3D camera across BOTH entry modes + ANY saved origin/range!
   const urlParams = new URLSearchParams(location.search);
   const isMapView = urlParams.get('view') === 'map' || urlParams.has('trip') || urlParams.has('focus');
   const DESKTOP_CAP     = { src: 'launch/westlake-boot-desktop.webp',     w: 1600, h: 1000, fov: 60, cam: [1.795, 5.124, 4.767], tgt: [0.146, 0.055, 1.408] };
@@ -1729,8 +1752,10 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
     return { pts, cum, total: cum[pts.length - 1] || 1 };
   }
 
+  let cachedProjection;
   function syncProjection() {
-    const v = computeView();
+    if (projKey && cachedProjection) return cachedProjection;
+    const v = cachedProjection = computeView();
     const key = [v.cvW, v.cvH, v.stageW, v.stageH, v.fx.toFixed(1), v.fy.toFixed(1), v.cam[0].toFixed(3), v.cam[1].toFixed(3), v.cam[2].toFixed(3), v.tgt[0].toFixed(3), v.tgt[2].toFixed(3)].join('|');
     if (key === projKey && lakeScreen) return v;
     projKey = key;
@@ -1738,8 +1763,7 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
     const newDpr = Math.min(2, devicePixelRatio || 1);
     if (vpW !== v.cvW || vpH !== v.cvH || dpr !== newDpr) {
       vpW = v.cvW; vpH = v.cvH; dpr = newDpr;
-      cv.width = Math.round(vpW * dpr);
-      cv.height = Math.round(vpH * dpr);
+
     }
 
     const proj = makeProjector(v);
@@ -1794,38 +1818,234 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
   }
 
   // Extract a smooth sub-polyline between fractional arc-length [f0, f1] (0..1)
-  function samplePointAt(arc, frac) {
-    const d = clamp(frac, 0, 1) * arc.total;
-    const cum = arc.cum, pts = arc.pts;
-    let lo = 0, hi = cum.length - 1;
-    while (lo + 1 < hi) { const mid = (lo + hi) >> 1; if (cum[mid] <= d) lo = mid; else hi = mid; }
-    const seg = (cum[hi] - cum[lo]) || 1;
-    const t = clamp((d - cum[lo]) / seg, 0, 1);
-    return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t, lo, hi];
-  }
+  let shownPct = 0, spreadStartedAt = 0, meltTriggered = false;
 
-  function traceSubPath(arc, f0, f1) {
-    if (f1 <= f0 + 0.0005) return null;
-    const pStart = samplePointAt(arc, f0);
-    const pEnd = samplePointAt(arc, f1);
-    ctx.beginPath();
-    ctx.moveTo(pStart[0], pStart[1]);
-    const pts = arc.pts;
-    for (let i = pStart[3]; i <= pEnd[2]; i++) {
-      if (i > pStart[2] && i < pts.length) ctx.lineTo(pts[i][0], pts[i][1]);
+  // All the canvas drawing lives in one place. A dedicated animation clock
+  // keeps tracing the shore while WebGL links programs on the page thread.
+  function renderShoreline(canvas, initial, report) {
+    const ctx = canvas.getContext('2d', {alpha:true});
+    const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const easeOutQuart = t => 1 - Math.pow(1 - t, 4);
+
+    // Pre-rendered ultra-soft radial warm-gold glow sprite (fast 60fps additive bokeh & pulse heads)
+    const glowSprite = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(96, 96) : document.createElement('canvas');
+    glowSprite.width = glowSprite.height = 96;
+    const gctx = glowSprite.getContext('2d');
+    const gg = gctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+    gg.addColorStop(0, 'rgba(255,251,235,1)');
+    gg.addColorStop(0.18, 'rgba(255,226,154,0.74)');
+    gg.addColorStop(0.45, 'rgba(255,168,58,0.22)');
+    gg.addColorStop(0.76, 'rgba(255,134,24,0.05)');
+    gg.addColorStop(1, 'rgba(255,120,16,0)');
+    gctx.fillStyle = gg;
+    gctx.fillRect(0, 0, 96, 96);
+
+    // Exact capture profiles matching app.js initial 3D camera across BOTH entry modes + ANY saved origin/range!
+    function samplePointAt(arc, frac) {
+      const d = clamp(frac, 0, 1) * arc.total;
+      const cum = arc.cum, pts = arc.pts;
+      let lo = 0, hi = cum.length - 1;
+      while (lo + 1 < hi) { const mid = (lo + hi) >> 1; if (cum[mid] <= d) lo = mid; else hi = mid; }
+      const seg = (cum[hi] - cum[lo]) || 1;
+      const t = clamp((d - cum[lo]) / seg, 0, 1);
+      return [pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t, pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t, lo, hi];
     }
-    ctx.lineTo(pEnd[0], pEnd[1]);
-    return { start: pStart, end: pEnd };
-  }
 
-  let shownPct = 0;
-  let spreadStartedAt = 0;
-  let meltTriggered = false;
-  let rafId = 0;
+    function traceSubPath(arc, f0, f1) {
+      if (f1 <= f0 + 0.0005) return null;
+      const pStart = samplePointAt(arc, f0);
+      const pEnd = samplePointAt(arc, f1);
+      ctx.beginPath();
+      ctx.moveTo(pStart[0], pStart[1]);
+      const pts = arc.pts;
+      for (let i = pStart[3]; i <= pEnd[2]; i++) {
+        if (i > pStart[2] && i < pts.length) ctx.lineTo(pts[i][0], pts[i][1]);
+      }
+      ctx.lineTo(pEnd[0], pEnd[1]);
+      return { start: pStart, end: pEnd };
+    }
+    let state = initial, target = 0, shownPct = 0, spreadStartedAt = 0;
+    let last = performance.now(), lastReport = last, stageAt = last, stopped = false;
+    function update(message) {
+      if (message.stop) { stopped = true; return; }
+      if (message.state) {
+        state = message.state;
+        canvas.width = Math.round(state.vpW * state.dpr);
+        canvas.height = Math.round(state.vpH * state.dpr);
+      }
+      if (message.value > target) {
+        target = message.value;
+        stageAt = performance.now();
+      }
+      if (message.complete) {
+        target = shownPct = 100;
+        spreadStartedAt = performance.now();
+      }
+    }
+    function draw(now) {
+      if (stopped) return;
+      const {vpW,vpH,dpr,lakeScreen,lakeCenterScreen,roadsScreen,lanternsScreen,isMapView,reduced} = state;
+      const dt = clamp(now - last,0,80);
+      last = now;
+      const advance = 1 - Math.exp(-Math.max(0,now - stageAt)/1100);
+      const next = Math.max(target,Math.min(98.5,target + advance * (target < 80 ? 8 : 2) + (target < 80 ? 5 * (1 - Math.exp(-(now - stageAt)/6000)) : 0)));
+      shownPct = reduced ? target : Math.max(shownPct, Math.min(shownPct + dt * .037, shownPct + (next - shownPct) * (1 - Math.exp(-dt / 215))));
+      if (now - lastReport > 120) { report(shownPct); lastReport = now; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, vpW, vpH);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const spreadT = spreadStartedAt ? (now - spreadStartedAt) / 440 : 0;
+      // Graceful overall wave exhale synchronized with backdrop melt (t = 0.88s -> 1.68s)
+      const waveExhale = spreadT <= 0.88 ? 1 : clamp(1 - (spreadT - 0.88) / 0.80, 0, 1);
+
+      // ---------------------------------------------------------
+      // A. Soft radial atmospheric city warmth (spreadT > 0)
+      // ---------------------------------------------------------
+      if (spreadT > 0 && !reduced) {
+        const washProg = easeOutCubic(clamp(spreadT / 1.35, 0, 1));
+        const washR = (0.18 + 0.92 * washProg) * Math.max(vpW, vpH);
+        const washEnv = Math.sin(clamp(spreadT / 1.55, 0, 1) * Math.PI * 0.88) * waveExhale;
+        if (washEnv > 0.005) {
+          const wg = ctx.createRadialGradient(lakeCenterScreen[0], lakeCenterScreen[1], 0, lakeCenterScreen[0], lakeCenterScreen[1], washR);
+          wg.addColorStop(0, `rgba(255,214,126,${(0.11 * washEnv).toFixed(3)})`);
+          wg.addColorStop(0.38, `rgba(255,168,54,${(0.065 * washEnv).toFixed(3)})`);
+          wg.addColorStop(0.74, `rgba(255,140,28,${(0.018 * washEnv).toFixed(3)})`);
+          wg.addColorStop(1, 'rgba(255,130,20,0)');
+          ctx.fillStyle = wg;
+          ctx.fillRect(0, 0, vpW, vpH);
+        }
+      }
+
+      // ---------------------------------------------------------
+      // B. Organic Flowing Hangzhou Road Lights (NO rigid sticks!)
+      // ---------------------------------------------------------
+      if (spreadT > 0 && waveExhale > 0.01) {
+        const widthScale = clamp(vpW / 1280, 0.72, 1.15);
+        for (let i = 0; i < roadsScreen.length; i++) {
+          const r = roadsScreen[i];
+          const dt = spreadT - r.delay;
+          if (dt <= 0) continue;
+          const lin = dt / r.dur;
+          const headFrac = reduced ? 1 : easeOutQuart(clamp(lin, 0, 1));
+          const atten = r.distFade * waveExhale;
+          if (atten < 0.01) continue;
+
+          // 1) Whisper-soft residual streetlamp glow left behind the wave (delicate & atmospheric!)
+          const resAlpha = (r.tier === 1 ? 0.30 : r.tier === 2 ? 0.19 : 0.12) * atten;
+          const haloAlpha = (r.tier === 1 ? 0.085 : r.tier === 2 ? 0.054 : 0.032) * atten;
+          if (resAlpha > 0.008) {
+            traceSubPath(r, 0, headFrac);
+            ctx.strokeStyle = `rgba(255,164,52,${haloAlpha.toFixed(3)})`;
+            ctx.lineWidth = (r.tier === 1 ? 5.6 : r.tier === 2 ? 3.8 : 2.8) * widthScale;
+            ctx.stroke();
+
+            ctx.strokeStyle = `rgba(255,224,152,${resAlpha.toFixed(3)})`;
+            ctx.lineWidth = (r.tier === 1 ? 1.22 : r.tier === 2 ? 0.90 : 0.68) * widthScale;
+            ctx.stroke();
+          }
+
+          // 2) Flowing Golden Comet Pulse gliding smoothly along the curved avenue!
+          if (!reduced && lin < 1.54) {
+            const tailLin = clamp(lin - 0.44, 0, 1);
+            const tailFrac = easeOutQuart(tailLin);
+            const pulseFade = lin <= 0.88 ? 1 : clamp(1 - (lin - 0.88) / 0.66, 0, 1);
+            const pa = pulseFade * (0.48 + 0.52 * r.distFade) * waveExhale;
+            if (pa > 0.015 && headFrac > tailFrac + 0.003) {
+              const seg = traceSubPath(r, tailFrac, headFrac);
+              if (seg) {
+                const lg = ctx.createLinearGradient(seg.start[0], seg.start[1], seg.end[0], seg.end[1]);
+                lg.addColorStop(0, 'rgba(255,168,54,0)');
+                lg.addColorStop(0.52, `rgba(255,212,114,${(0.54 * pa).toFixed(3)})`);
+                lg.addColorStop(1, `rgba(255,250,224,${(0.90 * pa).toFixed(3)})`);
+                ctx.strokeStyle = lg;
+                ctx.lineWidth = (r.tier === 1 ? 2.3 : r.tier === 2 ? 1.65 : 1.22) * widthScale;
+                ctx.stroke();
+
+                // Soft luminous sprite right at the gliding pulse head
+                if (lin < 1.12) {
+                  const headGlow = (r.tier === 1 ? 19 : r.tier === 2 ? 14 : 10.5) * widthScale;
+                  ctx.globalAlpha = clamp(0.64 * pa, 0, 0.78);
+                  ctx.drawImage(glowSprite, seg.end[0] - headGlow * 0.5, seg.end[1] - headGlow * 0.5, headGlow, headGlow);
+                  ctx.globalAlpha = 1;
+                }
+              }
+            }
+          }
+        }
+
+        // 3) Organic Roadside Lantern Bokeh Sparkles (万家灯火微芒)
+        for (let i = 0; i < lanternsScreen.length; i++) {
+          const l = lanternsScreen[i];
+          const age = spreadT - l.delay;
+          if (age <= 0) continue;
+          const bloom = easeOutCubic(clamp(age / 0.38, 0, 1));
+          const shimmer = 0.82 + 0.18 * Math.sin(spreadT * 5.2 + l.phase);
+          const la = 0.42 * bloom * shimmer * l.distFade * waveExhale;
+          if (la < 0.015) continue;
+          const rad = (6.5 + 5.5 * l.size) * (0.65 + 0.35 * bloom);
+          ctx.globalAlpha = clamp(la, 0, 0.65);
+          ctx.drawImage(glowSprite, l.x - rad * 0.5, l.y - rad * 0.5, rad, rad);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // ---------------------------------------------------------
+      // C. Silky Outer West Lake Shoreline ONLY (ZERO lake interior lines!)
+      // ---------------------------------------------------------
+      if (lakeScreen && shownPct > 0.3) {
+        const shoreFrac = clamp(shownPct / 100, 0, 1);
+        const shoreScale = isMapView ? 0.78 : 1.0;
+        // Soften gently during spread so the lake gracefully releases energy into the city
+        const shoreBreath = spreadT > 0 ? (1 - 0.35 * easeOutCubic(clamp(spreadT / 1.0, 0, 1))) * waveExhale : 1;
+        const shoreSurge = spreadT > 0 ? 1 + 0.35 * Math.sin(clamp(spreadT / 0.65, 0, 1) * Math.PI) : 1;
+        if (shoreBreath > 0.01) {
+          const seg = traceSubPath(lakeScreen, 0, shoreFrac);
+          // Layer 1: Wide amber lake-water reflection glow
+          ctx.strokeStyle = `rgba(255,168,52,${(0.14 * shoreBreath * shoreSurge).toFixed(3)})`;
+          ctx.lineWidth = 11.5 * shoreScale * shoreSurge;
+          ctx.stroke();
+
+          // Layer 2: Soft warm golden body
+          ctx.strokeStyle = `rgba(255,216,124,${(0.60 * shoreBreath).toFixed(3)})`;
+          ctx.lineWidth = 3.2 * shoreScale;
+          ctx.stroke();
+
+          // Layer 3: Silky ivory-gold luminous filament
+          ctx.strokeStyle = `rgba(255,248,224,${(0.90 * shoreBreath).toFixed(3)})`;
+          ctx.lineWidth = 1.25 * shoreScale;
+          ctx.stroke();
+
+          // Soft warm origin ember at Duanqiao NE
+          const oPt = lakeScreen.pts[0];
+          const oRad = 18 * shoreScale * shoreBreath;
+          ctx.globalAlpha = clamp(0.68 * shoreBreath, 0, 0.8);
+          ctx.drawImage(glowSprite, oPt[0] - oRad * 0.5, oPt[1] - oRad * 0.5, oRad, oRad);
+
+          // Gliding leading spark head along West Lake shoreline
+          if (seg && shoreFrac > 0.01 && shoreFrac < 0.992 && !spreadStartedAt) {
+            const hRad = 24 * shoreScale;
+            ctx.globalAlpha = 0.94;
+            ctx.drawImage(glowSprite, seg.end[0] - hRad * 0.5, seg.end[1] - hRad * 0.5, hRad, hRad);
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+    update({state:initial});
+    requestAnimationFrame(draw);
+    return update;
+  }
 
   window.__westlakeIgniteRoads = () => {
     if (spreadStartedAt) return spreadStartedAt;
     spreadStartedAt = performance.now();
+    shownPct = 100;
+    send({complete:true});
     loader.dataset.roadsSpreadAt = String(Math.round(spreadStartedAt));
     loader.classList.add('wl-boot-complete', 'wl-roads-spread');
     if (subtitle) subtitle.textContent = loaderTone === 'night' ? '灯火沿长街漫染杭城' : '光影沿长街漫染杭城';
@@ -1848,173 +2068,54 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
     backdropSrc: activeCap?.src || ''
   });
 
-  function renderFrame(now) {
-    if (loader.hidden) { rafId = 0; return; }
-    const v = syncProjection();
-
-    const max = Number(progress.max) || 100;
-    const rawTarget = clamp((Number(progress.value) || 0) / max * 100, 0, 100);
-    const target = spreadStartedAt ? 100 : rawTarget;
-    shownPct = reduced ? target : (shownPct + (target - shownPct) * (target >= 99.5 ? 0.22 : 0.14));
-    if (Math.abs(target - shownPct) < 0.06) shownPct = target;
-    loader.style.setProperty('--wl-boot-progress', shownPct.toFixed(2));
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, vpW, vpH);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    const spreadT = spreadStartedAt ? (now - spreadStartedAt) / 1000 : 0;
-    // Graceful overall wave exhale synchronized with backdrop melt (t = 0.88s -> 1.68s)
-    const waveExhale = spreadT <= 0.88 ? 1 : clamp(1 - (spreadT - 0.88) / 0.80, 0, 1);
-
-    // ---------------------------------------------------------
-    // A. Soft radial atmospheric city warmth (spreadT > 0)
-    // ---------------------------------------------------------
-    if (spreadT > 0 && !reduced) {
-      const washProg = easeOutCubic(clamp(spreadT / 1.35, 0, 1));
-      const washR = (0.18 + 0.92 * washProg) * Math.max(vpW, vpH);
-      const washEnv = Math.sin(clamp(spreadT / 1.55, 0, 1) * Math.PI * 0.88) * waveExhale;
-      if (washEnv > 0.005) {
-        const wg = ctx.createRadialGradient(lakeCenterScreen[0], lakeCenterScreen[1], 0, lakeCenterScreen[0], lakeCenterScreen[1], washR);
-        wg.addColorStop(0, `rgba(255,214,126,${(0.11 * washEnv).toFixed(3)})`);
-        wg.addColorStop(0.38, `rgba(255,168,54,${(0.065 * washEnv).toFixed(3)})`);
-        wg.addColorStop(0.74, `rgba(255,140,28,${(0.018 * washEnv).toFixed(3)})`);
-        wg.addColorStop(1, 'rgba(255,130,20,0)');
-        ctx.fillStyle = wg;
-        ctx.fillRect(0, 0, vpW, vpH);
-      }
-    }
-
-    // ---------------------------------------------------------
-    // B. Organic Flowing Hangzhou Road Lights (NO rigid sticks!)
-    // ---------------------------------------------------------
-    if (spreadT > 0 && waveExhale > 0.01) {
-      const widthScale = clamp(vpW / 1280, 0.72, 1.15);
-      for (let i = 0; i < roadsScreen.length; i++) {
-        const r = roadsScreen[i];
-        const dt = spreadT - r.delay;
-        if (dt <= 0) continue;
-        const lin = dt / r.dur;
-        const headFrac = reduced ? 1 : easeOutQuart(clamp(lin, 0, 1));
-        const atten = r.distFade * waveExhale;
-        if (atten < 0.01) continue;
-
-        // 1) Whisper-soft residual streetlamp glow left behind the wave (delicate & atmospheric!)
-        const resAlpha = (r.tier === 1 ? 0.30 : r.tier === 2 ? 0.19 : 0.12) * atten;
-        const haloAlpha = (r.tier === 1 ? 0.085 : r.tier === 2 ? 0.054 : 0.032) * atten;
-        if (resAlpha > 0.008) {
-          traceSubPath(r, 0, headFrac);
-          ctx.strokeStyle = `rgba(255,164,52,${haloAlpha.toFixed(3)})`;
-          ctx.lineWidth = (r.tier === 1 ? 5.6 : r.tier === 2 ? 3.8 : 2.8) * widthScale;
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(255,224,152,${resAlpha.toFixed(3)})`;
-          ctx.lineWidth = (r.tier === 1 ? 1.22 : r.tier === 2 ? 0.90 : 0.68) * widthScale;
-          ctx.stroke();
-        }
-
-        // 2) Flowing Golden Comet Pulse gliding smoothly along the curved avenue!
-        if (!reduced && lin < 1.54) {
-          const tailLin = clamp(lin - 0.44, 0, 1);
-          const tailFrac = easeOutQuart(tailLin);
-          const pulseFade = lin <= 0.88 ? 1 : clamp(1 - (lin - 0.88) / 0.66, 0, 1);
-          const pa = pulseFade * (0.48 + 0.52 * r.distFade) * waveExhale;
-          if (pa > 0.015 && headFrac > tailFrac + 0.003) {
-            const seg = traceSubPath(r, tailFrac, headFrac);
-            if (seg) {
-              const lg = ctx.createLinearGradient(seg.start[0], seg.start[1], seg.end[0], seg.end[1]);
-              lg.addColorStop(0, 'rgba(255,168,54,0)');
-              lg.addColorStop(0.52, `rgba(255,212,114,${(0.54 * pa).toFixed(3)})`);
-              lg.addColorStop(1, `rgba(255,250,224,${(0.90 * pa).toFixed(3)})`);
-              ctx.strokeStyle = lg;
-              ctx.lineWidth = (r.tier === 1 ? 2.3 : r.tier === 2 ? 1.65 : 1.22) * widthScale;
-              ctx.stroke();
-
-              // Soft luminous sprite right at the gliding pulse head
-              if (lin < 1.12) {
-                const headGlow = (r.tier === 1 ? 19 : r.tier === 2 ? 14 : 10.5) * widthScale;
-                ctx.globalAlpha = clamp(0.64 * pa, 0, 0.78);
-                ctx.drawImage(glowSprite, seg.end[0] - headGlow * 0.5, seg.end[1] - headGlow * 0.5, headGlow, headGlow);
-                ctx.globalAlpha = 1;
-              }
-            }
-          }
-        }
-      }
-
-      // 3) Organic Roadside Lantern Bokeh Sparkles (万家灯火微芒)
-      for (let i = 0; i < lanternsScreen.length; i++) {
-        const l = lanternsScreen[i];
-        const age = spreadT - l.delay;
-        if (age <= 0) continue;
-        const bloom = easeOutCubic(clamp(age / 0.38, 0, 1));
-        const shimmer = 0.82 + 0.18 * Math.sin(spreadT * 5.2 + l.phase);
-        const la = 0.42 * bloom * shimmer * l.distFade * waveExhale;
-        if (la < 0.015) continue;
-        const rad = (6.5 + 5.5 * l.size) * (0.65 + 0.35 * bloom);
-        ctx.globalAlpha = clamp(la, 0, 0.65);
-        ctx.drawImage(glowSprite, l.x - rad * 0.5, l.y - rad * 0.5, rad, rad);
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    // ---------------------------------------------------------
-    // C. Silky Outer West Lake Shoreline ONLY (ZERO lake interior lines!)
-    // ---------------------------------------------------------
-    if (lakeScreen && shownPct > 0.3) {
-      const shoreFrac = clamp(shownPct / 100, 0, 1);
-      const shoreScale = isMapView ? 0.78 : 1.0;
-      // Soften gently during spread so the lake gracefully releases energy into the city
-      const shoreBreath = spreadT > 0 ? (1 - 0.35 * easeOutCubic(clamp(spreadT / 1.0, 0, 1))) * waveExhale : 1;
-      const shoreSurge = spreadT > 0 ? 1 + 0.35 * Math.sin(clamp(spreadT / 0.65, 0, 1) * Math.PI) : 1;
-      if (shoreBreath > 0.01) {
-        const seg = traceSubPath(lakeScreen, 0, shoreFrac);
-        // Layer 1: Wide amber lake-water reflection glow
-        ctx.strokeStyle = `rgba(255,168,52,${(0.14 * shoreBreath * shoreSurge).toFixed(3)})`;
-        ctx.lineWidth = 11.5 * shoreScale * shoreSurge;
-        ctx.stroke();
-
-        // Layer 2: Soft warm golden body
-        ctx.strokeStyle = `rgba(255,216,124,${(0.60 * shoreBreath).toFixed(3)})`;
-        ctx.lineWidth = 3.2 * shoreScale;
-        ctx.stroke();
-
-        // Layer 3: Silky ivory-gold luminous filament
-        ctx.strokeStyle = `rgba(255,248,224,${(0.90 * shoreBreath).toFixed(3)})`;
-        ctx.lineWidth = 1.25 * shoreScale;
-        ctx.stroke();
-
-        // Soft warm origin ember at Duanqiao NE
-        const oPt = lakeScreen.pts[0];
-        const oRad = 18 * shoreScale * shoreBreath;
-        ctx.globalAlpha = clamp(0.68 * shoreBreath, 0, 0.8);
-        ctx.drawImage(glowSprite, oPt[0] - oRad * 0.5, oPt[1] - oRad * 0.5, oRad, oRad);
-
-        // Gliding leading spark head along West Lake shoreline
-        if (seg && shoreFrac > 0.01 && shoreFrac < 0.992 && !spreadStartedAt) {
-          const hRad = 24 * shoreScale;
-          ctx.globalAlpha = 0.94;
-          ctx.drawImage(glowSprite, seg.end[0] - hRad * 0.5, seg.end[1] - hRad * 0.5, hRad, hRad);
-        }
-        ctx.globalAlpha = 1;
-      }
-    }
-
-    rafId = requestAnimationFrame(renderFrame);
+  function projection() {
+    syncProjection();
+    return {vpW,vpH,dpr,lakeScreen,lakeCenterScreen,roadsScreen,lanternsScreen,isMapView,reduced};
   }
-
-  addEventListener('resize', () => { projKey = ''; syncProjection(); }, { passive: true });
-  syncProjection();
-  rafId = requestAnimationFrame(renderFrame);
+  let worker, send, stopped = false;
+  function report(value) { if (!spreadStartedAt) shownPct = value; }
+  function fallback() {
+    if (stopped) return;
+    worker?.terminate();
+    worker = null;
+    const copy = cv.cloneNode(false);
+    cv.replaceWith(copy);
+    cv = copy;
+    send = renderShoreline(cv, projection(), report);
+    send({value:progress.value, complete:!!spreadStartedAt});
+  }
+  function startDrawing() {
+    if (!cv.transferControlToOffscreen || !window.Worker || reduced) return fallback();
+    const code = 'self.onmessage = ({data}) => { const update = (' + renderShoreline.toString() +
+      ')(data.canvas, data.state, value => postMessage(value)); self.onmessage = e => update(e.data); }';
+    const url = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
+    try {
+      worker = new Worker(url);
+      worker.onerror = fallback;
+      worker.onmessage = e => report(e.data);
+      const canvas = cv.transferControlToOffscreen();
+      worker.postMessage({canvas,state:projection()},[canvas]);
+      send = message => worker.postMessage(message);
+    } catch { fallback(); }
+    finally { URL.revokeObjectURL(url); }
+  }
+  startDrawing();
+  const resize = () => { projKey = ''; send({state:projection()}); };
+  addEventListener('resize',resize,{passive:true});
+  window.wlMapProgress = value => send({value});
+  window.wlStopLoader = () => {
+    if (stopped) return;
+    stopped = true;
+    removeEventListener('resize',resize);
+    if (worker) worker.terminate();
+    else send({stop:true});
+    window.wlMapProgress = window.wlStopLoader = null;
+  };
 })();
 </script><script>
 // Desktop and mobile use the same determinate startup scale.
 document.getElementById('checkin-progress').max = 100;
-if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatform?.()) {
-  document.getElementById('loader').dataset.inkBoot = '';
-}
+
 </script>
 <header>
   <div class="wl-location-tools">
@@ -2069,7 +2170,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
 </aside>
 <section id="stage" aria-label="西湖三维场景">
 <canvas id="scene" tabindex="0" aria-label="可交互的西湖三维模型。拖动旋转，滚轮或双指缩放；也可使用视角和缩放按钮。"></canvas>
-<img id="checkin-map-preview" src="checkin-preview-start-00027d74ad.webp" width="640" height="405" alt="" fetchpriority="high" decoding="async"><div id="map-periphery" aria-hidden="true"></div>
+<div id="map-periphery" aria-hidden="true"></div>
 <section id="nearby-home" aria-labelledby="nearby-home-title">
   <h1 id="nearby-home-title">山水之间，<br>自有光景。</h1>
   <p>找一处适合此刻的西湖机位。</p>
@@ -2526,7 +2627,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
 <dialog id="about"><button id="about-close" class="quiet close" autofocus>关闭</button><h2>关于这座空间模型</h2><p><a href="./checkin-before-v3.html">打开前一版地图</a></p><p>本作品呈现西湖湖体及周边街区的空间关系，是供设计探索与作品集展示的概念模型。</p><section id="render-downloads" aria-labelledby="render-title"><h3 id="render-title">高清渲染</h3><div class="render-actions"><a href="renders/westlake-day.jpg" target="_blank" rel="noopener">查看日光航拍大图</a><a href="renders/westlake-sky.jpg" target="_blank" rel="noopener">查看湖畔晴空大图</a><a href="renders/westlake-rain.jpg" download>下载雨天 JPG</a><a href="renders/westlake-snow.jpg" download>下载雪天 JPG</a><a href="renders/westlake-night.jpg" target="_blank" rel="noopener">查看夜景渲染</a></div><p>夜景中点击「西湖全景」可进入高空俯瞰机位。街区明暗参考 2025 年 VIIRS 卫星夜光。北山街、环湖景点与宝石山树冠照明参考<a href="https://sdj.alighting.com/Project/show/2084.html" target="_blank" rel="noreferrer">亮化改造工程</a>。夜景展示景观照明开启时的效果，单盏路灯和窗灯为示意。湖畔机位可同时查看天空与湖面。日景参考杭州西湖春季 15:30 的太阳位置，并使用大气散射天空补光。屋面颜色和植被细节为材质演绎。雨景与雪景是模拟天气，分别取自湖畔和断桥机位。</p></section><dl><dt>湖岸、岛屿与宝石山步道</dt><dd>使用 OpenStreetMap 平面几何。宝石山六条线路沿已有街巷、台阶和山脊游步道绘制。黄龙洞牌坊为定位参考，登山标线从后山口开始。蛤蟆峰图钉为附近观景区域参考点。</dd><dt>山体与地形</dt><dd>来自 Copernicus GLO-30 的重采样 DSM 网格。显示高度夸张 1.8 倍，并进行平滑与湖面处理。DSM 包含部分植被与建筑影响。</dd><dt>建筑、地标与树木</dt><dd>建筑采用 Overture Maps 与 OpenStreetMap 轮廓，保留位置、朝向和主要外形。优先采用已记录的高度和层数，缺项参考杭州 2023 年遥感高度数据。其余楼高按轮廓估算，窗格、立面材质和部分屋顶形态为示意。塔、岩石和植被为简化模型。</dd><dt>可编辑文件</dt><dd>Blender 包含白天与夜景两个渲染场景。两套灯光共用地图对象和航拍相机。GLB 适用于其他三维工具。</dd></dl><div id="about-downloads"></div><p class="source">数据整理：<a href="https://github.com/Liaolai/FeelsLike_demo/blob/main/public/assets/westlake.json" target="_blank" rel="noreferrer">FeelsLike_demo 公开空间数据</a>。<br>OSM 与 Overture 建筑图层按 ODbL 1.0 提供。<a href="westlake.json" download>西湖基底数据</a> · <a href="building-footprints.json" download>建筑轮廓数据</a>。<br>地形：© DLR e.V. 2010–2014 / © Airbus Defence and Space GmbH 2014–2018，欧盟与 ESA 通过 Copernicus 提供。<a href="SOURCES.txt">完整来源说明</a>。</p></dialog>
 <dialog id="checkin-directory" aria-labelledby="checkin-directory-title">
   <div class="checkin-directory-head"><h2 id="checkin-directory-title">西湖景点目录</h2><button id="checkin-directory-close" type="button" aria-label="关闭景点目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-  <label class="wl-place-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.9"/><path d="m15.5 15.5 5 5"/></svg><input id="checkin-directory-query" type="search" aria-label="搜索景点、机位或题材" placeholder="搜景点、机位或题材" enterkeyhint="search" autocomplete="off" aria-controls="checkin-directory-results"></label>
+  <label class="wl-place-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.9"/><path d="m15.5 15.5 5 5"/></svg><input id="checkin-directory-query" type="search" autofocus aria-label="搜索景点、机位或题材" placeholder="搜景点、机位或题材" enterkeyhint="search" autocomplete="off" aria-controls="checkin-directory-results"></label>
   <div id="checkin-directory-suggestions" role="group" aria-label="常用地点" hidden>
     <button type="button">断桥</button><button type="button">雷峰塔</button><button type="button">西湖文化广场</button>
   </div>
@@ -2737,6 +2838,7 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
     fail() {
       if (failed) return;
       failed = true;
+      window.wlStopLoader?.();
       if ($('loader')?.hasAttribute('data-ink-boot')) {
         $('loader').innerHTML = '<strong>地图暂时无法加载</strong><button type="button" onclick="location.reload()">重新加载</button>';
       }
@@ -2761,126 +2863,88 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
   }
 })();
 </script>
-<script id="wl-loader-ready-gate">
+<style>
+body.atlas-checkin #loader.wl-boot-complete { pointer-events: none; }
+@media(max-width:959px){
+  #checkin-directory::backdrop { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; background:rgba(8,24,23,.48); }
+}
+@keyframes wl-mobile-header-fade { from { opacity:0; } to { opacity:1; } }
+@media(max-width:959px){
+  /* A transformed header becomes the containing block for the bottom navigation. */
+  html body.westlake-v3.atlas-checkin > header {
+    transform:none !important;
+    animation-name:wl-mobile-header-fade;
+  }
+  html body.westlake-v3.atlas-checkin[data-atlas-view="map"] #stage > footer {
+    bottom:10px !important;
+  }
+  html body.westlake-v3.atlas-checkin > header #westlake-origin-pill > svg:first-child {
+    display: block !important;
+  }
+  html body.westlake-v3.atlas-checkin > header {
+    background:transparent !important; box-shadow:none !important; border:none !important;
+    backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  }
+  html body.westlake-v3.atlas-checkin > header #westlake-utility { margin-left:auto; border-radius:24px !important; }
+  html body.westlake-v3.atlas-checkin > header .wl-location-tools { border-radius:24px !important; width:auto !important; max-width:calc(100% - 150px) !important; padding-right:4px; }
+  html body.westlake-v3.atlas-checkin > header #westlake-origin-pill {
+    width:auto !important; min-width:104px !important; flex:0 1 auto; padding-inline:10px !important; gap:4px;
+  }
+  html body.westlake-v3.atlas-checkin > header #westlake-origin-pill-text {
+    display:block !important; overflow:hidden; max-width:19vw; white-space:nowrap;
+    font-size:12px; text-overflow:ellipsis;
+  }
+}
+body.atlas-checkin #loader.wl-boot-complete .wl-night-loader-bg { transition-duration: 480ms; }
+html body.westlake-v3.atlas-edition.atlas-checkin #loader:has(> strong) {
+  background: #102928 !important; color: #ffe9b7 !important;
+  display: grid !important; place-content: center; justify-items: center; gap: 16px;
+}
+html body.westlake-v3.atlas-checkin #loader > :is(strong, p, button) {
+  visibility: visible !important; pointer-events: auto; color: inherit;
+}
+html body.westlake-v3.atlas-checkin #loader > button { color: #163734; background: #ffedc7; }
+</style>
+<script id="wl-mobile-search">
 (() => {
-  const loader = document.getElementById('loader');
-  const body = document.body;
-  if (!loader || !body || window.__wlLoaderGateInstalled) return;
-  window.__wlLoaderGateInstalled = true;
-
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MIN_ROAD_BLOOM_MS = reduced ? 160 : 1480;
-  const MELT_DELAY_MS = reduced ? 40 : 820;
-  const EXIT_FADE_MS = reduced ? 160 : 740;
-  let released = false;
-  let stableSince = 0;
-  let readySince = 0;
-  let lastStateKey = '';
-  let observer;
-  let poll;
-
-  const keepCovered = () => {
-    if (released) return;
-    if (!body.hasAttribute('data-map-loading') && !body.hasAttribute('data-map-warming')) body.setAttribute('data-map-warming', '');
-    if (loader.hidden) loader.hidden = false;
-    if (loader.classList.contains('hidden')) loader.classList.remove('hidden');
-  };
-
-  const readState = () => {
-    let diagnostics = null;
-    try { diagnostics = window.__sceneDiagnostics?.() || null; } catch {}
-    const canvas = document.querySelector('#scene');
-    const progress = Number(document.querySelector('#checkin-progress')?.value || 0);
-    const ready = !!diagnostics?.ready;
-    const rendered = Number(diagnostics?.performance?.renderFrame || 0);
-    const geometries = Number(diagnostics?.geometries || 0);
-    const triangles = Number(diagnostics?.triangles || 0);
-    const canvasReady = !!canvas && canvas.width > 0 && canvas.height > 0 && canvas.clientWidth > 0 && canvas.clientHeight > 0;
-    const streaming = !!diagnostics?.performance?.streaming;
-    const cam = Array.isArray(diagnostics?.camera) ? diagnostics.camera.map(v => v.toFixed(2)).join(',') : '';
-    const tgt = Array.isArray(diagnostics?.target) ? diagnostics.target.map(v => v.toFixed(2)).join(',') : '';
-    // Track camera + target stability too so app.js initial flight finishes completely before melting!
-    const key = [geometries, triangles, canvas?.width || 0, canvas?.height || 0, cam, tgt].join(':');
-    return { ready, rendered, geometries, triangles, canvasReady, streaming, progress, key };
-  };
-
-  const releaseWhenStable = () => {
-    if (released) return;
-    keepCovered();
-    const state = readState();
-    // On compact screens, show the cached static map preview while WebGL and base data continue loading.
-    const mobilePreview = matchMedia('(max-width: 959px)').matches;
-    const preview = document.querySelector('#checkin-map-preview');
-    if (mobilePreview && preview?.complete && preview.naturalWidth > 0 && !window.__ready) {
-      released = true;
-      observer?.disconnect();
-      if (poll) clearInterval(poll);
-      loader.inert = true;
-      loader.classList.add('wl-mobile-preview-ready', 'wl-loader-exit', 'hidden');
-      body.removeAttribute('data-map-warming');
-      setTimeout(() => { loader.hidden = true; }, reduced ? 120 : 240);
-      return;
-    }
-    // The base map can be shown while optional detail layers and vegetation continue in the background.
-    const baseComplete = !!window.__ready;
-    if (baseComplete) {
-      window.__westlakeMeltBackdrop?.();
-      released = true;
-      observer?.disconnect();
-      if (poll) clearInterval(poll);
-      loader.inert = true;
-      loader.classList.add('wl-boot-complete', 'wl-loader-exit', 'hidden');
-      body.removeAttribute('data-map-warming');
-      setTimeout(() => { loader.hidden = true; }, reduced ? 160 : 360);
-      return;
-    }
-    const complete = state.ready && state.rendered >= 12 && state.geometries > 0 && state.triangles > 0 && state.canvasReady && !state.streaming && state.progress >= 99.95;
-    if (!complete) {
-      stableSince = 0;
-      readySince = 0;
-      lastStateKey = state.key;
-      return;
-    }
-    const now = performance.now();
-    if (!readySince) readySince = now;
-
-    if (state.key !== lastStateKey) {
-      lastStateKey = state.key;
-      stableSince = now;
-      if (now - readySince < 1400) return;
-    }
-    if (!stableSince) stableSince = now;
-    if (now - stableSince < 240 && now - readySince < 1400) return;
-
-    // Camera & 3D scene are 100% landed and rock-solid! Ignite organic Hangzhou light wave!
-    const spreadAt = window.__westlakeIgniteRoads ? window.__westlakeIgniteRoads() : now;
-    const spreadElapsed = now - spreadAt;
-
-    // Smoothly dissolve ONLY the static night backdrop into the pixel-identical live 3D West Lake underneath!
-    if (spreadElapsed >= MELT_DELAY_MS && window.__westlakeMeltBackdrop) {
-      window.__westlakeMeltBackdrop();
-    }
-
-    if (spreadElapsed < MIN_ROAD_BLOOM_MS) return;
-
-    released = true;
-    observer?.disconnect();
-    if (poll) clearInterval(poll);
-    loader.inert = true;
-    loader.classList.add('wl-boot-complete', 'wl-roads-spread', 'wl-backdrop-melt', 'wl-loader-exit', 'hidden');
-    body.removeAttribute('data-map-warming');
-    setTimeout(() => { loader.hidden = true; }, EXIT_FADE_MS);
-  };
-
-  observer = new MutationObserver(() => {
-    if (!released) keepCovered();
-  });
-  observer.observe(body, { attributes: true, attributeFilter: ['data-map-loading', 'data-map-warming'] });
-  observer.observe(loader, { attributes: true, attributeFilter: ['class', 'hidden'] });
-  poll = setInterval(releaseWhenStable, 70);
-  requestAnimationFrame(releaseWhenStable);
+  // A fast pan can suppress the next emulated mouse click. Activate a short
+  // single-finger tap once, leaving keyboard and pointer clicks unchanged.
+  const button = document.getElementById('westlake-search-pill');
+  if (!button) return;
+  let start;
+  button.addEventListener('touchstart', e => {
+    const touch = e.touches[0];
+    start = e.touches.length === 1 ? { x:touch.clientX, y:touch.clientY, t:e.timeStamp } : null;
+  }, {passive:true});
+  button.addEventListener('touchcancel', () => { start = null; });
+  button.addEventListener('touchend', e => {
+    const origin = start;
+    start = null;
+    if (!origin || !e.cancelable || e.defaultPrevented || e.touches.length || e.timeStamp - origin.t > 480) return;
+    const touch = e.changedTouches[0];
+    if (Math.hypot(touch.clientX-origin.x,touch.clientY-origin.y) > 9) return;
+    e.preventDefault();
+    button.click();
+  }, {passive:false});
 })();
-</script><script type="module" src="app-YZ7OMR73.js" onerror="atlasQuickSearch.fail()"></script>
+</script>
+<script id="wl-loader-ready-gate">
+  // The renderer signals completion only after the populated scene has been presented.
+  window.__westlakeReveal = () => {
+    const loader = document.getElementById('loader');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.body.removeAttribute("data-map-warming");
+    window.__westlakeIgniteRoads?.();
+    loader.inert = true;
+    setTimeout(() => window.__westlakeMeltBackdrop?.(), reduced ? 0 : 40);
+    setTimeout(() => {
+      window.wlStopLoader?.();
+      loader.hidden = true;
+      loader.classList.add('hidden');
+      loader.querySelectorAll('figure').forEach(node => node.remove());
+    }, reduced ? 150 : 530);
+  };
+</script><script type="module" src="app-YZ7OMR73.js?v=mobile-full-7" onerror="atlasQuickSearch.fail()"></script>
 <dialog id="westlake-trip-link-dialog" aria-labelledby="westlake-trip-link-title"><form method="dialog"><button type="submit" class="quiet close">关闭</button></form><h2 id="westlake-trip-link-title">分享行程</h2><input id="westlake-trip-link" aria-label="行程链接" type="url" readonly><button type="button" id="westlake-trip-copy">复制链接</button></dialog>
 <dialog id="westlake-more-dialog" aria-labelledby="westlake-more-title">
   <div class="wl-more-head"><h2 id="westlake-more-title">更多功能</h2><form method="dialog"><button type="submit" class="wl-more-close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
