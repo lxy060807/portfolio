@@ -25,7 +25,7 @@
   if(compact)window.wlLayoutQueue=new Set();
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   if (!Array.prototype.at) Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?i+this.length:i]},configurable:true});
-  window.wlEntry=compact?'./app-mobile-v1.js':'./app-YZ7OMR73.js?v=mobile-lake-9';
+  window.wlEntry=compact?'./app-mobile-v1.js?v=2':'./app-YZ7OMR73.js?v=mobile-lake-9';
   for (const href of compact?[window.wlEntry]:[window.wlEntry,'./map-ZM2ANRP6.js','./map-YJTIW2MX.js']){
     const link=document.createElement('link');
     link.rel='modulepreload';link.href=href;
@@ -57,17 +57,27 @@
       load('mobile/ground-v1.bin').then(accepted),
       texture.then(accepted),
     ]).catch(error=>{window.wlLoadFailed(error);return []});
-    // The module can initialize WebGL while the remaining data comes in.
-    // Keep a second entry in the module for WebViews without modulepreload.
+    const nearby=new URLSearchParams(location.search).get('view')!=='map';
+    if(nearby&&window.Worker)try{
+      const worker=new Worker('./mobile/routes-v2.js',{type:'module'});
+      window.wlRouteWorker=worker;
+      worker.onerror=()=>{worker.terminate();window.wlRouteWorker=null};
+    }catch{}
+    // Begin the next set while the browser finishes parsing the module.
+    // Stagger downloads to avoid delaying WebGL setup on a slow link.
+    let started=false;
     window.wlBeginCity=()=>{
-      if(window.wlCity)return;
+      if(started)return;
+      started=true;
       window.wlCity=Promise.all(['mobile/city-v1.bin','mobile/sites-v1.bin'].map(
         name=>load(name).then(accepted))).catch(()=>[]);
-      if(new URLSearchParams(location.search).get('view')!=='map'){
+      if(nearby){
         prime('mobile/route-v2.bin');
         prime('checkin-spots-01c535c2b0.json');
       }
     };
+    // Start secondary requests even when a WebView holds the load event.
+    setTimeout(window.wlBeginCity,3500);
   }else{
     document.getElementById('atlas-packed-map').rel='preload';
     const land=load('checkin-layers-v1.json').then(JSON.parse).catch(()=>null);

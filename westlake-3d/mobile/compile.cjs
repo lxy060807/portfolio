@@ -39,6 +39,8 @@ async function build(){
     function k1(){return Tl??=getGraph().catch(err=>{Tl=null;throw err})}
   `);
   replace('./mobile/routes-v1.js','./mobile/routes-v2.js');
+  replace('(!e.routeSource&&window.wlCityWorker)','window.wlRouteWorker');
+  replace('!e.routeSource&&(window.wlCityWorker=null)','window.wlRouteWorker=null');
   // Selecting a search result already opens its detail sheet. Skip the
   // intermediate catalogue layout and measure the dock just once.
   replace('xe&&u==="all"?Ul():lt&&ks(!1),Qn=x,Yi(a,','xe&&u==="all"?Ul(null,true):lt&&ks(!1),Qn=x,Yi(a,');
@@ -61,6 +63,21 @@ async function build(){
   }
   `);
   replace('await na()}async function zb(){','}async function zb(){');
+  // The fence follows the second visible-size draw. Do not poll a busy GPU
+  // synchronously or expose a partly presented canvas on a slow device.
+  replace(between('async function zb(){','async function Db(e=!1)'),`
+    async function zb(){
+      const gl=Qt.getContext(), fence=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+      if(!fence)return;
+      try{
+        gl.flush();
+        while(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
+          if(gl.isContextLost())throw Error('WebGL context lost');
+          await new Promise(resolve=>requestAnimationFrame(resolve));
+        }
+      }finally{gl.deleteSync(fence)}
+    }
+  `);
   replace('kt.update(e,it,rt,Ce.target),','kt.update(e,it,rt,Ce.target),updateMobile(e),');
   // One continuous ground mesh replaces the separate terrain rim.
   replace(between('un&&yn&&(un.visible=','li.expandByScalar(.035)'),'');
