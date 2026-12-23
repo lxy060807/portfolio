@@ -52,6 +52,19 @@ function updateMobile(time) {
   district.update(env);
 }
 
+async function localGround() {
+  const texture=new Image();
+  const decoded=new Promise((resolve,reject)=>{
+    texture.onload=resolve;
+    texture.onerror=()=>reject(Error('Terrain mask unavailable'));
+  });
+  texture.src='data:image/webp;base64,__MASK_B64__';
+  const source=atob('__HEIGHT_B64__'), bytes=new Uint8Array(source.length);
+  for(let i=0;i<bytes.length;i++)bytes[i]=source.charCodeAt(i);
+  await decoded;
+  return [bytes.buffer,texture];
+}
+
 async function jb() {
   const e=Ot.matches, y={bbox:[120.108,30.215,120.176,30.281]};
   const D = key => Object.hasOwn(A,key) ? Tb(key,A[key]) :
@@ -59,8 +72,8 @@ async function jb() {
     Object.hasOwn(Go,key) ? (v1(nn.find(item=>item.id===key).c, Go[key]),true) : false;
   Cl(58,'正在绘制湖岸');
   window.wlBeginCity();
-  const [height,texture] = await window.wlScene;
-  if (!height || !texture) throw Error('Incomplete map data');
+  if(window.wlHasAsset('mobile/route-v2.bin') && window.wlRouteWorker) k1().catch(()=>{});
+  const [height,texture] = await localGround();
   const groups = {terrain:rt.Terrain, water:rt.Water, roads:rt.Roads,
     buildings:rt.Buildings, trees:rt.Trees};
   surface=await createGround(classes,groups,height,texture);
@@ -73,7 +86,6 @@ async function jb() {
   yn=[-4.577,-5.144,4.577,5.144];
   ds.visible=false;
   be('#map-context-credits').hidden=false;
-  window.wlScene=null;
   Cl(66,'正在点亮湖畔');
   const waterfront=await addShoreFeatures();
   simplifyMaterials(ei);

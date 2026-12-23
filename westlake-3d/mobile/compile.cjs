@@ -25,7 +25,21 @@ async function build(){
     between('let pt=mt?[]:null,fe=_g(','let[ne,de]=dt(nn[6].c)').replace('t||kt.populateRoads(e.roads,Va,dt,cn,co,e.bbox);','')+
     between('let qe=Bg({project:dt','Object.assign(ei.userData,{bbox:e.bbox')+
     'return Ve}';
-  const scene=read('mobile/scene.js').replace('/* ATLAS_CAMERA */',()=>between('if(Gp)for(let C of uo.restore()', 'if(on){Cl(4,"正在连接湖畔步道")'));
+  // The terrain and its material mask must both be available to start building
+  // any geometry. Ship them with the renderer to avoid waiting on two more
+  // connections. Keep the optional trip planner out of the 3D-only entry.
+  const scene=read('mobile/scene.js')
+    .replace('/* ATLAS_CAMERA */',()=>between('if(Gp)for(let C of uo.restore()', 'if(on){Cl(4,"正在连接湖畔步道")'))
+    .replace('__HEIGHT_B64__',fs.readFileSync('mobile/ground-v1.bin').toString('base64'))
+    .replace('__MASK_B64__',fs.readFileSync('mobile/ground-v1.webp').toString('base64'));
+  function pair(name,first,second) {
+    const header=Buffer.alloc(8);
+    header.writeUInt32LE(first.length); header.writeUInt32LE(second.length,4);
+    fs.writeFileSync('mobile/'+name+'.bin',Buffer.concat([header,first,second]));
+  }
+  pair('scenery-v3',fs.readFileSync('mobile/city-v1.bin'),fs.readFileSync('mobile/sites-v1.bin'));
+  pair('nearby-v3',fs.readFileSync('mobile/route-v2.bin'),
+    Buffer.from(JSON.stringify(JSON.parse(read('checkin-spots-01c535c2b0.json')))));
   replace(between('async function jb(){','var na=()=>'),scene+'\n'+shore+'\n');
   replace(between('async function Bb(e,','function mr(){'),'');
   replace(between('async function Fb(e){','async function Zo(e,'),`
@@ -87,9 +101,9 @@ async function build(){
   const scratch='.mobile-entry.js';
   fs.writeFileSync(scratch,app);
   try{
-    execFileSync('bun',['build',scratch,'--target=browser','--minify','--external=./map-YNIOCOAB.js','--external=./map-KI4WTU4X.js','--outfile=app-mobile-v1.js'],{stdio:'inherit'});
+    execFileSync('bun',['build',scratch,'--target=browser','--minify','--external=./map-YNIOCOAB.js','--external=./map-KI4WTU4X.js','--outfile=app-mobile-v3.js'],{stdio:'inherit'});
   }finally{fs.unlinkSync(scratch)}
-  const output='app-mobile-v1.js';
+  const output='app-mobile-v3.js';
   const license='/*! '+read('THREE-LICENSE.txt').trim()+' */\n';
   fs.writeFileSync(output,license+read(output).replace(/[ \t]+$/gm,''));
   let html=read('checkin.html');

@@ -25,7 +25,7 @@
   if(compact)window.wlLayoutQueue=new Set();
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   if (!Array.prototype.at) Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?i+this.length:i]},configurable:true});
-  window.wlEntry=compact?'./app-mobile-v1.js?v=2':'./app-YZ7OMR73.js?v=mobile-lake-9';
+  window.wlEntry=compact?'./app-mobile-v3.js':'./app-YZ7OMR73.js?v=mobile-lake-9';
   for (const href of compact?[window.wlEntry]:[window.wlEntry,'./map-ZM2ANRP6.js','./map-YJTIW2MX.js']){
     const link=document.createElement('link');
     link.rel='modulepreload';link.href=href;
@@ -45,18 +45,15 @@
   const prime=name=>pending.set(name,load(name).catch(()=>null));
   if(compact){
     let complete=0;
-    const accepted=value=>{
-      window.wlMapProgress?.(18+ ++complete*8);
-      return value;
-    };
-    const bitmap=new Image();
-    bitmap.src='./mobile/ground-v1.webp';
-    const texture=bitmap.decode ? bitmap.decode().then(()=>bitmap) :
-      new Promise((resolve,reject)=>{bitmap.onload=()=>resolve(bitmap);bitmap.onerror=reject});
-    window.wlScene=Promise.all([
-      load('mobile/ground-v1.bin').then(accepted),
-      texture.then(accepted),
-    ]).catch(error=>{window.wlLoadFailed(error);return []});
+    async function pair(name) {
+      const buffer=await load('mobile/'+name+'.bin');
+      const header=new DataView(buffer);
+      const cut=8+header.getUint32(0,true);
+      if(cut<=8 || cut>=buffer.byteLength || cut+header.getUint32(4,true)!==buffer.byteLength)
+        throw Error('Incomplete '+name);
+      window.wlMapProgress?.(28+ ++complete*11);
+      return [buffer.slice(8,cut),buffer.slice(cut)];
+    }
     const nearby=new URLSearchParams(location.search).get('view')!=='map';
     if(nearby&&window.Worker)try{
       const worker=new Worker('./mobile/routes-v2.js',{type:'module'});
@@ -69,11 +66,11 @@
     window.wlBeginCity=()=>{
       if(started)return;
       started=true;
-      window.wlCity=Promise.all(['mobile/city-v1.bin','mobile/sites-v1.bin'].map(
-        name=>load(name).then(accepted))).catch(()=>[]);
+      window.wlCity=pair('scenery-v3').catch(()=>[]);
       if(nearby){
-        prime('mobile/route-v2.bin');
-        prime('checkin-spots-01c535c2b0.json');
+        const trip=pair('nearby-v3');
+        pending.set('mobile/route-v2.bin',trip.then(parts=>parts[0]).catch(()=>null));
+        pending.set('checkin-spots-01c535c2b0.json',trip.then(parts=>new TextDecoder().decode(parts[1])).catch(()=>null));
       }
     };
     // Start secondary requests even when a WebView holds the load event.
