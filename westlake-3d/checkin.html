@@ -497,6 +497,8 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
 <link rel="stylesheet" href="westlake-v3-6f4f08d281.css">
+
+<link rel="stylesheet" href="westlake-ui-3668bc62d4.css">
 <style id="wl-mobile-jiangnan-ui">
 /* Mobile-first Jiangnan treatment. Keep the map legible while the controls feel like
    a light layer of rice paper over water and mist. */
@@ -613,6 +615,325 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
     animation: wl-mobile-fade-up .62s .24s cubic-bezier(.22,.61,.36,1) both;
   }
 
+  /* Jiangnan button language. Jade ink, warm paper and a small water-sheen edge
+     give the controls a crafted West Lake feel while keeping them easy to scan. */
+  body.westlake-v3.atlas-checkin.lightscape-mode :is(
+    #westlake-origin-pill,
+    #westlake-search-pill,
+    #westlake-time-pill,
+    #westlake-more-open,
+    #lightscape-map-controls button,
+    #lightscape-explore-list,
+    #lightscape-refine-settings,
+    #lightscape-detail-toggle,
+    #lightscape-only-fit,
+    #wl-contribute-open,
+    #wl-my-spots-open,
+    #westlake-nav button
+  ) {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.72);
+    color: #214a41;
+    background: linear-gradient(145deg, rgba(255,254,247,.82), rgba(230,242,235,.62));
+    box-shadow: 0 7px 18px rgba(27,67,58,.1), inset 0 1px 0 rgba(255,255,255,.78);
+    transition: background .24s ease, color .24s ease, border-color .24s ease,
+      box-shadow .24s ease, transform .18s ease;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode :is(
+    #westlake-origin-pill,
+    #westlake-search-pill,
+    #westlake-time-pill,
+    #westlake-more-open,
+    #lightscape-map-controls button,
+    #lightscape-explore-list,
+    #lightscape-refine-settings,
+    #lightscape-detail-toggle,
+    #lightscape-only-fit,
+    #wl-contribute-open,
+    #wl-my-spots-open,
+    #westlake-nav button
+  )::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.5), transparent 42%);
+    opacity: .62;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode :is(
+    #westlake-origin-pill,
+    #westlake-search-pill,
+    #westlake-time-pill,
+    #westlake-more-open,
+    #lightscape-map-controls button,
+    #lightscape-explore-list,
+    #lightscape-refine-settings,
+    #lightscape-detail-toggle,
+    #lightscape-only-fit,
+    #wl-contribute-open,
+    #wl-my-spots-open,
+    #westlake-nav button
+  ):not(:disabled):hover {
+    border-color: rgba(74,135,117,.38);
+    color: #143d35;
+    background: linear-gradient(145deg, rgba(255,254,247,.95), rgba(210,234,224,.8));
+    box-shadow: 0 10px 22px rgba(27,67,58,.16), inset 0 1px 0 rgba(255,255,255,.92);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode :is(
+    #westlake-origin-pill,
+    #westlake-search-pill,
+    #westlake-time-pill,
+    #westlake-more-open,
+    #lightscape-map-controls button,
+    #lightscape-explore-list,
+    #lightscape-refine-settings,
+    #lightscape-detail-toggle,
+    #lightscape-only-fit,
+    #wl-contribute-open,
+    #wl-my-spots-open,
+    #westlake-nav button
+  ):not(:disabled):active {
+    transform: translateY(1px) scale(.975);
+    box-shadow: 0 3px 9px rgba(27,67,58,.14), inset 0 2px 5px rgba(27,67,58,.08);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-origin-pill {
+    background: linear-gradient(135deg, rgba(251,245,226,.88), rgba(219,239,229,.72));
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-search-pill {
+    background: linear-gradient(135deg, rgba(255,252,242,.9), rgba(236,242,234,.78));
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-time-pill {
+    background: linear-gradient(135deg, rgba(229,242,236,.86), rgba(250,240,215,.78));
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-more-open {
+    background: rgba(251,248,236,.72);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode .stage-top .segmented button,
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-season-dock button {
+    border: 1px solid transparent;
+    border-radius: 13px;
+    color: #53746b;
+    background: rgba(255,255,255,.32);
+    box-shadow: none;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode .stage-top .segmented button.active,
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-season-dock button[aria-pressed="true"] {
+    color: #fffdf5;
+    border-color: rgba(255,241,205,.68);
+    background: linear-gradient(140deg, #2a6658, #164239);
+    box-shadow: 0 8px 18px rgba(22,70,59,.22), inset 0 1px 0 rgba(255,255,255,.24);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-season-dock button[aria-pressed="true"] .wl-season-symbol {
+    filter: drop-shadow(0 1px 5px rgba(255,214,142,.55));
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-map-controls {
+    padding: 4px;
+    gap: 4px;
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 18px;
+    background: rgba(241,247,239,.62);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-map-controls button {
+    border-radius: 12px;
+    background: rgba(255,253,244,.78);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-map-controls button[aria-pressed="true"] {
+    color: #fffdf5;
+    background: linear-gradient(145deg, #2d6b5a, #164238);
+    border-color: rgba(255,231,181,.62);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock {
+    isolation: isolate;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background:
+      radial-gradient(circle at 94% 3%, rgba(236,175,132,.25), transparent 25%),
+      radial-gradient(circle at 2% 100%, rgba(114,176,150,.2), transparent 28%);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock .lightscape-console {
+    border-bottom: 1px solid rgba(72,117,104,.12);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #lightscape-explore-list,
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #lightscape-refine-settings,
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #lightscape-detail-toggle {
+    border-color: rgba(72,117,104,.14);
+    background: rgba(255,255,255,.42);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #lightscape-only-fit {
+    color: #8c5a28;
+    border-color: rgba(220,166,111,.34);
+    background: linear-gradient(135deg, rgba(255,239,205,.72), rgba(255,249,231,.5));
+    box-shadow: 0 6px 14px rgba(173,107,53,.12), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock .westlake-mood-chips button,
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-mood-chips button {
+    border: 1px solid rgba(72,117,104,.12);
+    border-radius: 12px;
+    background: rgba(255,255,255,.28);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #westlake-mood-chips button[aria-pressed="true"] {
+    color: #fffdf6;
+    border-color: rgba(255,239,203,.76);
+    background: linear-gradient(140deg, #2c6959, #174439);
+    box-shadow: 0 6px 14px rgba(22,70,59,.18), inset 0 1px 0 rgba(255,255,255,.24);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock .wl-contribute-cta {
+    border-color: rgba(217,155,121,.3);
+    background: linear-gradient(110deg, rgba(255,228,206,.7), rgba(255,248,232,.5));
+    box-shadow: 0 7px 16px rgba(182,111,77,.12), inset 0 1px 0 rgba(255,255,255,.78);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock .wl-contribute-mine {
+    border-color: rgba(72,117,104,.16);
+    background: rgba(255,255,255,.44);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-nav button {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-nav button[aria-current="page"] {
+    color: #fffdf6;
+    border-color: rgba(255,236,194,.72);
+    background: linear-gradient(140deg, #205a4c, #11372f);
+    box-shadow: 0 7px 15px rgba(20,67,55,.23), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-nav button[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    width: 22px;
+    height: 2px;
+    border-radius: 999px;
+    background: #f3c88f;
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(243,200,143,.65);
+  }
+
+  /* The base atlas skin has a few high-specificity button rules. These mobile
+     overrides keep the Jiangnan treatment visible in every scene state. */
+  body.westlake-v3.atlas-checkin.lightscape-mode :is(
+    #westlake-origin-pill,
+    #westlake-search-pill,
+    #westlake-time-pill,
+    #westlake-more-open,
+    #lightscape-map-controls button,
+    #lightscape-explore-list,
+    #lightscape-refine-settings,
+    #lightscape-detail-toggle,
+    #wl-contribute-open,
+    #wl-my-spots-open
+  ) {
+    border-color: rgba(255,255,255,.72) !important;
+    background: linear-gradient(145deg, rgba(255,254,247,.82), rgba(230,242,235,.62)) !important;
+    color: #214a41 !important;
+    box-shadow: 0 7px 18px rgba(27,67,58,.1), inset 0 1px 0 rgba(255,255,255,.78) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-origin-pill {
+    background: linear-gradient(135deg, rgba(251,245,226,.88), rgba(219,239,229,.72)) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-search-pill {
+    background: linear-gradient(135deg, rgba(255,252,242,.9), rgba(236,242,234,.78)) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-time-pill {
+    background: linear-gradient(135deg, rgba(229,242,236,.86), rgba(250,240,215,.78)) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-more-open {
+    background: rgba(251,248,236,.72) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #stage #westlake-season-dock button[aria-pressed="true"] {
+    color: #fffdf5 !important;
+    border-color: rgba(255,241,205,.68) !important;
+    background: linear-gradient(140deg, #2a6658, #164239) !important;
+    box-shadow: 0 8px 18px rgba(22,70,59,.22), inset 0 1px 0 rgba(255,255,255,.24) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-map-controls {
+    border-color: rgba(255,255,255,.8) !important;
+    background: rgba(241,247,239,.62) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-map-controls button {
+    border-color: rgba(255,255,255,.72) !important;
+    background: rgba(255,253,244,.78) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #lightscape-explore-list,
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #lightscape-refine-settings,
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #lightscape-detail-toggle {
+    border-color: rgba(72,117,104,.14) !important;
+    background: rgba(255,255,255,.42) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #westlake-mood-chips button {
+    border-color: rgba(72,117,104,.12) !important;
+    background: rgba(255,255,255,.28) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock #westlake-mood-chips button[aria-pressed="true"] {
+    color: #fffdf6 !important;
+    border-color: rgba(255,239,203,.76) !important;
+    background: linear-gradient(140deg, #2c6959, #174439) !important;
+    box-shadow: 0 6px 14px rgba(22,70,59,.18), inset 0 1px 0 rgba(255,255,255,.24) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #lightscape-dock .wl-contribute-cta {
+    border-color: rgba(217,155,121,.3) !important;
+    background: linear-gradient(110deg, rgba(255,228,206,.7), rgba(255,248,232,.5)) !important;
+    box-shadow: 0 7px 16px rgba(182,111,77,.12), inset 0 1px 0 rgba(255,255,255,.78) !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-nav button {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  body.westlake-v3.atlas-checkin.lightscape-mode #westlake-nav button[aria-current="page"] {
+    color: #fffdf6 !important;
+    border-color: rgba(255,236,194,.72) !important;
+    background: linear-gradient(140deg, #205a4c, #11372f) !important;
+    box-shadow: 0 7px 15px rgba(20,67,55,.23), inset 0 1px 0 rgba(255,255,255,.22) !important;
+  }
+
   @keyframes wl-mobile-fade-down {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
@@ -645,7 +966,6 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
   }
 }
 </style>
-<link rel="stylesheet" href="westlake-ui-3668bc62d4.css">
 </head>
 <body class="atlas-edition atlas-checkin westlake-v2 westlake-v3" data-map-loading data-atlas-view="home">
 <div id="loader">
