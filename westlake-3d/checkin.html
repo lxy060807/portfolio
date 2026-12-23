@@ -5,6 +5,12 @@
 <meta name="theme-color" content="#172e2c"><meta name="description" content="查找西湖附近的最佳打卡点，查看实拍照片、建议拍摄时间和步行路线。">
 <title>西湖光景 · 3D 实拍地图</title>
 <script id="wl-boot-preload">(()=>{var m=new URLSearchParams(location.search).get('view')==='map',c=innerWidth<960,l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=m?(c?'launch/westlake-boot-map-mobile.webp':'launch/westlake-boot-map-desktop.webp'):(c?'launch/westlake-boot-mobile.webp':'launch/westlake-boot-desktop.webp');document.head.appendChild(l);})();</script>
+<script id="wl-loader-tone-preflight">(()=>{
+  const p = new URLSearchParams(location.search);
+  const explicit = String(p.get('lighting') || p.get('scene') || '').toLowerCase();
+  const tone = explicit === 'night' || explicit === 'rain' ? 'night' : 'day';
+  document.documentElement.dataset.loaderTone = tone;
+})();</script>
 <link rel="preload" as="image" href="checkin-preview-start-00027d74ad.webp" fetchpriority="high">
 <link rel="preload" as="image" href="launch/song-lake.webp" media="not all and (min-aspect-ratio:4/5)">
 <link rel="preload" as="image" href="launch/song-lake-wide.webp" media="(min-width:1px) and (min-aspect-ratio:7/5)">
@@ -500,6 +506,53 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 
 <link rel="stylesheet" href="westlake-ui-3668bc62d4.css">
 <style id="wl-mobile-jiangnan-ui">
+/* Keep the boot scene in the same visual family as the lighting that will open below it. */
+html[data-loader-tone="day"] .atlas-checkin #loader,
+html[data-loader-tone="dusk"] .atlas-checkin #loader {
+  background: transparent !important;
+  color: #245b4d !important;
+}
+html[data-loader-tone="day"] .wl-night-loader-bg,
+html[data-loader-tone="dusk"] .wl-night-loader-bg {
+  background: #dce9e6 !important;
+}
+html[data-loader-tone="day"] .wl-night-loader-bg .wl-boot-img,
+html[data-loader-tone="dusk"] .wl-night-loader-bg .wl-boot-img {
+  filter: brightness(1.58) saturate(.62) contrast(.78) sepia(.06);
+}
+html[data-loader-tone="day"] .wl-night-loader-bg::after,
+html[data-loader-tone="dusk"] .wl-night-loader-bg::after {
+  background:
+    radial-gradient(ellipse at 52% 42%, rgba(255,250,229,.14) 0%, rgba(244,249,239,.26) 42%, rgba(221,237,231,.38) 100%),
+    linear-gradient(180deg, rgba(226,240,238,.58), rgba(225,238,232,.20) 48%, rgba(207,229,220,.42));
+}
+html[data-loader-tone="day"] .wl-night-loader-copy,
+html[data-loader-tone="dusk"] .wl-night-loader-copy {
+  color: #1f5146;
+  text-shadow: 0 2px 18px rgba(255,255,255,.74), 0 1px 3px rgba(39,83,72,.18);
+}
+html[data-loader-tone="day"] .wl-night-loader-copy span,
+html[data-loader-tone="dusk"] .wl-night-loader-copy span {
+  color: rgba(36,91,77,.78);
+}
+html[data-loader-tone="day"] body.westlake-v3.atlas-checkin #loader #checkin-loading-label,
+html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-loading-label {
+  color: rgba(36,91,77,.78);
+  text-shadow: 0 1px 12px rgba(255,255,255,.76);
+}
+html[data-loader-tone="day"] body.westlake-v3.atlas-checkin #loader #checkin-progress,
+html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-progress {
+  background: rgba(36,91,77,.16);
+}
+html[data-loader-tone="day"] body.westlake-v3.atlas-checkin #loader #checkin-progress::-webkit-progress-bar,
+html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-progress::-webkit-progress-bar {
+  background: rgba(36,91,77,.16);
+}
+html[data-loader-tone="day"] body.westlake-v3.atlas-checkin #loader #checkin-progress::-webkit-progress-value,
+html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-progress::-moz-progress-bar {
+  background: #e5a34b;
+  box-shadow: 0 0 12px rgba(229,163,75,.54);
+}
 /* Mobile-first Jiangnan treatment. Keep the map legible while the controls feel like
    a light layer of rice paper over water and mist. */
 @media (max-width:959px) {
@@ -971,7 +1024,7 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <div id="loader">
   <div class="wl-night-loader-bg" aria-hidden="true"><img class="wl-boot-img" alt="" decoding="sync" fetchpriority="high" /></div>
   <canvas class="wl-night-loader-canvas" aria-hidden="true"></canvas>
-  <div class="wl-night-loader-copy" aria-hidden="true"><strong>夜游西湖</strong><span id="wl-loader-subtitle">灯火沿湖岸缓缓点亮</span></div>
+  <div class="wl-night-loader-copy" aria-hidden="true"><strong id="wl-loader-title">夜游西湖</strong><span id="wl-loader-subtitle">灯火沿湖岸缓缓点亮</span></div>
   <div class="checkin-boot-progress" role="status" aria-live="polite">
     <span id="checkin-loading-label">正在准备地图</span>
     <progress id="checkin-progress" value="0" max="100" aria-labelledby="checkin-loading-label"></progress>
@@ -984,10 +1037,17 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
   const progress = document.getElementById('checkin-progress');
   const cv = loader?.querySelector('.wl-night-loader-canvas');
   const bootImg = loader?.querySelector('.wl-boot-img');
+  const title = document.getElementById('wl-loader-title');
   const subtitle = document.getElementById('wl-loader-subtitle');
   const dataEl = document.getElementById('wl-loader-3d-data');
   if (!loader || !progress || !cv || !dataEl || window.__westlakeNightLoaderSync) return;
   window.__westlakeNightLoaderSync = true;
+
+  const loaderTone = document.documentElement.dataset.loaderTone || 'night';
+  if (loaderTone !== 'night') {
+    if (title) title.textContent = loaderTone === 'dusk' ? '暮色西湖' : '西湖光景';
+    if (subtitle) subtitle.textContent = loaderTone === 'dusk' ? '晚霞沿湖岸缓缓铺开' : '日光沿湖岸缓缓铺开';
+  }
 
   const DATA = JSON.parse(dataEl.textContent || '{}');
   const ctx = cv.getContext('2d', { alpha: true });
@@ -1440,7 +1500,7 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
     spreadStartedAt = performance.now();
     loader.dataset.roadsSpreadAt = String(Math.round(spreadStartedAt));
     loader.classList.add('wl-boot-complete', 'wl-roads-spread');
-    if (subtitle) subtitle.textContent = '灯火沿长街漫染杭城';
+    if (subtitle) subtitle.textContent = loaderTone === 'night' ? '灯火沿长街漫染杭城' : '光影沿长街漫染杭城';
     return spreadStartedAt;
   };
   window.__westlakeMeltBackdrop = () => {
