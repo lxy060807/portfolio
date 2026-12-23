@@ -11,7 +11,7 @@
   const tone = explicit === 'night' || explicit === 'rain' ? 'night' : 'day';
   document.documentElement.dataset.loaderTone = tone;
 })();</script>
-<link rel="preload" as="image" href="checkin-preview-start-00027d74ad.webp" fetchpriority="high">
+<link rel="preload" as="image" href="checkin-preview-start-00027d74ad.webp" fetchpriority="low">
 <link rel="preload" as="image" href="launch/song-lake.webp" media="not all and (min-aspect-ratio:4/5)">
 <link rel="preload" as="image" href="launch/song-lake-wide.webp" media="(min-width:1px) and (min-aspect-ratio:7/5)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23245b4d'/%3E%3Cpath d='M6 22Q18 4 30 22M6 28Q20 22 34 28' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
@@ -496,9 +496,9 @@ html body.atlas-checkin[data-map-loading] > header, html body.atlas-checkin[data
 <meta name="atlas-checkin-data" content="checkin-spots-01c535c2b0.json">
 <meta name="atlas-route-data" content="trip-network-packed-74b302b292.json">
 <link rel="modulepreload" href="app-YZ7OMR73.js">
-<link rel="modulepreload" href="map-ZM2ANRP6.js">
-<link rel="modulepreload" href="map-YJTIW2MX.js">
-<link rel="modulepreload" href="map-UPEJCTU7.js"><meta name="atlas-city-worker" content="atlas-city-worker-ZG73EHYC.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
+
+
+<meta name="atlas-city-worker" content="atlas-city-worker-ZG73EHYC.js"><meta name="atlas-season-worker" content="atlas-season-worker-VDGS52CL.js">
 <link rel="stylesheet" href="westlake-v2-fa315f7b24.css" media="print" onload="this.media='all'">
 <link rel="manifest" href="westlake.webmanifest">
 <link rel="apple-touch-icon" href="westlake-icon-192.png">
@@ -2808,6 +2808,19 @@ if (matchMedia('(max-width:959px)').matches || window.Capacitor?.isNativePlatfor
     if (released) return;
     keepCovered();
     const state = readState();
+    // The base map can be shown while optional detail layers and vegetation continue in the background.
+    const baseComplete = !!window.__ready;
+    if (baseComplete) {
+      window.__westlakeMeltBackdrop?.();
+      released = true;
+      observer?.disconnect();
+      if (poll) clearInterval(poll);
+      loader.inert = true;
+      loader.classList.add('wl-boot-complete', 'wl-loader-exit', 'hidden');
+      body.removeAttribute('data-map-warming');
+      setTimeout(() => { loader.hidden = true; }, reduced ? 160 : 360);
+      return;
+    }
     const complete = state.ready && state.rendered >= 12 && state.geometries > 0 && state.triangles > 0 && state.canvasReady && !state.streaming && state.progress >= 99.95;
     if (!complete) {
       stableSince = 0;
