@@ -1763,6 +1763,7 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
   #wl-atlas body.westlake-v3 header #westlake-search-pill svg,
   #wl-atlas body.westlake-v3 header #westlake-more-open svg { width: 21px !important; height: 21px !important; }
   #wl-atlas body.westlake-v3 header #westlake-utility #westlake-time-pill {
+    display: flex !important; flex-flow: row nowrap !important; align-items: center !important;
     flex: 0 0 82px !important; width: 82px !important; justify-content: center;
   }
   #wl-atlas body.westlake-v3 header #westlake-time-pill svg:first-child {
@@ -1775,9 +1776,22 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
     max-width: none !important; height: auto !important;
     font-size: 0 !important; color: var(--lake-ink); overflow: visible;
   }
+  #wl-atlas body.westlake-v3 header #westlake-time-pill[data-preview-date] #westlake-time-pill-text {
+    display: grid !important; grid-auto-flow: row; justify-items: center; line-height: 0 !important;
+  }
+  #wl-atlas #westlake-time-pill[data-preview-date] #westlake-time-pill-text[data-date]:not([data-date=""])::before {
+    display:block; content:attr(data-date); font: 600 12px/14px "Segoe UI",sans-serif;
+    color:var(--lake-secondary); font-variant-numeric: tabular-nums;
+  }
   #wl-atlas #westlake-time-pill-text::after {
     content: attr(data-clock); font: 600 14px/18px "Segoe UI",sans-serif;
     font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  }
+  /* The date now lives with the clock. Keep the change announcement for
+     assistive technology without covering a lake label. */
+  #wl-atlas #stage #westlake-season-toast {
+    clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden;
+    pointer-events: none; white-space: nowrap;
   }
   /* Twin view and season controls, framing the open water. */
   #wl-atlas body.westlake-v3.atlas-checkin #stage .stage-top {
@@ -1840,6 +1854,13 @@ html[data-loader-tone="dusk"] body.westlake-v3.atlas-checkin #loader #checkin-pr
 
   #wl-atlas body.westlake-v3:not(.lightscape-mode) #stage .wl-map-switches #westlake-season-dock {
     position: relative !important; inset: auto !important; margin: 0 !important;
+  }
+  /* Keep the four seasons stationary when the return-to-now action appears. */
+  #wl-atlas body.westlake-v3:not(.lightscape-mode) #stage .wl-map-switches #westlake-season-dock #westlake-return-now:not([hidden]) {
+    position:absolute !important; top:52px !important; right:52px !important;
+    width:60px !important; height:44px !important; color:var(--lake-accent) !important;
+    background:var(--lake-paper) !important; border:1px solid var(--lake-edge) !important;
+    box-shadow:var(--lake-cast) !important; border-radius:15px !important;
   }
   #wl-atlas body.westlake-v3.lightscape-mode #stage #lightscape-map-controls {
     left: auto !important; right: var(--lake-end) !important; top: calc(var(--lake-top) + 52px) !important;
@@ -4106,10 +4127,14 @@ html body.westlake-v3.atlas-checkin #loader > button.wl-reconnect {
   const time=byId('westlake-time-pill-text');
   function clock(){
     const text=time.textContent.match(/\d{1,2}:\d{2}/)?.[0]||'此刻';
+    const date=time.parentElement.getAttribute('aria-label')?.match(/\d{1,2}\/\d{1,2}/)?.[0]||'';
     if(time.dataset.clock!==text)time.dataset.clock=text;
+    if(time.dataset.date!==date)time.dataset.date=date;
   }
   clock();
-  new MutationObserver(clock).observe(time,{subtree:true,characterData:true,childList:true});
+  new MutationObserver(clock).observe(time.parentElement,{
+    subtree:true,characterData:true,childList:true,attributes:true,attributeFilter:['aria-label']
+  });
 
   const feature=byId('westlake-feature'), note=byId('wl-contribute-bar');
   const moods=byId('westlake-mood-chips');

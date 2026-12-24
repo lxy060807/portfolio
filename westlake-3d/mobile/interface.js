@@ -6,10 +6,14 @@
   const time=byId('westlake-time-pill-text');
   function clock(){
     const text=time.textContent.match(/\d{1,2}:\d{2}/)?.[0]||'此刻';
+    const date=time.parentElement.getAttribute('aria-label')?.match(/\d{1,2}\/\d{1,2}/)?.[0]||'';
     if(time.dataset.clock!==text)time.dataset.clock=text;
+    if(time.dataset.date!==date)time.dataset.date=date;
   }
   clock();
-  new MutationObserver(clock).observe(time,{subtree:true,characterData:true,childList:true});
+  new MutationObserver(clock).observe(time.parentElement,{
+    subtree:true,characterData:true,childList:true,attributes:true,attributeFilter:['aria-label']
+  });
 
   const feature=byId('westlake-feature'), note=byId('wl-contribute-bar');
   const moods=byId('westlake-mood-chips');

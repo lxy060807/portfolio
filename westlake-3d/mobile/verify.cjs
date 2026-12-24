@@ -74,6 +74,17 @@ async function verify(browser, width, height, mbps, fault) {
     if (mbps) assert(result.ms <= 10000, 'Cold start exceeded 10 seconds');
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     await usable(p, ['westlake-search-pill','westlake-time-pill','reset','north','zoom-in','zoom-out','rotate']);
+    if (width === 320 || width === 667) {
+      const seasons = p.locator('#westlake-season-dock [data-wl-season-quick]');
+      const positions = () => seasons.evaluateAll(buttons => buttons.map(b => Math.round(b.getBoundingClientRect().x)));
+      const before = await positions();
+      await p.locator('#westlake-season-dock [data-wl-season-quick][aria-pressed="false"]').first().tap();
+      await p.locator('#westlake-return-now').waitFor();
+      assert.deepEqual(await positions(), before, 'Season controls moved');
+      await usable(p, ['westlake-return-now']);
+      await p.locator('#westlake-return-now').tap();
+      await p.locator('#westlake-return-now').waitFor({state: 'hidden'});
+    }
     await p.locator('#westlake-search-pill').tap();
     await p.locator('#checkin-directory-query').fill('雷峰塔');
     const tower = p.locator('#checkin-directory-results button').filter({hasText:'雷峰塔'}).first();
