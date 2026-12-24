@@ -94,13 +94,13 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=5':'./app-YZ7OMR73.js?v=mobile-lake-9';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=6':'./app-YZ7OMR73.js?v=mobile-lake-9';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
-  // network failure, never re-run a module that already began evaluation.
+  // network or parse failure, never re-run a module that began evaluation.
   window.wlImportMap=async()=>{
     try{return await import(window.wlEntry)}
     catch(error){
-      if(!compact||window.wlModuleStarted||!(error instanceof TypeError))throw error;
+      if(!compact||window.wlModuleStarted||!(error instanceof TypeError||error instanceof SyntaxError))throw error;
       await reconnect();
       return import(window.wlEntry+'&retry=1');
     }
@@ -222,7 +222,7 @@
     // High latency links benefit from an earlier request. Leave bandwidth
     // to the renderer when a low downlink speed is reported.
     const net=navigator.connection;
-    const start=net?.rtt>=300&&net.downlink>1?2350:3500;
+    const start=net?.rtt>=300&&net.downlink>1.5?2350:5200;
     setTimeout(window.wlBeginCity,start);
   }else{
     document.getElementById('atlas-packed-map').rel='preload';

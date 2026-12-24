@@ -755,7 +755,7 @@ html:not([data-lighting="night"]) #night-radiance-credits { display: none; }
   .atlas-details[data-mode="trip"].trip-picking { max-height: min(36%,230px); }
   .atlas-details[data-mode="trip"] .trip-result-tools button { display: inline-grid; place-items: center; min-width: 44px; }
   .trip-result-tools svg { display: block; width: 22px; height: 22px; }
-  .trip-result-tools button:has(svg) span { display: none; }
+  .trip-result-tools button svg ~ span { display: none; }
   #trip-alternate { flex: 1; }
   #trip-total-time { font-size: clamp(1.17rem,5.3vw,1.5rem); }
   .touch-hint { display: none; }
@@ -2991,7 +2991,9 @@ body[data-atlas-view=map] #nearby-home, .lightscape-mode #nearby-home { display:
   .atlas-edition #map-guide .layers, .atlas-edition #map-guide .downloads { margin-inline: 16px; }
   .atlas-edition #map-guide > :last-child { margin-bottom: 12px; }
 
-  .atlas-edition #map-guide:has(> #atlas-details:not([hidden])) > :not(#atlas-details) { display: none; }
+  /* Name the eligible children in these :has() rules. A bare :not() on the
+     right invalidated the entire map on even unrelated sheet mutations. */
+  .atlas-edition #map-guide:has(> #atlas-details:not([hidden])) > :is(.edition-cover,.locations,#route-open,#mobile-layers,#spatial-layers,.atlas-navigation) { display: none; }
   .atlas-edition #map-guide > #atlas-details {
     position: relative;
     inset: auto;
@@ -3376,10 +3378,10 @@ body[data-atlas-view=map] #nearby-home, .lightscape-mode #nearby-home { display:
   border-radius: 5px;
   background: var(--lightscape-tint);
 }
-.atlas-checkin #checkin-directory-results button:has(.checkin-list-cover) :is(strong,small) { grid-column: 2; }
-.atlas-checkin #checkin-directory-results button:has(.checkin-list-cover) strong { align-self: end; }
-.atlas-checkin #checkin-directory-results button:has(.checkin-list-cover) small { align-self: start; }
-.atlas-checkin #checkin-directory-results button:has(.checkin-list-cover) span { grid-column: 3; }
+.atlas-checkin #checkin-directory-results button > .checkin-list-cover ~ :is(strong,small) { grid-column: 2; }
+.atlas-checkin #checkin-directory-results button > .checkin-list-cover ~ strong { align-self: end; }
+.atlas-checkin #checkin-directory-results button > .checkin-list-cover ~ small { align-self: start; }
+.atlas-checkin #checkin-directory-results button > .checkin-list-cover ~ span { grid-column: 3; }
 .atlas-checkin #lightscape-photo { min-height: 174px; }
 .atlas-checkin #lightscape-photo .gallery-stage { bottom: 27px; }
 .atlas-checkin #lightscape-photo figcaption {
@@ -3395,7 +3397,7 @@ body[data-atlas-view=map] #nearby-home, .lightscape-mode #nearby-home { display:
   text-overflow: ellipsis;
 }
 .atlas-checkin #lightscape-map-controls:not([hidden]) { display: grid; }
-.atlas-checkin #stage:not([data-origin-picking], :has(#lightscape-dock[data-catalogue])) #lightscape-map-controls button:not(#lightscape-recenter),
+.atlas-checkin #stage:not([data-origin-picking], :has(#lightscape-dock[data-catalogue])) #lightscape-map-controls :is(#lightscape-zoom-in,#lightscape-zoom-out),
 .atlas-checkin #stage:has(#lightscape-dock[data-settings-open]):not([data-origin-picking]) #lightscape-map-controls { display: none; }
 .atlas-checkin #lightscape-dock[data-catalogue] .lightscape-console { display: none; }
 .atlas-checkin #lightscape-catalogue-back {
@@ -3518,7 +3520,7 @@ body[data-atlas-view=map] #nearby-home, .lightscape-mode #nearby-home { display:
   border: 1px solid #f8fbf8;
   background: var(--checkin-distance-color);
 }
-.atlas-checkin #stage:has(#lightscape-dock[data-catalogue]) #lightscape-map-key > :not(#lightscape-distance-legend) { display: none; }
+.atlas-checkin #stage:has(#lightscape-dock[data-catalogue]) #lightscape-map-key > :is(i,#lightscape-map-caption,#lightscape-photo-key,#lightscape-route-key) { display: none; }
 .atlas-checkin #stage:has(#lightscape-dock[data-catalogue]) #lightscape-distance-basis { flex-basis: 100%; }
 
 .atlas-checkin #lightscape-spot-nav {
@@ -3663,7 +3665,7 @@ body[data-atlas-view=map] #nearby-home, .lightscape-mode #nearby-home { display:
     max-width:calc(100% - 60px);
     padding:0 8px;
   }
-  .atlas-checkin #lightscape-map-key:has(#lightscape-distance-legend:not([hidden])) > :not(#lightscape-distance-legend,[id="lightscape-route-key"]) { display:none; }
+  .atlas-checkin #lightscape-map-key:has(#lightscape-distance-legend:not([hidden])) > :is(i,#lightscape-map-caption,#lightscape-photo-key) { display:none; }
   .atlas-checkin #lightscape-distance-legend > summary {
     display: flex;
     align-items: center;
@@ -9895,13 +9897,13 @@ body:not(.lightscape-mode) #lightscape-location-status { display:none; }
   body.westlake-v3.atlas-checkin[data-westlake-screen=map] #stage:has(#atlas-details:not([hidden])) footer {
     left: auto; right: calc(var(--lake-right) + 54px); top: calc(var(--lake-row) + 50px); bottom: auto;
   }
-  body.westlake-v3.atlas-checkin[data-westlake-screen=map] #stage:has(#atlas-details:not([hidden])) #checkin-mobile-credits button {
+  body.westlake-v3.atlas-checkin[data-westlake-screen=map] #stage:has(#atlas-details:not([hidden])) #checkin-mobile-credits [aria-controls="checkin-credit-sources"] {
     width: var(--lake-tap); justify-content: center; padding: 0;
   }
-  body.westlake-v3.atlas-checkin[data-westlake-screen=map] #stage:has(#atlas-details:not([hidden])) #checkin-mobile-credits button::after {
+  body.westlake-v3.atlas-checkin[data-westlake-screen=map] #stage:has(#atlas-details:not([hidden])) #checkin-mobile-credits [aria-controls="checkin-credit-sources"]::after {
     content: none;
   }
-  body.westlake-v3.atlas-checkin[data-westlake-screen=map] #stage:has(#atlas-details:not([hidden])) #checkin-mobile-credits button::before {
+  body.westlake-v3.atlas-checkin[data-westlake-screen=map] #stage:has(#atlas-details:not([hidden])) #checkin-mobile-credits [aria-controls="checkin-credit-sources"]::before {
     inset: 8px; border-radius: 50%;
   }
   body.westlake-v3.atlas-checkin[data-westlake-screen=map] #stage:has(#atlas-details:not([hidden])) footer[data-credits-open] #checkin-credit-sources {
@@ -10548,7 +10550,7 @@ body.westlake-v3.atlas-checkin #westlake-more-dialog .wl-more-links { border-top
 body.westlake-v3.atlas-checkin #westlake-more-dialog .wl-more-links:has([data-wl-privacy-open]) {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-body.westlake-v3.atlas-checkin #westlake-more-dialog .wl-more-links:has([data-wl-privacy-open]) :is(a,button) {
+body.westlake-v3.atlas-checkin #westlake-more-dialog .wl-more-links:has([data-wl-privacy-open]) :is([href="./checkin-before-v3.html"],[data-wl-privacy-open],[data-wl-more],#wl-egret-open) {
   justify-content: flex-start; text-align: start; white-space: normal;
 }
 body.westlake-v3.atlas-checkin #checkin-directory .checkin-directory-head { background: var(--lake-paper); }
@@ -10694,7 +10696,7 @@ body.westlake-v3 #wl-restore-panels[hidden] { display:none !important; }
     width:min(280px,calc(100% - 28px)); grid-template-columns:repeat(2,minmax(0,1fr)) 46px;
     height:48px; padding:2px; gap:0;
   }
-  body.atlas-checkin.westlake-v3 > header #westlake-nav:has(#wl-fold-panels) > button {
+  body.atlas-checkin.westlake-v3 > header #westlake-nav:has(#wl-fold-panels) > :is([data-westlake-nav],#wl-fold-panels) {
     white-space:nowrap; padding-inline:5px; gap:5px; min-width:0;
   }
   body.atlas-checkin.westlake-v3 > header #westlake-nav #wl-fold-panels {

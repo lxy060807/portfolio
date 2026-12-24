@@ -2,9 +2,9 @@
 // submitted places, search results, third-party requests, or partial files.
 const scope=new URL(self.registration.scope);
 const prefix='westlake-ui-';
-const cacheName=prefix+'map-5';
-const entry='app-mobile-v3.js?v=5';
-const layout='checkin-layout-v1.css?v=10';
+const cacheName=prefix+'map-6';
+const entry='app-mobile-v3.js?v=6';
+const layout='checkin-layout-v1.css?v=11';
 const core=[entry,layout,'mobile/scenery-v3.bin','mobile/westlake-boot-map-mobile.webp'];
 const optional=['mobile/westlake-boot-mobile.webp','mobile/nearby-v3.bin','mobile/routes-v2.js',
   'atlas-season-worker-VDGS52CL.js','map-UPEJCTU7.js'];
@@ -35,7 +35,11 @@ async function valid(key,response){
   }
   if(key.endsWith('.webp'))return type.startsWith('image/webp');
   if(key===layout)return type.startsWith('text/css')&&(await response.clone().text()).includes('--wl-layout-ready: 10');
-  if(key===entry)return /javascript/i.test(type)&&(await response.clone().text()).includes('window.wlModuleStarted=true;');
+  if(key===entry){
+    if(!/javascript/i.test(type))return false;
+    const script=await response.clone().text();
+    return script.includes('window.wlModuleStarted=true;')&&script.trimEnd().endsWith('/* wl-mobile-end */');
+  }
   if(key.endsWith('.js'))return /javascript/i.test(type);
   return !type.startsWith('text/html');
 }
@@ -48,10 +52,15 @@ async function seed(data){
   async function copy(key){
     const target=absolute(key);
     if(await cache.match(target))return true;
-    const response=await fetch(target,{cache:'only-if-cached',mode:'same-origin'});
-    if(!await valid(key,response))return false;
-    await cache.put(target,response);
-    return true;
+    // A retry may be the only intact response in the HTTP cache.
+    const candidates=key===entry||key===layout?[target,target+'&retry=1']:[target];
+    for(const url of candidates){
+      const response=await fetch(url,{cache:'only-if-cached',mode:'same-origin'}).catch(()=>null);
+      if(!await valid(key,response).catch(()=>false))continue;
+      await cache.put(target,response);
+      return true;
+    }
+    return false;
   }
   const ready=await Promise.all(core.map(key=>copy(key).catch(()=>false)));
   await Promise.all(optional.map(key=>copy(key).catch(()=>false)));

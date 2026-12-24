@@ -24,25 +24,27 @@ void main() {
   float woods = max(1.-smoothstep(.39,.56,value),h*.78);
   float water = (1.-smoothstep(.135,.32,value))*layers.x;
   float road = smoothstep(.62,.78,value)*layers.y;
-  vec3 mist = mix(vec3(.86,.90,.92),vec3(.07,.102,.14),night);
-  vec3 soil = mix(vec3(.79,.797,.735),leaves,woods);
+  vec3 mist = mix(vec3(.856,.914,.891),vec3(.07,.129,.155),night);
+  vec3 soil = mix(vec3(.802,.812,.765),leaves,woods);
   soil = mix(soil,vec3(.886,.91,.92),snow*(.94-.18*woods));
-  soil = mix(soil,mix(vec3(.115,.15,.173),vec3(.072,.105,.128),woods),night)*relief.x;
-  vec3 path = mix(vec3(.974,.94,.825),vec3(.84,.61,.32),night);
-  vec3 color = mix(soil,path,road*(.83-.27*night));
+  soil = mix(soil,mix(vec3(.117,.165,.186),vec3(.073,.128,.139),woods),night)*mix(1.,relief.x,.78);
+  vec3 path = mix(vec3(.978,.944,.852),vec3(.84,.635,.375),night);
+  vec3 color = mix(soil,path,road*(.78-.32*night));
   if (water>0.) {
     float shimmer = sin(1200.*tc.y+104.*tc.x+t*.8+sin(480.*tc.x+800.*tc.y-t));
-    vec3 lake = mix(vec3(.18,.396,.46),vec3(.32,.56,.57),smoothstep(.19,.8,1.-tc.y));
+    vec3 lake = mix(vec3(.135,.385,.415),vec3(.345,.609,.589),smoothstep(.19,.8,1.-tc.y));
     lake += vec3(.125,.11,.08)*snow;
-    lake = mix(lake,vec3(.044,.103,.154),night);
-    color = mix(color,lake*(1.+.041*shimmer),water);
+    lake = mix(lake,vec3(.031,.095,.149),night);
+    // A shallow rim follows the surveyed water mask, including islands.
+    lake += (1. - night) * vec3(.08,.105,.08) * smoothstep(.045,.22,value);
+    color = mix(color,lake*(1.+.025*shimmer),water);
   }
-  float veil = max(.60*smoothstep(11.,25.,relief.z),smoothstep(.455,.5,relief.w));
+  float veil = max(.68*smoothstep(9.5,24.,relief.z),smoothstep(.455,.5,relief.w));
   gl_FragColor = vec4(mix(color,mist,veil),1.);
 }`;
 const seasons = {
-  spring: [.55,.696,.423], summer: [.416,.595,.403],
-  autumn: [.695,.571,.352], winter: [.476,.554,.497]
+  spring: [.487,.678,.542], summer: [.322,.572,.487],
+  autumn: [.732,.595,.387], winter: [.484,.572,.55]
 };
 function axes(n,side,edge,lo,a,b,hi) {
   const axis=new Float32Array(n), uv=new Float32Array(n);

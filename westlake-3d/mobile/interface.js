@@ -1,0 +1,64 @@
+// Enhance the existing buttons in place so long presses, keyboard focus and
+// other native events keep the same targets. No map or animation polling.
+(() => {
+  const byId=id=>document.getElementById(id);
+  const compact=matchMedia('(max-width: 959px)');
+  const time=byId('westlake-time-pill-text');
+  function clock(){
+    const text=time.textContent.match(/\d{1,2}:\d{2}/)?.[0]||'此刻';
+    if(time.dataset.clock!==text)time.dataset.clock=text;
+  }
+  clock();
+  new MutationObserver(clock).observe(time,{subtree:true,characterData:true,childList:true});
+
+  const feature=byId('westlake-feature'), note=byId('wl-contribute-bar');
+  const moods=byId('westlake-mood-chips');
+  const banner=byId('westlake-now-banner');
+  const brand=document.querySelector('header .brand');
+  function adapt(){
+    // Present the recommended photograph before the contribution tools.
+    feature.insertAdjacentElement(compact.matches?'afterend':'beforebegin',note);
+    (compact.matches?note:banner).insertAdjacentElement('beforebegin',moods);
+    brand.href=compact.matches?'./checkin.html?view=map':'./checkin.html';
+  }
+  adapt();
+  // Animate the controls, never the map, its markers, or the fixed header.
+  // Independent translate preserves the transform used by the navigation.
+  window.wlArrive=()=>{
+    if(!compact.matches || !Element.prototype.animate ||
+       matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const groups=[
+      ['header .wl-location-tools, #westlake-utility', -4],
+      ['.wl-map-switches, #lightscape-heading, #lightscape-map-controls', -3],
+      ['#stage .tools, #mobile-map-tools, #reset', 3],
+      ['#westlake-nav', 5]
+    ];
+    groups.forEach(([selectors, y],i)=>{
+      for(const node of document.querySelectorAll(selectors)){
+        if(node.hidden)continue;
+        node.animate([{opacity:.18,translate:'0 '+y+'px'},{opacity:1,translate:'0 0'}],
+          {duration:320,delay:i*34,easing:'cubic-bezier(.23,.74,.32,1)',fill:'backwards'});
+      }
+    });
+  };
+  if(compact.addEventListener)compact.addEventListener('change',adapt);
+  else compact.addListener(adapt);
+
+  // Repeat the four original botanical glyphs in the time sheet.
+  for(const season of document.querySelectorAll('#westlake-season-dock [data-wl-season-quick]')){
+    const target=document.querySelector('#westlake-scenes [data-wl-season="'+season.dataset.wlSeasonQuick+'"]');
+    const icon=season.querySelector('svg')?.cloneNode(true);
+    if(target&&icon){
+      icon.classList.add('wl-date-symbol');
+      target.prepend(icon);
+    }
+  }
+  const symbols={
+    explore:'<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3M6 16l4.8-5.6L16 16m-3.2-3.4 1.9-1.8 3.4 4M7.5 17.6h8.8"/><circle cx="14.8" cy="7.5" r="1.6" stroke="none" fill="currentColor"/>',
+    map:'<path d="M12 1.8V4M6.9 7Q10.1 6.4 12 4q1.9 2.4 5.1 3M8.6 7.1h6.8M9 7.4v2m6-2v2M5.4 11q4.6-1.1 6.6-2.6 2 1.5 6.6 2.6M7.8 11h8.4M8.3 11.4v2.5m7.4-2.5v2.5M4.2 15.5c3.1-.7 5.9-1.8 7.8-3.1 1.9 1.3 4.7 2.4 7.8 3.1M6.8 15.5h10.4M7.7 15.8V19m8.6-3.2V19M3.2 19h17.6M6.8 21.7h5.4m2.8 0h2.2"/>'
+  };
+  for(const [key,icon] of Object.entries(symbols)){
+    const target=document.querySelector('#westlake-nav [data-westlake-nav="'+key+'"]');
+    target?.querySelector('svg')?.insertAdjacentHTML('afterend','<svg class="wl-nav-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+icon+'</svg>');
+  }
+})();

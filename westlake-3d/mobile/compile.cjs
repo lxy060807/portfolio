@@ -79,8 +79,30 @@ async function build(){
   replace('to(W?!!Pt:!vt.matches||!!Pt),!D.value','selecting||to(W?!!Pt:!vt.matches||!!Pt),!D.value');
   replace('Lo(!1),so(!1),to(!0),f.removeAttribute("data-spot-peek")','Lo(!1),so(!1),selecting||to(!0),f.removeAttribute("data-spot-peek")');
   replace('Er(),Dn()}function ks(a=!0)','Er(),selecting||Dn()}function ks(a=!0)');
+  // A directory result goes straight from map to detail. During that one
+  // transition don't build an invisible nearby list, read its scroll position,
+  // or measure the intermediate viewport. Yi and Bu already flush the final UI.
+  replace('l(),Oa(),K&&(zn=W||H||!x','l(selecting),Oa(),K&&(zn=W||H||!x');
+  replace('enter(){q0=document.documentElement.dataset.lighting||"day",fr(!1),dr(!1),',
+    'enter(selecting){q0=document.documentElement.dataset.lighting||"day",fr(!1),dr(!1,selecting),');
+  replace('function dr(e){uo.close(Ot.matches),Qp(),bo=null,In<0&&(In=0),lr.close(e),ms()}',
+    'function dr(e,defer){uo.close(Ot.matches),Qp(),bo=null,In<0&&(In=0),lr.close(e),defer||ms()}');
+  replace('function fa(){if(!Yt)return;let a=Number(z.value)','function fa(skip){if(!Yt)return;let a=Number(z.value)');
+  replace('s(V,mo?"":$),Dn()}function Xh','s(V,mo?"":$),skip===true||Dn()}function Xh');
+  replace('fa(),As(),Ch(),h(mn(),ko()),Gu&&','fa(selecting),selecting?queueMicrotask(()=>{if(Yt&&!ln)As()}):As(),Ch(),selecting||h(mn(),ko()),Gu&&');
+  // The gallery can still measure on an actual pull. Avoid toggling the compact
+  // and expanded sheets twice, in the middle of a flight to a search result.
+  replace('function U1(a){clearTimeout(Ah),','function U1(a){clearTimeout(Ah);if(lt)return;');
   replace('We=he?f.getBoundingClientRect().height:0,Te=W&&An&&!J','We=he&&!u?f.getBoundingClientRect().height:0,Te=W&&An&&!J');
   replace('he&&od(!0,We),he&&W&&U1(a)','We&&od(!0,We),he&&W&&U1(a)');
+  // A night deep link used to change the camera while the daylight capture
+  // was still visible. Match the initial projection in either light mode.
+  replace('e===0)document.documentElement.dataset.lighting==="night"?Hn(new Oe(-1.46,5.9,2.68)',
+    'e===0)window.__ready&&document.documentElement.dataset.lighting==="night"?Hn(new Oe(-1.46,5.9,2.68)');
+  // Rasterize text at whole CSS pixels. The shared position cache takes
+  // half-pixel units. Keep the same projection and touch hit testing.
+  replace('let pt=Math.round(Se*2),fe=Math.round((we&&ft?Ee:W?Ee+10:me)*2);',
+    'let pt=2*Math.round(Se),fe=2*Math.round(we&&ft?Ee:W?Ee+10:me);');
   replace('return Qe("day"),{rayEnvironment:B','return Qe("day"),{mobileNight:d,rayEnvironment:B');
   replace('R0=mt?Hd():null,j0=mt?Hd(!0):null','R0=null,j0=null');
   replace('N2(r,l,d,h,m,g,b,s);','');
@@ -125,11 +147,22 @@ async function build(){
   }finally{fs.unlinkSync(scratch)}
   const output='app-mobile-v3.js';
   const license='/*! '+read('THREE-LICENSE.txt').trim()+' */\n';
-  fs.writeFileSync(output,license+'window.wlModuleStarted=true;\n'+read(output).replace(/[ \t]+$/gm,''));
+  fs.writeFileSync(output,license+'window.wlModuleStarted=true;\n'+read(output).replace(/[ \t]+$/gm,'')+'\n/* wl-mobile-end */\n');
   let html=read('checkin.html');
   const tag='<script id="wl-map-assets">';
   assert(html.includes(tag));
   html=html.slice(0,html.indexOf(tag)+tag.length)+'\n'+read('mobile/boot.js').trim()+'\n'+html.slice(html.indexOf('</script>',html.indexOf(tag)));
+  // Keep the phone interface on the original request path, including the
+  // small ink illustration, without an extra connection or late restyle.
+  for(const [open,close,source] of [
+    ['<style id="wl-mobile-lakeside">','</style>','mobile/interface.css'],
+    ['<div id="wl-ink-hills" aria-hidden="true">','</div>','mobile/ink-hills.svg'],
+    ['<script id="wl-mobile-lakeside-actions">','</script>','mobile/interface.js']
+  ]){
+    const begin=html.indexOf(open),end=html.indexOf(close,begin);
+    assert(begin>=0&&end>begin&&begin===html.lastIndexOf(open),'Missing or repeated slot '+open);
+    html=html.slice(0,begin+open.length)+'\n'+read(source).trim()+'\n'+html.slice(end);
+  }
   fs.writeFileSync('checkin.html',html);
 }
 build().catch(error=>{console.error(error);process.exitCode=1});

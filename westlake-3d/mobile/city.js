@@ -63,8 +63,8 @@ export function createCity(T, groups, data, ground) {
           wall=vec3(0.);
           ${vertex}
           vec4 eye=modelViewMatrix*vec4(place.xyz+local,1.);
-          pigment=mix(pigment,mix(vec3(.86,.90,.92),vec3(.07,.102,.14),night),
-                      .6*smoothstep(11.,25.,-eye.z));
+          pigment=mix(pigment,mix(vec3(.856,.914,.891),vec3(.07,.129,.155),night),
+                      .68*smoothstep(9.5,24.,-eye.z));
           gl_Position=projectionMatrix*eye;
         }`,
       fragmentShader:`
@@ -79,7 +79,7 @@ export function createCity(T, groups, data, ground) {
             float windows=1.-smoothstep(.20,.33,max(cell.x,cell.y));
             float lit=step(.45,fract(dot(floor(wall.xy),vec2(.143,.217))+wall.z));
             color*=1.-windows*near*.28*step(.001,wall.z);
-            color+=night*vec3(1.,.82,.56)*step(.45,wall.z)*mix(.52,windows*lit,near);
+            color+=night*vec3(1.,.827,.55)*step(.5,wall.z)*mix(.39,windows*lit,near);
           `:''}
           gl_FragColor=vec4(color,1.);
         }`
@@ -111,13 +111,13 @@ export function createCity(T, groups, data, ground) {
     local.xz=rot*(position.xz*shape.xy);
     local.y=mix(-.003-shape.x*.19,h-pitch,level)+step(8.5,position.y)*pitch;
     if (roof) {
-      vec3 tile=pitch>0.?vec3(.37,.44,.43):vec3(.79,.80,.77);
+      vec3 tile=pitch>0.?vec3(.438,.53,.51):vec3(.808,.825,.793);
       vec3 skyline=vec3(.13,.17,.19)+vec3(.36,.25,.14)*step(.66,seed)*smoothstep(.02,.075,h);
       pigment=mix(mix(tile,vec3(.92,.94,.94),snow),skyline,night)*(.86+.2*seed);
     } else {
       vec2 normal=face<.5?vec2(0.,1.):(face<1.5?vec2(1.,0.):(face<2.5?vec2(0.,-1.):vec2(-1.,0.)));
-      float sun=.76+dot(rot*normal,vec2(-.19,.10));
-      pigment=mix(vec3(.95,.94,.89)*sun,vec3(.097,.13,.16),night)*(.63+.37*level);
+      float sun=.8+dot(rot*normal,vec2(-.15,.09));
+      pigment=mix(vec3(.95,.94,.89)*sun,vec3(.097,.13,.16),night)*(.72+.28*level);
       float span=mod(face,2.)<.5?local.x*shape.z+local.z*shape.w:local.z*shape.z-local.x*shape.w;
       wall=vec3(span*285.,(local.y-h)*303.,.01+.99*seed);
     }
@@ -131,11 +131,11 @@ export function createCity(T, groups, data, ground) {
   }
   draw(groups.trees,'Westlake_Groves',foliage,faces,canopy,trees,`
     local=position*place.w;
-    float tone=.66+.21*position.y-.13*position.x+.30*seed;
+    float tone=.73+.16*position.y-.092*position.x+.234*seed;
     vec3 tint=mix(leaf,vec3(.80,.87,.89),snow*step(.54,position.y)*.8);
-    pigment=mix(tint,vec3(.055,.082,.093),night)*tone;
+    pigment=mix(tint,vec3(.064,.108,.112),night)*tone;
   `);
-  const colors={spring:[.33,.56,.30],summer:[.20,.43,.27],autumn:[.63,.45,.21],winter:[.27,.39,.35]};
+  const colors={spring:[.326,.571,.446],summer:[.214,.461,.377],autumn:[.624,.446,.26],winter:[.329,.465,.435]};
   return {
     buildings:count, localBuildings:local, groveCrowns:trees,
     update({night=0,season='summer',snow=0}){
