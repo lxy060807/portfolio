@@ -61,6 +61,13 @@ async function localGround() {
   texture.src='data:image/webp;base64,__MASK_B64__';
   const source=atob('__HEIGHT_B64__'), bytes=new Uint8Array(source.length);
   for(let i=0;i<bytes.length;i++)bytes[i]=source.charCodeAt(i);
+  // Restore the lossless height residuals without a second allocation.
+  const n=new DataView(bytes.buffer).getFloat32(0,true);
+  for(let i=0;i<n*n;i++){
+    const p=52+i, a=i%n?bytes[p-1]:0, b=i>=n?bytes[p-n]:0, c=i%n&&i>=n?bytes[p-n-1]:0;
+    const predictor=Math.max(Math.min(a,b),Math.min(Math.max(a,b),a+b-c));
+    bytes[p]=predictor+((bytes[p]>>1)^-(bytes[p]&1));
+  }
   await decoded;
   return [bytes.buffer,texture];
 }
@@ -72,7 +79,7 @@ async function jb() {
     Object.hasOwn(Go,key) ? (v1(nn.find(item=>item.id===key).c, Go[key]),true) : false;
   Cl(58,'正在绘制湖岸');
   window.wlBeginCity();
-  if(window.wlHasAsset('mobile/route-v2.bin') && window.wlRouteWorker) k1().catch(()=>{});
+  if(window.wlRouteWorker && window.wlHasAsset('mobile/route-v2.bin')) k1().catch(()=>{});
   const [height,texture] = await localGround();
   const groups = {terrain:rt.Terrain, water:rt.Water, roads:rt.Roads,
     buildings:rt.Buildings, trees:rt.Trees};
@@ -94,11 +101,14 @@ async function jb() {
   Qs=[]; Ro=true;
   ci();
   /* ATLAS_CAMERA */
+  // A non-null link.sheet is not proof the theme was applied.
+  await window.wlRequireLayout?.();
   for(const el of document.querySelectorAll('header,main')) el.inert=true;
   document.body.setAttribute("data-map-warming","");
   document.body.removeAttribute("data-map-loading");
   Gp?.ready();O1?.ready();
-  zl();
+  // Db sizes the populated view once after the stylesheet and plan settle.
+  // Measuring here too forces a second synchronous layout of the whole UI.
   Cl(74,'正在绘制街区');
   const [instances,sites]=await window.wlCity;
   if (!instances||!sites) throw Error('Missing buildings or landmarks');

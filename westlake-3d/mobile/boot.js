@@ -1,10 +1,62 @@
 (() => {
   const compact=matchMedia('(max-width: 959px)').matches || window.Capacitor?.isNativePlatform?.();
   window.wlEmbedded=/MicroMessenger|MQQBrowser|\bQQ\//i.test(navigator.userAgent);
+  // Stalled downloads keep the complete loading scene on screen. A slow
+  // connection must never expose an empty canvas or an unstyled document.
+  let monitor, hint;
+  const reload=()=>location.reload();
+  function connectionHint() {
+    const loader=document.getElementById('loader');
+    if(!loader||loader.dataset.failed||window.__ready)return;
+    if(!hint){
+      hint=document.createElement('button');
+      hint.type='button';
+      hint.className='wl-reconnect';
+      hint.onclick=reload;
+      loader.append(hint);
+    }
+    hint.textContent=navigator.onLine===false?'网络已断开 · 点击重试':'加载较慢 · 点击重试';
+  }
+  function monitorStart() {
+    if(window.__ready||document.getElementById('loader')?.dataset.failed)return;
+    monitor=setTimeout(connectionHint,10000);
+    addEventListener('offline',connectionHint);
+    if(navigator.onLine===false)connectionHint();
+  }
+  window.wlBootDone=success=>{
+    clearTimeout(monitor);
+    removeEventListener('offline',connectionHint);
+    hint?.remove();
+    if(success&&compact&&window.__ready&&/^https?:$/.test(location.protocol)){
+      // Let the browser present the entire scene first. Seed the offline copy
+      // from the HTTP cache, never by downloading the same bundle again.
+      async function remember(){
+        try{
+          if(!navigator.serviceWorker)return;
+          const sw=navigator.serviceWorker;
+          const source=performance.getEntriesByType('navigation')[0]?.name;
+          let notified;
+          function seed(){
+            if(!sw.controller||notified===sw.controller)return;
+            notified=sw.controller;
+            notified.postMessage({type:'lake-ready',entry:window.wlEntry,source});
+          }
+          // During an upgrade ready may still refer to the previous worker.
+          sw.addEventListener('controllerchange',seed);
+          await sw.register('./westlake-ui-worker.js');
+          await sw.ready;
+          seed();
+        }catch{/* Some embedded browsers disable persistent storage. */}
+      }
+      setTimeout(remember,850);
+    }
+  };
+  if(compact)document.addEventListener('DOMContentLoaded',monitorStart,{once:true});
   window.wlLoadFailed=error=>{
     console.error('West Lake 3D',error);
     const loader=document.getElementById('loader');
     if(!loader || loader.dataset.failed)return;
+    window.wlBootDone();
     loader.dataset.failed='1';
     window.wlStopLoader?.();
     window.atlasQuickSearch?.fail();
@@ -13,7 +65,11 @@
     const title=document.createElement('strong'),retry=document.createElement('button');
     title.textContent=window.wlNo3D?'请用支持 WebGL 2 的浏览器打开':'三维地图加载失败';
     retry.textContent='重新加载';
-    retry.onclick=()=>location.reload();
+    if(navigator.onLine===false&&!window.wlNo3D){
+      title.textContent='网络已断开，联网后自动重试';
+      addEventListener('online',reload,{once:true});
+    }
+    retry.onclick=reload;
     loader.replaceChildren(title,retry);
     loader.style.cssText='display:flex!important;align-items:center;justify-content:center;gap:16px;flex-direction:column;opacity:1!important;visibility:visible!important;pointer-events:auto!important';
     retry.style.cssText='background:#fff;color:#183631;padding:12px 22px;border-radius:22px;pointer-events:auto';
@@ -25,7 +81,57 @@
   if(compact)window.wlLayoutQueue=new Set();
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   if (!Array.prototype.at) Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?i+this.length:i]},configurable:true});
-  window.wlEntry=compact?'./app-mobile-v3.js?v=4':'./app-YZ7OMR73.js?v=mobile-lake-9';
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function reconnect(){
+    if(navigator.onLine!==false)return wait(280);
+    await new Promise(resolve=>{
+      function resume(){
+        clearTimeout(timer);
+        removeEventListener('online',resume);
+        resolve();
+      }
+      const timer=setTimeout(resume,6500);
+      addEventListener('online',resume,{once:true});
+    });
+  }
+  window.wlEntry=compact?'./app-mobile-v3.js?v=5':'./app-YZ7OMR73.js?v=mobile-lake-9';
+  // Failed dynamic imports stay in a WebView's module map. Only retry a
+  // network failure, never re-run a module that already began evaluation.
+  window.wlImportMap=async()=>{
+    try{return await import(window.wlEntry)}
+    catch(error){
+      if(!compact||window.wlModuleStarted||!(error instanceof TypeError))throw error;
+      await reconnect();
+      return import(window.wlEntry+'&retry=1');
+    }
+  };
+  // A failed link can have a non-null CSSStyleSheet in Chromium. Check
+  // the end-of-file token on the document that will actually be displayed.
+  let finishLayout;
+  const layout=new Promise(resolve=>{finishLayout=resolve});
+  window.wlStyleLoaded=link=>{
+    link.media='all';
+    if(getComputedStyle(document.documentElement).getPropertyValue('--wl-layout-ready').trim()==='10'){
+      finishLayout(true);
+    }else window.wlStyleRetry(link);
+  };
+  window.wlStyleRetry=async link=>{
+    if(link.dataset.retry){
+      finishLayout(false);
+      return;
+    }
+    link.dataset.retry='1';
+    link.media='print';
+    await reconnect();
+    link.href=link.href+'&retry=1';
+  };
+  window.wlRequireLayout=async()=>{
+    let deadline;
+    try{
+      const ok=await Promise.race([layout,new Promise(resolve=>{deadline=setTimeout(()=>resolve(false),12000)})]);
+      if(!ok)throw Error('Map stylesheet unavailable');
+    }finally{clearTimeout(deadline)}
+  };
   for (const href of compact?[window.wlEntry]:[window.wlEntry,'./map-ZM2ANRP6.js','./map-YJTIW2MX.js']){
     const link=document.createElement('link');
     link.rel='modulepreload';link.href=href;
@@ -33,26 +139,59 @@
     document.head.appendChild(link);
   }
   const pending=new Map();
-  const load=async name=>{
-    const ctl=new AbortController(), timeout=setTimeout(()=>ctl.abort(),45000);
+  async function load(name,decode,attempt=0){
+    const ctl=new AbortController();
+    // Bound idle time, not the duration of a transfer that is progressing.
+    let timer, retry=compact&&!attempt;
+    function heartbeat(){
+      clearTimeout(timer);
+      timer=setTimeout(()=>ctl.abort(),compact?5500:45000);
+    }
+    heartbeat();
     try{
-      const response=await fetch('./'+name,{signal:ctl.signal});
-      if(!response.ok)throw Error(name+' '+response.status);
-      if(name.endsWith('.bin'))return await response.arrayBuffer();
-      return await (name.endsWith('.png')?response.blob():response.text());
-    }finally{clearTimeout(timeout)}
-  };
+      const response=await fetch('./'+name,{signal:ctl.signal,cache:attempt?'reload':'default'});
+      if(!response.ok){
+        if(response.status>=400&&response.status<500&&![408,429].includes(response.status))retry=false;
+        throw Error(name+' '+response.status);
+      }
+      if(!decode)return await (name.endsWith('.bin')?response.arrayBuffer():name.endsWith('.png')?response.blob():response.text());
+      if(!response.body?.getReader)return decode(await response.arrayBuffer());
+      const reader=response.body.getReader(), chunks=[];
+      let size=0;
+      try{
+        while(true){
+          const {done,value}=await reader.read();
+          if(done)break;
+          heartbeat();
+          size+=value.byteLength;
+          if(size>2*1024*1024){ctl.abort();throw Error('Oversized map data')}
+          chunks.push(value);
+        }
+      }finally{reader.releaseLock()}
+      const bytes=new Uint8Array(size);
+      let at=0;
+      for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.byteLength}
+      return decode(bytes.buffer);
+    }catch(error){
+      if(!retry)throw error;
+      clearTimeout(timer);
+      await reconnect();
+      return load(name,decode,1);
+    }finally{clearTimeout(timer)}
+  }
   const prime=name=>pending.set(name,load(name).catch(()=>null));
   if(compact){
     let complete=0;
     async function pair(name) {
-      const buffer=await load('mobile/'+name+'.bin');
-      const header=new DataView(buffer);
-      const cut=8+header.getUint32(0,true);
-      if(cut<=8 || cut>=buffer.byteLength || cut+header.getUint32(4,true)!==buffer.byteLength)
-        throw Error('Incomplete '+name);
+      const parts=await load('mobile/'+name+'.bin',buffer=>{
+        const header=new DataView(buffer);
+        const cut=8+header.getUint32(0,true);
+        if(cut<=8 || cut>=buffer.byteLength || cut+header.getUint32(4,true)!==buffer.byteLength)
+          throw Error('Incomplete '+name);
+        return [buffer.slice(8,cut),buffer.slice(cut)];
+      });
       window.wlMapProgress?.(28+ ++complete*11);
-      return [buffer.slice(8,cut),buffer.slice(cut)];
+      return parts;
     }
     const nearby=new URLSearchParams(location.search).get('view')!=='map';
     if(nearby&&window.Worker)try{
@@ -63,6 +202,7 @@
     // For the full-map camera only fetch the optional list after the GPU
     // fence. The planner runs only when the visitor asks for nearby places.
     window.wlPrepareNearby=()=>{
+      if(!window.wlPrepareNearby)return;
       delete window.wlPrepareNearby;
       const trip=pair('nearby-v3');
       pending.set('mobile/route-v2.bin',trip.then(parts=>parts[0]).catch(()=>null));
@@ -74,11 +214,16 @@
     window.wlBeginCity=()=>{
       if(started)return;
       started=true;
-      window.wlCity=pair('scenery-v3').catch(()=>[]);
-      if(nearby)window.wlPrepareNearby();
+      window.wlCity=pair('scenery-v3');
+      window.wlCity.catch(()=>{});
+      if(nearby)window.wlPrepareNearby?.();
     };
     // Start secondary requests even when a WebView holds the load event.
-    setTimeout(window.wlBeginCity,3500);
+    // High latency links benefit from an earlier request. Leave bandwidth
+    // to the renderer when a low downlink speed is reported.
+    const net=navigator.connection;
+    const start=net?.rtt>=300&&net.downlink>1?2350:3500;
+    setTimeout(window.wlBeginCity,start);
   }else{
     document.getElementById('atlas-packed-map').rel='preload';
     const land=load('checkin-layers-v1.json').then(JSON.parse).catch(()=>null);
@@ -92,10 +237,17 @@
     prime('trip-network-packed-74b302b292.json');
     prime('checkin-spots-01c535c2b0.json');
   }
+  function demandNearby(name){
+    if(name==='mobile/route-v2.bin'||name==='checkin-spots-01c535c2b0.json')window.wlPrepareNearby?.();
+  }
   window.wlTakeAsset=async name=>{
+    demandNearby(name);
     const job=pending.get(name);
     pending.delete(name);
     return (await job)??load(name);
   };
-  window.wlHasAsset=name=>pending.has(name);
+  window.wlHasAsset=name=>{
+    demandNearby(name);
+    return pending.has(name);
+  };
 })();

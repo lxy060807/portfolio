@@ -13150,3 +13150,6 @@ body.westlake-v3.atlas-checkin #stage #lightscape-dock .wl-note-chips span {
 body.westlake-v3.atlas-checkin dialog#wl-spot-studio {
   border-radius: 26px !important;
 }
+
+/* Keep last. The loader checks this after applying the complete layout. */
+:root { --wl-layout-ready: 10; }

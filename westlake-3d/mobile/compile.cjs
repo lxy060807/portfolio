@@ -28,9 +28,21 @@ async function build(){
   // The terrain and its material mask must both be available to start building
   // any geometry. Ship them with the renderer to avoid waiting on two more
   // connections. Keep the optional trip planner out of the 3D-only entry.
+  // Encode the square height field as signed residuals. Preserve the exact
+  // original elevations, including the water mask and the 52-byte header.
+  const heights=fs.readFileSync('mobile/ground-v1.bin'), n=heights.readFloatLE();
+  const terrain=Buffer.from(heights);
+  assert(Number.isInteger(n)&&n>1&&n<=255);
+  for(let i=n*n-1;i>=0;i--){
+    const p=52+i, a=i%n?heights[p-1]:0, b=i>=n?heights[p-n]:0, c=i%n&&i>=n?heights[p-n-1]:0;
+    const predictor=Math.max(Math.min(a,b),Math.min(Math.max(a,b),a+b-c));
+    const d=(heights[p]-predictor)<<24>>24;
+    terrain[p]=(d<<1)^(d>>7);
+    assert.equal((predictor+((terrain[p]>>1)^-(terrain[p]&1)))&255,heights[p]);
+  }
   const scene=read('mobile/scene.js')
     .replace('/* ATLAS_CAMERA */',()=>between('if(Gp)for(let C of uo.restore()', 'if(on){Cl(4,"正在连接湖畔步道")'))
-    .replace('__HEIGHT_B64__',fs.readFileSync('mobile/ground-v1.bin').toString('base64'))
+    .replace('__HEIGHT_B64__',terrain.toString('base64'))
     .replace('__MASK_B64__',fs.readFileSync('mobile/ground-v1.webp').toString('base64'));
   function pair(name,first,second) {
     const header=Buffer.alloc(8);
@@ -83,6 +95,8 @@ async function build(){
   }
   `);
   replace('await na()}async function zb(){','}async function zb(){');
+  // The mobile entry registers its offline cache after the first full draw.
+  replace('navigator.serviceWorker?.register("./westlake-ui-worker.js").catch(()=>{})','void 0');
   // The fence follows the second visible-size draw. Do not poll a busy GPU
   // synchronously or expose a partly presented canvas on a slow device.
   replace(between('async function zb(){','async function Db(e=!1)'),`
@@ -111,7 +125,7 @@ async function build(){
   }finally{fs.unlinkSync(scratch)}
   const output='app-mobile-v3.js';
   const license='/*! '+read('THREE-LICENSE.txt').trim()+' */\n';
-  fs.writeFileSync(output,license+read(output).replace(/[ \t]+$/gm,''));
+  fs.writeFileSync(output,license+'window.wlModuleStarted=true;\n'+read(output).replace(/[ \t]+$/gm,''));
   let html=read('checkin.html');
   const tag='<script id="wl-map-assets">';
   assert(html.includes(tag));

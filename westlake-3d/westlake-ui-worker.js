@@ -1,24 +1,124 @@
-/* This cache is limited to locally hosted interface artwork and fonts. */
-const cacheName = 'westlake-ui-v3';
-const scope = new URL(self.registration.scope);
-const interfaceAsset = /^(?:fonts\/(?:noto-sans-sc|noto-serif-sc|inter)\.woff2|westlake-icon-(?:192|512)\.png|westlake-v[23](?:-[a-f0-9]+)?\.css)$/;
+// Only keep same-origin public map assets. Never cache location queries,
+// submitted places, search results, third-party requests, or partial files.
+const scope=new URL(self.registration.scope);
+const prefix='westlake-ui-';
+const cacheName=prefix+'map-5';
+const entry='app-mobile-v3.js?v=5';
+const layout='checkin-layout-v1.css?v=10';
+const core=[entry,layout,'mobile/scenery-v3.bin','mobile/westlake-boot-map-mobile.webp'];
+const optional=['mobile/westlake-boot-mobile.webp','mobile/nearby-v3.bin','mobile/routes-v2.js',
+  'atlas-season-worker-VDGS52CL.js','map-UPEJCTU7.js'];
+const assets=new Set([...core,...optional,'westlake-icon-192.png','westlake-icon-512.png',
+  'fonts/noto-sans-sc.woff2','fonts/noto-serif-sc.woff2','fonts/inter.woff2']);
+const absolute=key=>new URL(key,scope).href;
+const page=absolute('checkin.html');
+const local=url=>url.origin===scope.origin&&url.pathname.startsWith(scope.pathname);
 
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('westlake-ui-') && key !== cacheName).map(key => caches.delete(key)))));
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    await self.clients.claim();
+    const old=(await caches.keys()).filter(k=>/^westlake-ui-(?:v|map-)\d+$/.test(k)&&k!==cacheName);
+    await Promise.all(old.map(k=>caches.delete(k)));
+  })().catch(()=>{}));
 });
-self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)
-    || !interfaceAsset.test(url.pathname.slice(scope.pathname.length))) return;
-  event.respondWith(caches.open(cacheName).then(async cache => {
-    const cached = await cache.match(event.request);
-    try {
-      const response = await fetch(event.request);
-      if (response.ok) await cache.put(event.request, response.clone());
-      return response;
-    } catch (error) {
-      if (cached) return cached;
-      throw error;
+
+async function valid(key,response){
+  if(response?.status!==200||response.redirected||response.type==='opaque')return false;
+  const type=response.headers.get('content-type')||'';
+  if(key.endsWith('.bin')){
+    const data=await response.clone().arrayBuffer();
+    if(data.byteLength<16)return false;
+    const view=new DataView(data);
+    return view.getUint32(0,true)>0&&view.getUint32(4,true)>0&&
+      view.getUint32(0,true)+view.getUint32(4,true)+8===data.byteLength;
+  }
+  if(key.endsWith('.webp'))return type.startsWith('image/webp');
+  if(key===layout)return type.startsWith('text/css')&&(await response.clone().text()).includes('--wl-layout-ready: 10');
+  if(key===entry)return /javascript/i.test(type)&&(await response.clone().text()).includes('window.wlModuleStarted=true;');
+  if(key.endsWith('.js'))return /javascript/i.test(type);
+  return !type.startsWith('text/html');
+}
+
+// On the first visit registration follows the two full WebGL draws. Seed
+// using only-if-cached so an empty WebView cache cannot duplicate traffic.
+// A failed quota check must never change the network response.
+async function seed(data){
+  const cache=await caches.open(cacheName);
+  async function copy(key){
+    const target=absolute(key);
+    if(await cache.match(target))return true;
+    const response=await fetch(target,{cache:'only-if-cached',mode:'same-origin'});
+    if(!await valid(key,response))return false;
+    await cache.put(target,response);
+    return true;
+  }
+  const ready=await Promise.all(core.map(key=>copy(key).catch(()=>false)));
+  await Promise.all(optional.map(key=>copy(key).catch(()=>false)));
+  if(!ready.every(Boolean)||!data.source)return;
+  const source=new URL(data.source);
+  if(!local(source)||source.pathname!==new URL(page).pathname)return;
+  const response=await fetch(source.href,{cache:'only-if-cached',mode:'same-origin'});
+  if(response.status!==200||response.redirected)return;
+  const html=await response.clone().text();
+  if(!html.includes(entry)||!html.includes(layout)||!html.includes('</html>'))return;
+  // One canonical offline copy, no deep links or user coordinates as keys.
+  await cache.put(page,new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+}
+self.addEventListener('message',event=>{
+  const data=event.data;
+  if(data?.type!=='lake-ready'||data.entry!=='./'+entry||!event.source?.url)return;
+  const sender=new URL(event.source.url);
+  if(!local(sender)||sender.pathname!==new URL(page).pathname)return;
+  event.waitUntil(seed(data).catch(()=>{}));
+});
+
+async function asset(request,key){
+  const cache=await caches.open(cacheName).catch(()=>null);
+  if(!cache)return fetch(request);
+  const cached=await cache.match(request).catch(()=>null);
+  if(cached&&request.cache!=='reload'&&request.cache!=='no-cache')return cached;
+  try{
+    const response=await fetch(request);
+    if(!response.ok&&cached&&response.status>=500)return cached;
+    if(await valid(key,response).catch(()=>false)){
+      await cache.put(request,response.clone()).catch(()=>{});
     }
-  }));
+    return response;
+  }catch(error){
+    if(cached)return cached;
+    throw error;
+  }
+}
+async function navigate(request){
+  // Always give a deployment the first opportunity to serve the new HTML.
+  // Only the public mobile 3D entry has a complete offline asset set.
+  const offline=caches.open(cacheName).then(c=>c.match(page)).catch(()=>null);
+  const live=fetch(request).then(async response=>response.status>=500?(await offline||response):response);
+  // The network can reject before a cold CacheStorage lookup completes.
+  live.catch(()=>{});
+  try{
+    const cached=await offline;
+    if(!cached)return await live;
+    let timer;
+    try{
+      return await Promise.race([live,new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),3500)})]);
+    }finally{clearTimeout(timer)}
+  }catch(error){
+    const backup=await offline;
+    if(backup)return backup;
+    throw error;
+  }
+}
+self.addEventListener('fetch',event=>{
+  const req=event.request,url=new URL(req.url);
+  if(req.method!=='GET'||!local(url)||req.headers.has('range'))return;
+  const key=url.pathname.slice(scope.pathname.length)+url.search;
+  if(assets.has(key))event.respondWith(asset(req,key));
+  else if(req.mode==='navigate'&&/Mobile|Android|iPad|iPhone|MicroMessenger|MQQBrowser/i.test(req.headers.get('user-agent')||self.navigator.userAgent)&&
+    url.pathname===new URL(page).pathname&&
+    (url.searchParams.get('view')==='map'||url.searchParams.get('v')==='origin-search')&&
+    [...url.searchParams.keys()].every(k=>['v','view','nearby','from','isappinstalled'].includes(k)||k.startsWith('utm_'))){
+    event.respondWith(navigate(req));
+  }
 });
