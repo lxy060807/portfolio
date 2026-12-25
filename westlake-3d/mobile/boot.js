@@ -27,6 +27,18 @@
     clearTimeout(monitor);
     removeEventListener('offline',connectionHint);
     hint?.remove();
+    if(success&&window.__ready){
+      setTimeout(()=>{
+        if(window.__wlContrastBooted)return;
+        window.__wlContrastBooted=true;
+        const css=document.createElement('link');
+        css.rel='stylesheet';css.href='./westlake-contrast.css?v=1';
+        document.head.appendChild(css);
+        const js=document.createElement('script');
+        js.defer=true;js.src='./westlake-contrast.js?v=1';
+        document.head.appendChild(js);
+      },compact?320:40);
+    }
     if(success&&compact&&window.__ready&&/^https?:$/.test(location.protocol)){
       // Let the browser present the entire scene first. Seed the offline copy
       // from the HTTP cache, never by downloading the same bundle again.
@@ -94,7 +106,7 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=7':'./app-YZ7OMR73.js?v=mobile-lake-10';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=8':'./app-YZ7OMR73.js?v=mobile-lake-11';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
   window.wlImportMap=async()=>{

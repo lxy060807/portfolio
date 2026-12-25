@@ -2,12 +2,12 @@
 // submitted places, search results, third-party requests, or partial files.
 const scope=new URL(self.registration.scope);
 const prefix='westlake-ui-';
-const cacheName=prefix+'map-7';
-const entry='app-mobile-v3.js?v=7';
+const cacheName=prefix+'map-8';
+const entry='app-mobile-v3.js?v=8';
 const layout='checkin-layout-v1.css?v=12';
 const core=[entry,layout,'mobile/scenery-v3.bin','mobile/westlake-boot-map-mobile.webp'];
 const optional=['mobile/westlake-boot-mobile.webp','mobile/nearby-v3.bin','mobile/routes-v2.js',
-  'atlas-season-worker-VDGS52CL.js','map-UPEJCTU7.js'];
+  'atlas-season-worker-VDGS52CL.js','map-UPEJCTU7.js','westlake-contrast.css?v=1','westlake-contrast.js?v=1'];
 const assets=new Set([...core,...optional,'westlake-icon-192.png','westlake-icon-512.png',
   'fonts/noto-sans-sc.woff2','fonts/noto-serif-sc.woff2','fonts/inter.woff2']);
 const absolute=key=>new URL(key,scope).href;
