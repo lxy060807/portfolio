@@ -14,30 +14,41 @@ const fragmentShader = `
 uniform sampler2D survey;
 uniform vec4 mood;
 uniform vec3 leaves;
+uniform vec3 waterTone;
 uniform vec2 layers;
 varying vec2 tc;
 varying vec4 relief;
 void main() {
   float value = texture2D(survey,tc).r;
-  float night = mood.x, snow = mood.y, t = mood.z;
+  float night = mood.x, snow = mood.y, t = mood.z, dusk = mood.w;
   float h = smoothstep(.035,.21,relief.y);
   float woods = max(1.-smoothstep(.39,.56,value),h*.78);
   float water = (1.-smoothstep(.135,.32,value))*layers.x;
   float road = smoothstep(.62,.78,value)*layers.y;
-  vec3 mist = mix(vec3(.856,.914,.891),vec3(.07,.129,.155),night);
+  vec3 mistDay = mix(vec3(.856,.914,.891), vec3(.93,.84,.76), dusk*.42);
+  vec3 mist = mix(mistDay,vec3(.07,.129,.155),night);
   vec3 soil = mix(vec3(.802,.812,.765),leaves,woods);
   soil = mix(soil,vec3(.886,.91,.92),snow*(.94-.18*woods));
+  soil = mix(soil, soil*vec3(1.06,.95,.84), dusk*.35*(1.-snow*.5));
   soil = mix(soil,mix(vec3(.117,.165,.186),vec3(.073,.128,.139),woods),night)*mix(1.,relief.x,.78);
   vec3 path = mix(vec3(.978,.944,.852),vec3(.84,.635,.375),night);
   vec3 color = mix(soil,path,road*(.78-.32*night));
   if (water>0.) {
-    float shimmer = sin(1200.*tc.y+104.*tc.x+t*.8+sin(480.*tc.x+800.*tc.y-t));
-    vec3 lake = mix(vec3(.135,.385,.415),vec3(.345,.609,.589),smoothstep(.19,.8,1.-tc.y));
-    lake += vec3(.125,.11,.08)*snow;
-    lake = mix(lake,vec3(.031,.095,.149),night);
-    // A shallow rim follows the surveyed water mask, including islands.
-    lake += (1. - night) * vec3(.08,.105,.08) * smoothstep(.045,.22,value);
-    color = mix(color,lake*(1.+.025*shimmer),water);
+    // Multi-scale directional ripples + subtle sunlit/moonlit glint band.
+    float w1 = sin(1080.*tc.y + 135.*tc.x + t*.85 + sin(420.*tc.x + 760.*tc.y - t*.9));
+    float w2 = sin(1860.*tc.x - 920.*tc.y + t*1.15);
+    float shimmer = w1*.65 + w2*.35;
+    float glint = pow(max(0., .5 + .5*w1*w2), 6.) * (.22 + .35*dusk + .14*night);
+    vec3 lake = mix(waterTone*.78, waterTone*1.28, smoothstep(.19,.8,1.-tc.y));
+    lake += vec3(.14,.14,.15)*snow;
+    lake = mix(lake, vec3(.28,.33,.43) + vec3(.42,.22,.08)*smoothstep(.15,.78,1.-tc.x), dusk*.58);
+    lake = mix(lake, vec3(.028,.086,.138), night);
+    // Shallow jade rim by day and gentle amber shoreline reflection by night.
+    float rim = smoothstep(.045,.22,value);
+    lake += (1. - night) * vec3(.085,.108,.085) * rim;
+    lake += night * vec3(.22,.145,.06) * rim * .55;
+    lake += mix(vec3(.92,.97,.98), vec3(1.,.78,.52), max(dusk, night*.65)) * glint * .16;
+    color = mix(color, lake*(1.+.03*shimmer), water);
   }
   float veil = max(.68*smoothstep(9.5,24.,relief.z),smoothstep(.455,.5,relief.w));
   gl_FragColor = vec4(mix(color,mist,veil),1.);
@@ -45,6 +56,10 @@ void main() {
 const seasons = {
   spring: [.487,.678,.542], summer: [.322,.572,.487],
   autumn: [.732,.595,.387], winter: [.484,.572,.55]
+};
+const waterSeasons = {
+  spring: [.19,.47,.48], summer: [.14,.44,.49],
+  autumn: [.21,.42,.47], winter: [.24,.45,.54]
 };
 function axes(n,side,edge,lo,a,b,hi) {
   const axis=new Float32Array(n), uv=new Float32Array(n);
@@ -100,7 +115,7 @@ export async function createGround(T,groups,data,texture) {
   map.flipY=false;
   map.needsUpdate=true;
   const uniforms = {
-    survey:{value:map},mood:{value:[0,0,0,0]},leaves:{value:seasons.summer},layers:{value:[1,1]}
+    survey:{value:map},mood:{value:[0,0,0,0]},leaves:{value:seasons.summer},waterTone:{value:waterSeasons.summer},layers:{value:[1,1]}
   };
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(positions,3));
@@ -112,10 +127,11 @@ export async function createGround(T,groups,data,texture) {
   mesh.userData.bounds=[x0,z0,x1,z1];
   mesh.frustumCulled=false;
   groups.terrain.add(mesh);
-  function update({night=0,season='summer',snow=0,time=0}) {
+  function update({night=0,dusk=0,season='summer',snow=0,time=0}) {
     const mood=uniforms.mood.value, layers=uniforms.layers.value;
-    mood[0]=night; mood[1]=snow; mood[2]=time;
+    mood[0]=night; mood[1]=snow; mood[2]=time; mood[3]=dusk;
     uniforms.leaves.value=seasons[season]||seasons.summer;
+    uniforms.waterTone.value=waterSeasons[season]||waterSeasons.summer;
     layers[0]=groups.water.visible?1:0; layers[1]=groups.roads.visible?1:0;
   }
   return {mesh,bounds:mesh.userData.bounds,roads,height,inWater,update};

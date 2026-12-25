@@ -65,4 +65,20 @@
     const target=document.querySelector('#westlake-nav [data-westlake-nav="'+key+'"]');
     target?.querySelector('svg')?.insertAdjacentHTML('afterend','<svg class="wl-nav-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+icon+'</svg>');
   }
+
+  // Keep the featured check-in card cleanly aligned at top after switching
+  // season, time-of-day, mood or filter on mobile so it is never half-clipped.
+  const dock=byId('lightscape-dock'), explore=byId('lightscape-explore'), resultsScroll=byId('checkin-results-scroll');
+  const resetExploreScroll=()=>{
+    if(!compact.matches)return;
+    for(const el of [resultsScroll,dock,explore]){
+      if(el&&el.scrollTop>0)el.scrollTop=0;
+    }
+  };
+  document.addEventListener('click',event=>{
+    if(!compact.matches)return;
+    if(event.target?.closest?.('#westlake-season-dock button, #westlake-scenes button, #westlake-mood-chips button, #westlake-quick-chips button')){
+      requestAnimationFrame(()=>{ resetExploreScroll(); setTimeout(resetExploreScroll, 60); });
+    }
+  },true);
 })();

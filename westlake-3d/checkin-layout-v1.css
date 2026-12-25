@@ -10068,10 +10068,10 @@ body.westlake-v3.atlas-checkin #stage #lightscape-dock #lightscape-grip::before 
   width: 36px; height: 4px; background: var(--lake-grip); border-radius: 4px;
 }
 body.westlake-v3.atlas-checkin #lightscape-dock #lightscape-explore-count {
-  letter-spacing: -.01em; font-weight: 700; color: var(--lake-ink);
+  letter-spacing: -.01em; font-weight: 700; color: var(--lake-ink); white-space: nowrap; flex-shrink: 0;
 }
 body.westlake-v3.atlas-checkin #lightscape-dock .lightscape-explore-heading {
-  border: 0; gap: 5px;
+  border: 0; gap: 5px; flex-wrap: nowrap;
 }
 body.westlake-v3.atlas-checkin #lightscape-dock :is(#lightscape-range-control, #lightscape-refine-settings,
   #lightscape-explore-list,#lightscape-detail-toggle, #lightscape-next-spot,#lightscape-prev-spot,
