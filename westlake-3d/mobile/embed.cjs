@@ -134,8 +134,8 @@ async function embed(html,source,height,library) {
   // A 160–230 ms first byte can still precede a 10+ second map transfer.
   // Keep the inline and parser-time mobile decisions in sync.
   const appRttMs='120';
-  const pinned='wl-map-24518024281002c5.bin|wl-land-3fed47d13bae1e4a.bin';
-  const revision=groups.slice(0,2).map(item=>item[0]).join('|')===pinned?'9fcccb877820332ab02f8aa3156a02849dd59be6':'';
+  const pinned='wl-map-24518024281002c5.bin|wl-land-8f84d7ead906e122.bin';
+  const revision=groups.slice(0,2).map(item=>item[0]).join('|')===pinned?'b5b3ea3a015025bd283eafd3b780cb27e1978aac':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';
@@ -147,7 +147,7 @@ async function embed(html,source,height,library) {
   const points=mask('nearby-v3.bin');
   const digest=crypto.createHash('sha256').update(points).digest('base64');
   const pointsPin=digest==='rAX1VFjGVm0D5TraqtBBIQTuDrakMePcyD6TNTACA9U='?'2765d20a29cb9046d3792015182febccac514581':'';
-  const viewPin=groups[2][0]==='wl-view-30f22f02a2dc296f.bin'?'9fcccb877820332ab02f8aa3156a02849dd59be6':'';
+  const viewPin=groups[2][0]==='wl-view-f42f15a6ade25c37.bin'?'b5b3ea3a015025bd283eafd3b780cb27e1978aac':'';
   const suffixPin=groups[3][0]==='wl-terrain-0699c13a62d3b8ab.bin'&&groups[4][0]==='wl-sites-d9b8d6cf04fb6717.bin'?'6e92d9fa532c698f5ffcfa84d7e061ff474ab908':'';
   const relay=read('mobile/delivery.js').replace('__WL_SUFFIX_REVISION__',suffixPin)
     .replace('__WL_VIEW_REVISION__',viewPin).replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision)

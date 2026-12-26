@@ -339,7 +339,7 @@
     return out.length >= 2 ? out : [];
   }
 
-  // ===== Reusable 60fps Split-Curtain Widget =====
+  // ===== Reusable 60fps Split-Curtain Widget (Progressive Instant-Paint + Optical Drag State) =====
   function createSplitCurtain(container, options = {}) {
     const root = document.createElement('div');
     root.className = 'wl-curtain';
@@ -349,11 +349,15 @@
     imgAfter.className = 'wl-curtain-img wl-curtain-after';
     imgAfter.alt = '';
     imgAfter.draggable = false;
+    imgAfter.decoding = 'async';
+    imgAfter.fetchPriority = 'high';
 
     const imgBefore = document.createElement('img');
     imgBefore.className = 'wl-curtain-img wl-curtain-before';
     imgBefore.alt = '';
     imgBefore.draggable = false;
+    imgBefore.decoding = 'async';
+    imgBefore.fetchPriority = 'high';
 
     const divider = document.createElement('div');
     divider.className = 'wl-curtain-divider';
@@ -387,6 +391,48 @@
     let pct = 50;
     let dragging = false;
     let animId = 0;
+    let loadToken = 0;
+
+    function loadProgressive(imgEl, photo, fallbackPhoto) {
+      const token = loadToken;
+      const thumbUrl = photo?.thumb || '';
+      const fullUrl = photo?.src || thumbUrl;
+      const backupUrl = thumbUrl || fallbackPhoto?.thumb || fallbackPhoto?.src || '';
+
+      imgEl.style.objectPosition = photo?.position || 'center';
+      imgEl.alt = photo?.alt || photo?.caption || '';
+
+      const immediateUrl = thumbUrl || fullUrl;
+      if (immediateUrl && imgEl.getAttribute('src') !== immediateUrl) {
+        imgEl.classList.add('wl-img-loading');
+        imgEl.onload = () => {
+          if (loadToken === token) imgEl.classList.remove('wl-img-loading');
+        };
+        imgEl.onerror = () => {
+          if (loadToken !== token) return;
+          if (backupUrl && imgEl.getAttribute('src') !== backupUrl) {
+            imgEl.onerror = null;
+            imgEl.src = backupUrl;
+          }
+          imgEl.classList.remove('wl-img-loading');
+        };
+        imgEl.src = immediateUrl;
+        if (imgEl.complete && imgEl.naturalWidth > 0) {
+          imgEl.classList.remove('wl-img-loading');
+        }
+      }
+
+      if (fullUrl && fullUrl !== immediateUrl) {
+        const hiRes = new Image();
+        hiRes.decoding = 'async';
+        hiRes.onload = () => {
+          if (loadToken !== token) return;
+          imgEl.src = fullUrl;
+          imgEl.classList.remove('wl-img-loading');
+        };
+        hiRes.src = fullUrl;
+      }
+    }
 
     function setSplit(nextPct) {
       pct = Math.max(6, Math.min(94, nextPct));
@@ -413,6 +459,7 @@
       if (e.target.closest('.wl-curtain-tag')) return;
       stopDemo();
       dragging = true;
+      root.dataset.dragging = '1';
       root.setPointerCapture?.(e.pointerId);
       updateFromClientX(e.clientX);
     });
@@ -423,6 +470,7 @@
     const endDrag = e => {
       if (!dragging) return;
       dragging = false;
+      delete root.dataset.dragging;
       try { root.releasePointerCapture?.(e.pointerId); } catch {}
     };
     root.addEventListener('pointerup', endDrag);
@@ -439,15 +487,11 @@
 
     function setPhotos(leftPhoto, rightPhoto, canCycle) {
       if (!leftPhoto || !rightPhoto) return;
+      loadToken++;
       const lb = photoBadge(leftPhoto);
       const rb = photoBadge(rightPhoto);
-      imgBefore.src = leftPhoto.src || leftPhoto.thumb;
-      imgBefore.style.objectPosition = leftPhoto.position || 'center';
-      imgBefore.alt = leftPhoto.alt || leftPhoto.caption || '';
-
-      imgAfter.src = rightPhoto.src || rightPhoto.thumb;
-      imgAfter.style.objectPosition = rightPhoto.position || 'center';
-      imgAfter.alt = rightPhoto.alt || rightPhoto.caption || '';
+      loadProgressive(imgBefore, leftPhoto, rightPhoto);
+      loadProgressive(imgAfter, rightPhoto, leftPhoto);
 
       const cycleHint = canCycle ? '<span class="wl-curtain-tag-hint"> ↻</span>' : '';
       const lYear = leftPhoto.year ? ` ${leftPhoto.year}` : '';
@@ -810,7 +854,7 @@
       const yr = photo.year ? ` · ${photo.year}` : '';
       btn.innerHTML = `
         <div class="wl-matrix-thumb">
-          <img src="${photo.thumb || photo.src}" alt="" loading="lazy" decoding="async" style="object-position:${photo.position || 'center'}">
+          <img src="${photo.thumb || photo.src}" alt="" loading="eager" decoding="async" style="object-position:${photo.position || 'center'}">
           <span class="wl-matrix-chip">${badge.icon} ${badge.short}${yr}</span>
         </div>
         <div class="wl-matrix-copy">
@@ -818,6 +862,10 @@
           <small>${badge.tip}</small>
         </div>
       `;
+      const mImg = btn.querySelector('.wl-matrix-thumb img');
+      if (mImg && photo.src && photo.thumb && photo.src !== photo.thumb) {
+        mImg.addEventListener('error', () => { mImg.src = photo.src; }, { once: true });
+      }
       btn.addEventListener('click', () => {
         if (inlineState.comparing) {
           if (index !== inlineState.leftIdx) {
@@ -1202,9 +1250,11 @@
 
     const strip = dialogEl.querySelector('#wl-cd-strip');
     strip.innerHTML = '';
-    for (const item of list) {
+    list.forEach((item, idx) => {
       const lp = item.photos[item.defaultLeft] || item.photos[0];
       const rp = item.photos[item.defaultRight] || item.photos[1];
+      const eager = idx < 8;
+      const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'wl-cd-card';
@@ -1212,14 +1262,21 @@
       card.setAttribute('aria-pressed', String(item.id === dialogState.currentId));
       card.innerHTML = `
         <div class="wl-cd-card-split">
-          <img src="${lp.thumb || lp.src}" alt="" loading="lazy" decoding="async" style="object-position:${lp.position || 'center'}">
-          <img src="${rp.thumb || rp.src}" alt="" loading="lazy" decoding="async" style="object-position:${rp.position || 'center'}">
+          <img src="${lp.thumb || lp.src}" alt="" ${loadAttr} decoding="async" style="object-position:${lp.position || 'center'}">
+          <img src="${rp.thumb || rp.src}" alt="" ${loadAttr} decoding="async" style="object-position:${rp.position || 'center'}">
         </div>
         <div class="wl-cd-card-meta">
           <strong>${item.name}</strong>
           <small>${item.badge}</small>
         </div>
       `;
+      const [imL, imR] = card.querySelectorAll('.wl-cd-card-split img');
+      if (imL && lp.src && lp.thumb && lp.src !== lp.thumb) {
+        imL.addEventListener('error', () => { imL.src = lp.src; }, { once: true });
+      }
+      if (imR && rp.src && rp.thumb && rp.src !== rp.thumb) {
+        imR.addEventListener('error', () => { imR.src = rp.src; }, { once: true });
+      }
       card.addEventListener('click', () => {
         dialogState.currentId = item.id;
         dialogState.leftIdx = item.defaultLeft;
@@ -1227,7 +1284,7 @@
         renderActiveDialogItem(true);
       });
       strip.append(card);
-    }
+    });
 
     renderActiveDialogItem(true);
   }
@@ -1247,9 +1304,132 @@
     if (!dialogEl.open) dialogEl.showModal();
   }
 
-  // ===== 4. Wire Events & Initial Hydrate =====
+  // ===== 4. Live 3D Sidebar Edition Cover Season × Day/Night Sync + Eager Directory Thumbs (v50) =====
+  const EDITION_COVERS = {
+    night: {
+      src: './photos/checkin-v33-leifeng-night-thumb.jpg',
+      pos: 'center 46%',
+      title: '西湖 · 雷峰夜影',
+      sub: '湖山灯火 · 实拍取景'
+    },
+    spring: {
+      src: './photos/checkin-v36-maojiabu-spring-sakura-thumb.webp',
+      pos: 'center 52%',
+      title: '西湖 · 春樱烟柳',
+      sub: '春日花信 · 实拍取景'
+    },
+    summer: {
+      src: './photos/checkin-match-jindai-lotus-thumb.webp',
+      pos: 'center 54%',
+      title: '西湖 · 荷风十里',
+      sub: '盛夏翠荷 · 实拍取景'
+    },
+    autumn: {
+      src: './photos/checkin-v35-jiuxi-mist-maple-thumb.webp',
+      pos: 'center 50%',
+      title: '西湖 · 九溪秋枫',
+      sub: '深秋红枫 · 实拍取景'
+    },
+    winter: {
+      src: './photos/checkin-v33-leifeng-winter-thumb.jpg',
+      pos: 'center 48%',
+      title: '西湖 · 南屏飞雪',
+      sub: '寒冬素白 · 实拍取景'
+    }
+  };
+
+  let lastCoverKey = '';
+  let coverSwapSeq = 0;
+
+  function resolveCoverKey() {
+    const isNight = document.body?.dataset?.uiTheme === 'dark'
+      || document.documentElement?.dataset?.lighting === 'night';
+    if (isNight) return 'night';
+    const season = document.body?.dataset?.season
+      || document.body?.dataset?.scene
+      || document.documentElement?.dataset?.season
+      || 'winter';
+    return EDITION_COVERS[season] ? season : 'winter';
+  }
+
+  function syncEditionCover() {
+    const coverBtn = document.querySelector('aside#map-guide .edition-cover');
+    if (!coverBtn) return;
+    const key = resolveCoverKey();
+    if (key === lastCoverKey && coverBtn.dataset.wlCoverKey === key) return;
+    const spec = EDITION_COVERS[key];
+    if (!spec) return;
+    lastCoverKey = key;
+    coverBtn.dataset.wlCoverKey = key;
+
+    const img = coverBtn.querySelector('img');
+    const titleEl = coverBtn.querySelector('.edition-cover-caption strong');
+    const subEl = coverBtn.querySelector('.edition-cover-caption span');
+
+    if (titleEl) titleEl.textContent = spec.title;
+    if (subEl) subEl.textContent = spec.sub;
+    if (!img) return;
+
+    const seq = ++coverSwapSeq;
+    const applyCover = () => {
+      if (seq !== coverSwapSeq) return;
+      img.loading = 'eager';
+      img.fetchPriority = 'high';
+      img.style.objectPosition = spec.pos;
+      img.src = spec.src;
+      coverBtn.classList.remove('wl-cover-swapping');
+    };
+
+    if (img.getAttribute('src') === spec.src) {
+      img.style.objectPosition = spec.pos;
+      return;
+    }
+
+    coverBtn.classList.add('wl-cover-swapping');
+    const pre = new Image();
+    pre.decoding = 'async';
+    pre.onload = applyCover;
+    pre.onerror = applyCover;
+    pre.src = spec.src;
+  }
+
+  function setupEditionCoverObserver() {
+    syncEditionCover();
+    const obs = new MutationObserver(() => syncEditionCover());
+    const attrFilter = ['data-season', 'data-scene', 'data-ui-theme', 'data-lighting'];
+    if (document.body) obs.observe(document.body, { attributes: true, attributeFilter: attrFilter });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: attrFilter });
+  }
+
+  function boostDirectoryThumbs() {
+    const dlg = document.getElementById('checkin-directory');
+    const list = document.getElementById('checkin-directory-results');
+    if (!dlg || !list) return;
+    const hydrateVisible = () => {
+      if (!dlg.open) return;
+      const imgs = list.querySelectorAll('img.checkin-list-cover[data-thumb]');
+      let count = 0;
+      for (const im of imgs) {
+        if (count >= 12) break;
+        if (im.dataset.thumb && im.getAttribute('src') !== im.dataset.thumb) {
+          im.loading = 'eager';
+          im.fetchPriority = 'high';
+          im.src = im.dataset.thumb;
+        }
+        count++;
+      }
+    };
+    const listObs = new MutationObserver(hydrateVisible);
+    listObs.observe(list, { childList: true, subtree: true });
+    const dlgObs = new MutationObserver(() => { if (dlg.open) requestAnimationFrame(hydrateVisible); });
+    dlgObs.observe(dlg, { attributes: true, attributeFilter: ['open'] });
+    hydrateVisible();
+  }
+
+  // ===== 5. Wire Events & Initial Hydrate =====
   window.addEventListener('wl:nearby-rendered', () => {
     decorateNearbyCards();
+    syncEditionCover();
   });
 
   window.addEventListener('wl:spot-rendered', e => {
@@ -1279,6 +1459,7 @@
 
   window.wlContrast = {
     openShowcase: openShowcaseDialog,
+    syncEditionCover,
     toggleSplitPreview: on => {
       splitPreviewMode = typeof on === 'boolean' ? on : !splitPreviewMode;
       splitToggleBtn?.setAttribute('aria-pressed', String(splitPreviewMode));
@@ -1287,12 +1468,15 @@
     },
     refresh: () => {
       decorateNearbyCards();
+      syncEditionCover();
       const active = getBridge()?.getActiveSpot?.();
       if (active?.photos?.length) syncSpotDetail(active.id, active.photos);
     }
   };
 
   function hydrate() {
+    setupEditionCoverObserver();
+    boostDirectoryThumbs();
     const feat = document.getElementById('westlake-feature');
     if (feat && !feat.hidden) decorateNearbyCards();
     const active = getBridge()?.getActiveSpot?.();

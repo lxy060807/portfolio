@@ -13481,19 +13481,59 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
   body.westlake-v3.atlas-checkin aside#map-guide .edition-cover {
     border-radius: 18px !important;
     overflow: hidden !important;
-    background: #102426 !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
-    box-shadow: 0 10px 26px rgba(8, 24, 24, 0.24) !important;
+    background: linear-gradient(135deg, #d7e4e0, #eaf1ee) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    box-shadow: 0 10px 26px rgba(8, 24, 24, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] aside#map-guide .edition-cover {
+    background: linear-gradient(135deg, #102426, #1b3438) !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  body.westlake-v3.atlas-checkin aside#map-guide .edition-cover:hover {
+    transform: translateY(-2px);
+    border-color: var(--wl-d-accent) !important;
+    box-shadow: 0 14px 32px rgba(8, 24, 24, 0.28) !important;
+  }
+  body.westlake-v3.atlas-checkin aside#map-guide .edition-cover img {
+    opacity: 1;
+    transition: opacity 260ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  body.westlake-v3.atlas-checkin aside#map-guide .edition-cover.wl-cover-swapping img {
+    opacity: 0.72;
   }
   body.westlake-v3.atlas-checkin aside#map-guide .edition-cover::before {
-    background: linear-gradient(180deg, rgba(10, 24, 26, 0.08) 0%, rgba(10, 24, 26, 0.24) 48%, rgba(8, 22, 24, 0.86) 100%) !important;
+    background: linear-gradient(180deg, rgba(10, 24, 26, 0.08) 0%, rgba(10, 24, 26, 0.22) 48%, rgba(8, 20, 22, 0.84) 100%) !important;
   }
   body.westlake-v3.atlas-checkin aside#map-guide .edition-cover:hover img {
-    transform: scale(1.04);
+    transform: scale(1.045);
   }
   body.westlake-v3.atlas-checkin aside#map-guide .edition-cover-caption strong {
     font-family: AtlasSerif, "Songti SC", STSong, "Noto Serif CJK SC", serif !important;
     letter-spacing: 0.05em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.44);
+  }
+  body.westlake-v3.atlas-checkin aside#map-guide .edition-cover-caption > span {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(10, 24, 26, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #f6e7c6 !important;
+    font-size: 0.7rem !important;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  body.westlake-v3.atlas-checkin aside#map-guide .edition-cover:hover .edition-cover-arrow {
+    background: rgba(255, 255, 255, 0.26);
+    transform: translateX(2px);
+  }
+  body.westlake-v3.atlas-checkin aside#map-guide .edition-cover-arrow {
+    transition: transform 180ms ease, background 180ms ease;
   }
   body.westlake-v3.atlas-checkin aside#map-guide #location-heading {
     display: inline-flex;
@@ -13823,11 +13863,14 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
     background: var(--wl-d-card) !important;
     border: 1px solid var(--wl-d-rule) !important;
     border-radius: 13px !important;
-    padding: 9px 12px !important;
+    height: auto !important;
+    min-height: 28px !important;
+    padding: 8px 11px !important;
     margin-top: 6px !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
-    font-size: 0.8125rem !important;
-    line-height: 1.5 !important;
+    font-size: 0.79rem !important;
+    line-height: 1.45 !important;
+    white-space: normal !important;
   }
   body.westlake-v3.atlas-checkin[data-ui-theme="dark"] #stage #lightscape-dock #lightscape-photo figcaption {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
@@ -14144,6 +14187,40 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
   }
   body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#wl-spot-studio .wl-time-card[aria-checked="true"] small {
     color: rgba(18, 36, 34, 0.78) !important;
+  }
+
+  /* 11. V50 Desktop Spot Detail Breathing Space, Porcelain Secondary Pills & Zero-Grey Thumbnails */
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock .lightscape-spot-body {
+    padding-bottom: 18px !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock .lightscape-spot-actions {
+    gap: 7px 8px !important;
+    margin-top: 8px !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock .lightscape-spot-actions > :is(#lightscape-back-to-results, #lightscape-evidence, #lightscape-recommend, #lightscape-later):not([hidden]) {
+    min-height: 34px !important;
+    padding: 0 11px !important;
+    border-radius: 999px !important;
+    background: var(--wl-d-wash) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-decoration: none !important;
+    transition: transform 140ms ease, border-color 140ms ease, background 140ms ease !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock .lightscape-spot-actions > :is(#lightscape-back-to-results, #lightscape-evidence, #lightscape-recommend, #lightscape-later):not([hidden]):hover {
+    border-color: var(--wl-d-accent) !important;
+    background: var(--wl-d-card) !important;
+    transform: translateY(-1px);
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-results .checkin-list-cover,
+  body.westlake-v3.atlas-checkin #stage #lightscape-explore-options .checkin-result-thumb {
+    background: linear-gradient(120deg, rgba(206, 224, 219, 0.72), rgba(235, 245, 242, 0.92), rgba(206, 224, 219, 0.72)) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#checkin-directory #checkin-directory-results .checkin-list-cover,
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] #stage #lightscape-explore-options .checkin-result-thumb {
+    background: linear-gradient(120deg, rgba(22, 46, 48, 0.82), rgba(34, 64, 68, 0.92), rgba(22, 46, 48, 0.82)) !important;
   }
 }
 
