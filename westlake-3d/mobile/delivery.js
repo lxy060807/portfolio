@@ -1,6 +1,6 @@
 // Start the renderer alongside the navigation. The original document
 // supplies the layout, terrain and landmarks, even on a cold visit.
-function watchDelivery([stream,land,view]) {
+function watchDelivery([stream,land,view,terrain,sites]) {
   clearTimeout(window.wlFlightTimer);
   delete window.wlFlightTimer;
   let flight=window.wlFlight;
@@ -22,6 +22,8 @@ function watchDelivery([stream,land,view]) {
   let archive,fromStore=false,landTimer,landController,closed=false,connected;
   const cdn=['testingcf','gcore'];
   const viewRevision='__WL_VIEW_REVISION__';
+  const suffixRevision='__WL_SUFFIX_REVISION__';
+  const isSuffix=file=>file===terrain[0]||file===sites[0];
   const bodyReady=new Promise(resolve=>{window.wlBodyReady=resolve});
   const [pointRevision,pointSize,pointHash]=__WL_DIRECTORY__;
   const points=['nearby-v3.bin',[['directory',pointSize,0,pointHash]]];
@@ -50,7 +52,7 @@ function watchDelivery([stream,land,view]) {
     if(!received.has(name))applySection(name,result);
   }
   function request(file,host,signal){
-    const pin=file===points[0]?pointRevision:file===view[0]?viewRevision:revision;
+    const pin=file===points[0]?pointRevision:file===view[0]?viewRevision:isSuffix(file)?suffixRevision:revision;
     const path=host?'https://'+host+'.jsdelivr.net/gh/lxy060807/portfolio@'+pin+'/westlake-3d/mobile/'+file:'./mobile/'+file;
     // Keep search parameters, location, cookies and referrers off the mirrors.
     let pending;
@@ -79,7 +81,7 @@ function watchDelivery([stream,land,view]) {
     // If no bytes at all have arrived, let the next connection try. The
     // first nonempty packet wins. Never wait for a whole duplicate file.
     let timer;
-    const delay=file===points[0]?700:host?(file===stream[0]?(narrow?595:440):1240):1770;
+    const delay=file===points[0]?700:host?(file===stream[0]?(narrow?595:440):isSuffix(file)?850:1240):1770;
     try{
       const early=await Promise.race([pending,new Promise(resolve=>{timer=setTimeout(resolve,delay)})]);
       if(early)return early;
@@ -97,7 +99,7 @@ function watchDelivery([stream,land,view]) {
   async function pull(group,routes,cached){
     const [file,parts]=group;
     const ctl=new AbortController();
-    if(group===land||group===view)landController=ctl;
+    if(group!==stream&&group!==points)landController=ctl;
     let deadline,reader,complete=false;
     const reset=ms=>{clearTimeout(deadline);deadline=setTimeout(()=>ctl.abort(),ms)};
     try{
@@ -205,7 +207,10 @@ function watchDelivery([stream,land,view]) {
       : settledHeight ? Math.min(8170,shellMs*2.5+680)
       : ranLayout ? Math.min(7410,shellMs*2.18+710)
       : Math.min(6500,shellMs*1.94+690);
-    if(elapsed<Math.max(lateBody||behind?1300:2150,due)){
+    // Include the first byte in the budget. Once CSS has arrived, at most
+    // 49 KB remain. Avoid queueing those behind the full 120 KB fallback.
+    const lateTail=suffixRevision&&ranLayout&&performance.now()>=5800;
+    if(!lateTail&&elapsed<Math.max(lateBody||behind?1300:2150,due)){
       landTimer=setTimeout(rescueLand,200);
       return;
     }
@@ -214,7 +219,9 @@ function watchDelivery([stream,land,view]) {
     const preferOther=lateBody||behind?connected!==cdn[1]:connected===cdn[1];
     const routes=preferOther?[cdn[1],cdn[0],null]:[...cdn,null];
     while(routes.length&&!closed){
-      const group=viewRevision&&!window.wlShellParsed?view:land;
+      if(ranLayout&&settledHeight&&settledSites)return;
+      const group=viewRevision&&!window.wlShellParsed?view:
+        suffixRevision&&ranLayout?(settledHeight?sites:terrain):land;
       try{return await pull(group,routes)}catch{}
     }
   }

@@ -25,14 +25,17 @@ async function check(browser,mode,qq){
     userAgent:'Mozilla/5.0 (Linux; Android 13; wv) AppleWebKit/537.36 Chrome/121.0.6167.101 Mobile Safari/537.36 '+agent});
   let release;
   const barrier=new Promise(resolve=>{release=resolve});
-  const calls={map:[],land:[],directory:[],view:[]},errors=[];
+  const calls={map:[],land:[],directory:[],view:[],terrain:[],sites:[]},errors=[];
   const directory=mode.startsWith('points-');
   const slow=mode.startsWith('held-');
   const burst=mode.startsWith('burst-');
   const view=mode.startsWith('view-');
-  const pauseBefore=mode==='view-intro'?'<template id="wl-view-intro">':'<template id="wl-view-controls">';
+  const tail=mode.startsWith('tail-');
+  const suffix=mode==='tail-height'?'terrain':'sites';
+  const pauseBefore=tail?marker.replace('layout',suffix==='terrain'?'height':'sites'):
+    mode==='view-intro'?'<template id="wl-view-intro">':'<template id="wl-view-controls">';
   const paused=normal.replace(pauseBefore,'<script src="./slow-base.js"></script>'+pauseBefore);
-  if(view)assert.notEqual(paused,normal);
+  if(view||tail)assert.notEqual(paused,normal);
   const delayed=['slow-start','no-digest','save-data'].includes(mode);
   try{
     await context.addInitScript(({noStream,mode})=>{
@@ -66,7 +69,7 @@ async function check(browser,mode,qq){
       if(req.isNavigationRequest()&&u.pathname.endsWith('/checkin.html')){
         if(delayed)await sleep(410);
         if(burst)await sleep(160);
-        return route.fulfill({contentType:'text/html;charset=utf-8',body:view?paused:slow?held:normal});
+        return route.fulfill({contentType:'text/html;charset=utf-8',body:view||tail?paused:slow?held:normal});
       }
       if(u.pathname.endsWith('/slow-head.js')||u.pathname.endsWith('/slow-base.js')){
         if(u.pathname.endsWith('/slow-head.js'))await sleep(520);
@@ -74,11 +77,12 @@ async function check(browser,mode,qq){
         return route.fulfill({contentType:'text/javascript',body:'void 0'}).catch(()=>{});
       }
       const file=u.pathname.split('/').pop();
-      const kind=file==='nearby-v3.bin'?'directory':/^wl-(map|land|view)-[a-f0-9]{16}\.bin$/.exec(file)?.[1];
+      const kind=file==='nearby-v3.bin'?'directory':/^wl-(map|land|view|terrain|sites)-[a-f0-9]{16}\.bin$/.exec(file)?.[1];
       if(!kind||!hosts.includes(u.hostname))return route.abort();
       if(u.search||u.protocol!=='https:'||req.headers().cookie||req.headers().referer)errors.push('Request metadata leak');
       const initial=!calls[kind].length;
       calls[kind].push(u.hostname);
+      if(kind==='sites'&&mode==='tail-block'&&u.hostname!==main)return route.abort();
       if(kind==='view'&&mode==='view-off'){
         if(calls.view.length===3)release();
         return route.abort();
@@ -93,6 +97,7 @@ async function check(browser,mode,qq){
       }
       if(initial&&mode==='timeout'&&kind==='map')await sleep(3950);
       let body=fs.readFileSync(path.join(__dirname,file));
+      if(initial&&kind==='sites'&&mode==='tail-bad')body[37]^=255;
       if(initial&&kind==='view'&&mode==='view-bad')body[38077]^=255;
       if(initial&&mode==='points-bad'&&kind==='directory')body[21]^=255;
       if(initial&&mode==='held-tamper'){
@@ -123,7 +128,21 @@ async function check(browser,mode,qq){
     if(mode==='held-no-mirror'){
       assert.deepEqual(calls.land.slice(0,2),hosts.slice(1).reverse());
       if(calls.land.length>2)assert.deepEqual(calls.land.slice(2),[main]);
-    }else assert.equal(calls.land.length,slow?(mode==='held-ok'?1:2):0);
+    }else assert.equal(calls.land.length,slow?1:0);
+    if(tail){
+      assert.equal(m.state,'loading','Waited for the original document');
+      assert.equal(calls.view.length,0);
+      assert.equal(calls[suffix].length,mode==='tail-bad'?2:mode==='tail-block'?3:1);
+      assert.equal(calls[suffix==='terrain'?'sites':'terrain'].length,0);
+      assert.equal(calls[suffix].includes(main),mode==='tail-block');
+    }else{
+      // held-tamper truncates the first response of each kind. After
+      // the complete CSS and elevation are verified, both remaining
+      // attempts must request only sites, ending on the original host.
+      assert.equal(calls.sites.length,mode==='held-tamper'?2:0);
+      if(mode==='held-tamper')assert.equal(calls.sites.at(-1),main);
+      assert.equal(calls.terrain.length,0);
+    }
     if(view){
       assert.equal(calls.view.length,mode==='view-off'?3:mode==='view-bad'?2:1);
       if(mode!=='view-off')assert.equal(m.state,'loading','Was still waiting for the original page');
@@ -167,7 +186,10 @@ async function check(browser,mode,qq){
 (async()=>{
   const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL,args:['--enable-unsafe-swiftshader']});
   try{
-    for(const [i,mode] of ['normal','held-ok','held-tamper','no-stream','held-no-mirror','last-cut','timeout','slow-start','no-digest','save-data','late-app','burst-qq','burst-wechat','points-local','points-bad','points-delay','points-cache','view-intro','view-controls','view-bad','view-off'].entries())
+    for(const [i,mode] of ['normal','held-ok','held-tamper','no-stream','held-no-mirror','last-cut','timeout',
+      'slow-start','no-digest','save-data','late-app','burst-qq','burst-wechat','points-local','points-bad',
+      'points-delay','points-cache','view-intro','view-controls','view-bad','view-off',
+      'tail-height','tail-sites','tail-bad','tail-block'].entries())
       await check(browser,mode,i%2===1);
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

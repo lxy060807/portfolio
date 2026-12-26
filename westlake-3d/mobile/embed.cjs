@@ -113,7 +113,13 @@ async function embed(html,source,height,library) {
   });
   // The decoder verifies and uses each section while the rest arrives.
   const crypto=require('node:crypto');
-  const groups=Object.entries({map:['engine','app','city','surface'],land:['layout','height','sites'],view:['intro','controls','layout','height','sites']}).map(([name,keys])=>{
+  // The two mirrors can ignore HTTP Range. Keep the exact suffixes as
+  // immutable files so a late document never has to fetch its CSS again.
+  const groups=Object.entries({
+    map:['engine','app','city','surface'],land:['layout','height','sites'],
+    view:['intro','controls','layout','height','sites'],
+    terrain:['height','sites'],sites:['sites']
+  }).map(([name,keys])=>{
     const members=items.filter(item=>keys.includes(item.name));
     assert.equal(members.length,keys.length);
     const data=Buffer.concat(members.map(({compressed})=>compressed));
@@ -142,7 +148,9 @@ async function embed(html,source,height,library) {
   const digest=crypto.createHash('sha256').update(points).digest('base64');
   const pointsPin=digest==='rAX1VFjGVm0D5TraqtBBIQTuDrakMePcyD6TNTACA9U='?'2765d20a29cb9046d3792015182febccac514581':'';
   const viewPin=groups[2][0]==='wl-view-d588a26da200b7c8.bin'?'fb2cd608379ea2b82f7bec67dd788080cdbbe788':'';
-  const relay=read('mobile/delivery.js').replace('__WL_VIEW_REVISION__',viewPin).replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision)
+  const suffixPin=groups[3][0]==='wl-terrain-0699c13a62d3b8ab.bin'&&groups[4][0]==='wl-sites-d9b8d6cf04fb6717.bin'?'6e92d9fa532c698f5ffcfa84d7e061ff474ab908':'';
+  const relay=read('mobile/delivery.js').replace('__WL_SUFFIX_REVISION__',suffixPin)
+    .replace('__WL_VIEW_REVISION__',viewPin).replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision)
     .replace('__WL_DIRECTORY__',JSON.stringify([pointsPin,points.length,digest]));
   const boot=read('mobile/boot.js')
     .replace('/* WL_DELIVERY */',()=>relay)
