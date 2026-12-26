@@ -73,10 +73,10 @@ function axes(n,side,edge,lo,a,b,hi) {
     v<a ? side*(v-lo)/(a-lo) : v>b ? end+side*(v-b)/(hi-b) : side+(end-side)*(v-a)/(b-a)));
   return {axis,uv,index};
 }
-export async function createGround(T,groups,data,texture) {
+export async function createGround(T,groups,data) {
   const header=new Float32Array(data,0,13);
   const [n,side,edge,c,x0,z0,x1,z1,left,top,right,bottom,roads]=header;
-  if(n<3||n>255||!texture||data.byteLength!==52+n*n+c*c/8) throw Error('Invalid West Lake terrain');
+  if(n<3||n>255||data.byteLength!==52+n*n+c*c/8) throw Error('Invalid West Lake terrain');
   const m=n*n, field=new Uint8Array(data,52,m), wet=new Uint8Array(data,52+m);
   const x=axes(n,side,edge,x0,left,right,x1), z=axes(n,side,edge,z0,top,bottom,z1);
   const positions=new Float32Array(m*3), coords=new Float32Array(m*2), shade=new Float32Array(m);
@@ -111,9 +111,14 @@ export async function createGround(T,groups,data,texture) {
     const i=((px-left)*c/(right-left))|0,j=((pz-top)*c/(bottom-top))|0,p=j*c+i;
     return !!(wet[p>>3]&(1<<(p&7)));
   }
-  const map = new T.Texture(texture);
+  const map = new T.Texture();
   map.flipY=false;
-  map.needsUpdate=true;
+  function setSurvey(image) {
+    if(!image?.naturalWidth) throw Error('Missing terrain texture');
+    map.image=image;
+    map.needsUpdate=true;
+    return map;
+  }
   const uniforms = {
     survey:{value:map},mood:{value:[0,0,0,0]},leaves:{value:seasons.summer},waterTone:{value:waterSeasons.summer},layers:{value:[1,1]}
   };
@@ -134,5 +139,5 @@ export async function createGround(T,groups,data,texture) {
     uniforms.waterTone.value=waterSeasons[season]||waterSeasons.summer;
     layers[0]=groups.water.visible?1:0; layers[1]=groups.roads.visible?1:0;
   }
-  return {mesh,bounds:mesh.userData.bounds,roads,height,inWater,update};
+  return {mesh,setSurvey,bounds:mesh.userData.bounds,roads,height,inWater,update};
 }

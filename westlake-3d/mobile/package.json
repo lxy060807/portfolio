@@ -1,0 +1,16 @@
+{
+  "name": "westlake-mobile-build",
+  "private": true,
+  "description": "Build the embedded phone view of the West Lake atlas",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "build": "node compile.cjs"
+  },
+  "devDependencies": {
+    "fzstd": "0.1.1",
+    "lightningcss": "1.33.0",
+    "terser": "5.51.4"
+  }
+}

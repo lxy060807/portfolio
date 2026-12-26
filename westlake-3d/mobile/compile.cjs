@@ -1,4 +1,5 @@
-// Run from westlake-3d with Node and Bun installed. Keep the Antigravity UI
+// Run bun install --frozen-lockfile in mobile/ first. Use Node >=22.15.
+// Run node mobile/compile.cjs from westlake-3d. Keep the Antigravity UI
 // and camera code shared with the desktop build. Fail if its hooks change.
 const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
@@ -99,6 +100,87 @@ async function build(){
   // was still visible. Match the initial projection in either light mode.
   replace('e===0)document.documentElement.dataset.lighting==="night"?Hn(new Oe(-1.46,5.9,2.68)',
     'e===0)window.__ready&&document.documentElement.dataset.lighting==="night"?Hn(new Oe(-1.46,5.9,2.68)');
+  // Pins activate on pointerup. After a sheet opens under the finger, a
+  // WebView can send a second, synthetic click to its new photo instead.
+  // Suppress only the compatibility mouse events for these handled buttons.
+  replace('function ts(e){if(!e)return;let t=new WeakMap,n=',
+    `function ts(e){if(!e)return;
+    if(window.PointerEvent)e.addEventListener('touchend',event=>{
+      if(event.cancelable&&!event.touches.length&&t.has(event.target.closest?.('button')))event.preventDefault();
+    },{passive:false,capture:true});
+    let t=new WeakMap,n=`);
+  // The label projection and hit testing use qo, including labels outside the
+  // viewport. Attach a label to the DOM only on its first visible frame. Keep
+  // it and its event handlers for later pans and keyboard interaction.
+  for (const attach of ['appendChild(l||s)','append(o)','appendChild(n)']) {
+    replace(',be("#labels").'+attach+';',';');
+  }
+  replace('be("#labels").appendChild(i);','');
+  replace('function Xs(e,t){e._hidden!==t&&(',
+    'function Xs(e,t){if(!t&&e._hidden!==false){const pin=e.anchor||e.el;if(!pin.parentNode)quRoot.appendChild(pin)}e._hidden!==t&&(');
+  replace('qu=ts(be("#labels"))','quRoot=be("#labels"),qu=ts(quRoot)');
+  // aria-current, screen and size changes often describe the same update.
+  // Let ResizeObserver take the measurement after layout, collapsing the
+  // MutationObserver fallback into a single read on the next painted frame.
+  replace('L.addEventListener("pointerdown",Me=>{if(Me.button&&Me.button!==0)return;let tt=Me.target.closest(Y)',
+    `let thumbFrame=0,resetThumb=false;
+    function measureThumb(){
+      if(thumbFrame)cancelAnimationFrame(thumbFrame);
+      thumbFrame=0;
+      const instant=resetThumb;
+      resetThumb=false;
+      if(!Ke)Wt({instant});
+    }
+    function queueThumb(instant){
+      resetThumb ||= instant;
+      if(!thumbFrame)thumbFrame=requestAnimationFrame(()=>{thumbFrame=requestAnimationFrame(measureThumb)});
+    }
+    L.addEventListener("pointerdown",Me=>{if(Me.button&&Me.button!==0)return;let tt=Me.target.closest(Y)`);
+  replace('requestAnimationFrame(()=>Wt({instant:tt}))','queueThumb(tt)');
+  replace('Ke||requestAnimationFrame(()=>Wt({instant:!0}))}).observe(s,','Ke||queueThumb(true)}).observe(s,');
+  replace('new ResizeObserver(()=>{Ke||Wt({instant:!0})}).observe(L),requestAnimationFrame(()=>Wt({instant:!0}))',
+    'new ResizeObserver(()=>{resetThumb=true;measureThumb()}).observe(L),queueThumb(true)');
+  // A changed dialog or sheet triggers both observers. Avoid measuring its
+  // intermediate layout in a mutation microtask before the camera updates.
+  replace('let j=new ResizeObserver(R),S=new MutationObserver(R);',
+    'let tabFrame;const measureTab=()=>{if(tabFrame)cancelAnimationFrame(tabFrame);tabFrame=0;R()};'+
+    'const queueTab=()=>{if(!tabFrame)tabFrame=requestAnimationFrame(()=>{tabFrame=requestAnimationFrame(measureTab)})};'+
+    'let j=new ResizeObserver(measureTab),S=new MutationObserver(queueTab);');
+  // A result click changes button styles. Read the saved directory scroll
+  // position from the native scrolling event, before the sheet changes.
+  replace('let Qe=!1;m.addEventListener("scroll",()=>{Qe||',
+    'let savedTop=0,Qe=!1;m.addEventListener("scroll",()=>{if(!l.open)return;savedTop=m.scrollTop;Qe||');
+  replace('p=De,z=m.scrollTop,ke=void 0,l.close()','p=De,z=savedTop,ke=void 0,l.close()');
+  replace('if(z)m.scrollTop=0},back(se=p,Be)','savedTop=0;if(z)m.scrollTop=0},back(se=p,Be)');
+  replace('me(!0,se),m.scrollTop=z;let De=f.get(se)','me(!0,se),m.scrollTop=savedTop=z;let De=f.get(se)');
+  // Reserve the fold button when the first layout queue drains, before
+  // measuring the selected segment and fading the opaque loader.
+  replace('let O=k.find(ke=>ke.open);if(b=O||y.find(U),!b||!t("loader").hidden)',
+    'let O=k.find(ke=>ke.open);if(b=O||y.find(U),!b)');
+  // Avoid synchronous reflow to restart feedback that is already running.
+  replace('L.classList.remove("is-wl-reacting"),L.offsetWidth,L.classList.add("is-wl-reacting")',
+    'L.classList.add("is-wl-reacting")');
+  replace('Y.classList.remove("wl-btn-pop"),Y.offsetWidth,Y.classList.add("wl-btn-pop")',
+    'Y.classList.add("wl-btn-pop")');
+  // Portrait framing has a constant 50% / 34% target. Reuse the size from
+  // the stage ResizeObserver while the directory is closing. If the visual
+  // viewport changes (keyboard, rotation, dock), zl will size it again before
+  // paint. Avoid forcing layout of the sheet from its own click handler.
+  replace('function Bu(){if(!mt)return zl();',
+    'function Bu(){if(!mt)return zl();if(Je&&window.__ready&&At.active&&Ot.matches&&!yb.matches&&Fp&&Np){hs=false;ms();return}');
+  replace('function ms(){if(At.active){let i=ot.clientWidth,r=ot.clientHeight;',
+    'function ms(){if(Je&&At.active&&Ot.matches&&!yb.matches&&Fp&&Np){'+
+    'ot.style.setProperty("--map-focus-x",Fp*.5+"px");ot.style.setProperty("--map-focus-y",Np*.34+"px");'+
+    'it.setViewOffset(Fp,Np,0,Np*.16,Fp,Np);return}if(At.active){let i=ot.clientWidth,r=ot.clientHeight;');
+  // Begin a selected spot's flight on a rendered frame. Time spent applying
+  // the panel layout should not eat the first part of the animation.
+  replace('focusTimer=setTimeout(()=>m(Ie.spot.coordinates,1,Ie.spot.id),500)',
+    'focusTimer=setTimeout(()=>{if(Ie?.spot)m(Ie.spot.coordinates,1,Ie.spot.id)},W&&lt&&u?70:500)');
+  replace('Jt.start+=Math.max(0,e-Math.max(Jt.start,hu))',
+    'Jt.start+=Math.max(0,e-Math.max(Jt.start,hu)),Jt.lastFrame!=null&&(Jt.lastFrame=e)');
+  replace('let s=yt.clamp((e-Jt.start)/Jt.duration,0,1);',
+    'if(Jt.lastFrame==null)Jt.start=e;else Jt.start+=Math.max(0,e-Math.max(Jt.lastFrame,Jt.start)-70);'+
+    'Jt.lastFrame=e;let s=yt.clamp((e-Jt.start)/Jt.duration,0,1);');
   // Rasterize text at whole CSS pixels. The shared position cache takes
   // half-pixel units. Keep the same projection and touch hit testing.
   replace('let pt=Math.round(Se*2),fe=Math.round((we&&ft?Ee:W?Ee+10:me)*2);',
@@ -107,14 +189,22 @@ async function build(){
   replace('R0=mt?Hd():null,j0=mt?Hd(!0):null','R0=null,j0=null');
   replace('N2(r,l,d,h,m,g,b,s);','');
   replace('ea=Hf(Qt,Ot.matches)','ea=null');
+  // This entry is only mounted in the v3 phone shell. Specialize immutable
+  // profile flags, leaving live viewport media queries for rotation intact.
+  replace('us=document.body.classList.contains("atlas-checkin"),ur=document.body.classList.contains("westlake-v2"),mt=document.body.classList.contains("westlake-v3")',
+    'us=true,ur=true,mt=true');
+  replace('Je=mt&&(Ot.matches||$p)','Je=true');
+  // The mobile profile already bypasses the desktop screen-space effects.
+  // Keep its original direct draw and frame counters without those shaders.
+  const direct=between('function M0(e,t,n=!0){','let i=e.extensions.has("EXT_color_buffer_float")');
+  assert(direct.endsWith('}}}'));
+  replace(between('function M0(e,t,n=!0){','function T0({frameEntrance:'),
+    direct.replace('function M0(e,t,n=!0){','function M0(e){').replace('if(!n){',''));
+  replace('Ma=M0(Qt,Ot.matches,!Je)','Ma=M0(Qt)');
   replace('function Cl(e,t){Co&&','function Cl(e,t){window.wlMapProgress?.(_0(e));Co&&');
   replace(between('  const sections=[document.querySelector("header")','  Cl(97,"正在呈现全景");'),`
   const sections=[document.querySelector("header"),document.querySelector("main")];
-  await Hb();zl();
-  if(window.wlLayoutQueue){
-    const queue=window.wlLayoutQueue; delete window.wlLayoutQueue;
-    for(const update of queue)update({instant:true});
-  }
+  await Hb();sizeMapForEntry();
   `);
   replace('await na()}async function zb(){','}async function zb(){');
   // The mobile entry registers its offline cache after the first full draw.
@@ -122,40 +212,76 @@ async function build(){
   // The fence follows the second visible-size draw. Do not poll a busy GPU
   // synchronously or expose a partly presented canvas on a slow device.
   replace(between('async function zb(){','async function Db(e=!1)'),`
+    function sizeMapForEntry(){
+      if(!Fp||!Np||hs||ot.clientWidth!==Fp||ot.clientHeight!==Np||window.wlLayoutQueue)zl();
+      if(window.wlLayoutQueue){
+        const queue=window.wlLayoutQueue; delete window.wlLayoutQueue;
+        for(const update of queue)update({instant:true});
+      }
+    }
     async function zb(){
       const gl=Qt.getContext(), fence=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
-      if(!fence)return;
+      if(gl.isContextLost())throw Error('WebGL context lost');
+      if(!fence)return na();
       try{
         gl.flush();
-        while(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
+        // Only poll after the next paint. This also guarantees a painted
+        // second frame on fast devices without a redundant wait after it.
+        let state;
+        do{
+          await na();
+          state=gl.clientWaitSync(fence,0,0);
           if(gl.isContextLost())throw Error('WebGL context lost');
-          await new Promise(resolve=>requestAnimationFrame(resolve));
-        }
+          // Some WebViews expose fences but cannot wait on them. Finish only
+          // in this exceptional case, never as part of the usual draw loop.
+          if(state===gl.WAIT_FAILED){
+            gl.finish();
+            if(gl.isContextLost())throw Error('Map frame not submitted');
+          }
+        }while(state===gl.TIMEOUT_EXPIRED);
       }finally{gl.deleteSync(fence)}
     }
   `);
+  replace('await zb();\n  await na();','await zb();');
   replace('kt.update(e,it,rt,Ce.target),','kt.update(e,it,rt,Ce.target),updateMobile(e),');
   // One continuous ground mesh replaces the separate terrain rim.
   replace(between('un&&yn&&(un.visible=','li.expandByScalar(.035)'),'');
   replace('jb();\n\nvar nearbyPhotoObserver','jb().catch(window.wlLoadFailed);\n\nvar nearbyPhotoObserver');
   replace('on&&(yu=setTimeout(()=>{if(Ti&&!Ji)window.wlGuide?.fail()},6e4));','');
   replace('()=>window.wlGuide?.fail()','()=>window.wlLoadFailed(Error("WebGL context lost"))');
+  // A webview may reject replaceState even on its own public URL.
+  for(const initial of ['new URLSearchParams(location.search).get("view")','new URLSearchParams(window.location.search),x=c0','let R=new URLSearchParams(location.search),p=R.get("focus")']){
+    replace(initial,initial.replace(/(?:window\.)?location\.search/,'window.wlInitialSearch??location.search'));
+  }
+  // Use the same season painter in both the Worker and the local fallback.
+  // No extra network/module work should compete with the first drag.
+  const seasonWorker=read('atlas-season-worker-VDGS52CL.js').trim();
+  const workerMain=seasonWorker.replace(/^import\{a as l\}from"\.\/map-UPEJCTU7\.js";/,'');
+  assert.notEqual(workerMain,seasonWorker,'Season worker entry changed');
+  replace(between('let A=document.querySelector(\'meta[name="atlas-season-worker"]\')','g.onerror=f=>{f.preventDefault(),U()}'),
+    'const url=URL.createObjectURL(new Blob(["const l=",Ef.toString(),";",'+JSON.stringify(workerMain)+'],{type:"text/javascript"}));'+
+    'try{g=new Worker(url)}finally{URL.revokeObjectURL(url)}');
   const scratch='.mobile-entry.js';
+  const license='/*! '+read('THREE-LICENSE.txt').trim()+' */\n';
+  // The in-document bundle runs before the binary terrain arrives. Keep the
+  // external fallback self-contained in case the document was cut short.
+  function bundle(stream){
+    const raw=execFileSync('bun',['build',scratch,'--target=browser','--minify',
+      '--define','__WL_STREAM__:'+stream,'--external=./map-YNIOCOAB.js','--external=./map-KI4WTU4X.js'],
+      {encoding:'utf8',maxBuffer:3*1024*1024});
+    return license+'window.wlModuleStarted=true;\n'+raw.replace(/\r\n/g,'\n').replace(/[ \t]+$/gm,'')+'\n/* wl-mobile-end */\n';
+  }
+  let inline;
   fs.writeFileSync(scratch,app);
   try{
-    execFileSync('bun',['build',scratch,'--target=browser','--minify','--external=./map-YNIOCOAB.js','--external=./map-KI4WTU4X.js','--outfile=app-mobile-v3.js'],{stdio:'inherit'});
+    inline=bundle(true);
+    assert(inline.includes('window.wlElevation')&&!inline.includes(terrain.toString('base64')));
+    fs.writeFileSync('app-mobile-v3.js',bundle(false));
   }finally{fs.unlinkSync(scratch)}
-  const output='app-mobile-v3.js';
-  const license='/*! '+read('THREE-LICENSE.txt').trim()+' */\n';
-  fs.writeFileSync(output,license+'window.wlModuleStarted=true;\n'+read(output).replace(/[ \t]+$/gm,'')+'\n/* wl-mobile-end */\n');
   let html=read('checkin.html');
-  const tag='<script id="wl-map-assets">';
-  assert(html.includes(tag));
-  html=html.slice(0,html.indexOf(tag)+tag.length)+'\n'+read('mobile/boot.js').trim()+'\n'+html.slice(html.indexOf('</script>',html.indexOf(tag)));
   // Keep the phone interface on the original request path, including the
   // small ink illustration, without an extra connection or late restyle.
   for(const [open,close,source] of [
-    ['<style id="wl-mobile-lakeside">','</style>','mobile/interface.css'],
     ['<div id="wl-ink-hills" aria-hidden="true">','</div>','mobile/ink-hills.svg'],
     ['<script id="wl-mobile-lakeside-actions">','</script>','mobile/interface.js']
   ]){
@@ -163,6 +289,7 @@ async function build(){
     assert(begin>=0&&end>begin&&begin===html.lastIndexOf(open),'Missing or repeated slot '+open);
     html=html.slice(0,begin+open.length)+'\n'+read(source).trim()+'\n'+html.slice(end);
   }
+  html=await require('./embed.cjs')(html,inline,terrain);
   fs.writeFileSync('checkin.html',html);
 }
 build().catch(error=>{console.error(error);process.exitCode=1});

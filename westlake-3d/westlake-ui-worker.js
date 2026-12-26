@@ -2,13 +2,13 @@
 // submitted places, search results, third-party requests, or partial files.
 const scope=new URL(self.registration.scope);
 const prefix='westlake-ui-';
-const cacheName=prefix+'map-8';
-const entry='app-mobile-v3.js?v=8';
+const cacheName=prefix+'map-9';
+const entry='app-mobile-v3.js?v=9';
 const layout='checkin-layout-v1.css?v=12';
-const core=[entry,layout,'mobile/scenery-v3.bin','mobile/westlake-boot-map-mobile.webp'];
+const recovery=[entry,layout,'mobile/scenery-v3.bin','mobile/westlake-boot-map-mobile.webp'];
 const optional=['mobile/westlake-boot-mobile.webp','mobile/nearby-v3.bin','mobile/routes-v2.js',
   'atlas-season-worker-VDGS52CL.js','map-UPEJCTU7.js','westlake-contrast.css?v=1','westlake-contrast.js?v=1'];
-const assets=new Set([...core,...optional,'westlake-icon-192.png','westlake-icon-512.png',
+const assets=new Set([...recovery,...optional,'westlake-icon-192.png','westlake-icon-512.png',
   'fonts/noto-sans-sc.woff2','fonts/noto-serif-sc.woff2','fonts/inter.woff2']);
 const absolute=key=>new URL(key,scope).href;
 const page=absolute('checkin.html');
@@ -62,15 +62,17 @@ async function seed(data){
     }
     return false;
   }
-  const ready=await Promise.all(core.map(key=>copy(key).catch(()=>false)));
   await Promise.all(optional.map(key=>copy(key).catch(()=>false)));
-  if(!ready.every(Boolean)||!data.source)return;
+  // The ready message follows a complete visible WebGL frame. A successful
+  // fallback should not turn a damaged navigation into the offline copy.
+  if(!data.source||!data.complete)return;
   const source=new URL(data.source);
   if(!local(source)||source.pathname!==new URL(page).pathname)return;
   const response=await fetch(source.href,{cache:'only-if-cached',mode:'same-origin'});
   if(response.status!==200||response.redirected)return;
   const html=await response.clone().text();
-  if(!html.includes(entry)||!html.includes(layout)||!html.includes('</html>'))return;
+  if(!html.includes(entry)||!html.includes(layout)||!html.includes('<!-- /wl-stream -->')||
+     !html.trimEnd().endsWith('</html>'))return;
   // One canonical offline copy, no deep links or user coordinates as keys.
   await cache.put(page,new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
 }
@@ -103,7 +105,15 @@ async function navigate(request){
   // Always give a deployment the first opportunity to serve the new HTML.
   // Only the public mobile 3D entry has a complete offline asset set.
   const offline=caches.open(cacheName).then(c=>c.match(page)).catch(()=>null);
-  const live=fetch(request).then(async response=>response.status>=500?(await offline||response):response);
+  const live=fetch(request).then(async response=>{
+    const backup=await offline;
+    if(!backup)return response;
+    if(!response.ok)return backup;
+    // A successful status only covers the headers. A stalled or truncated
+    // body can still fail. Give the complete cached scene the same deadline.
+    const text=await response.clone().text();
+    return text.trimEnd().endsWith('</html>')?response:backup;
+  });
   // The network can reject before a cold CacheStorage lookup completes.
   live.catch(()=>{});
   try{
@@ -111,7 +121,7 @@ async function navigate(request){
     if(!cached)return await live;
     let timer;
     try{
-      return await Promise.race([live,new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),3500)})]);
+      return await Promise.race([live,new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),950)})]);
     }finally{clearTimeout(timer)}
   }catch(error){
     const backup=await offline;
@@ -127,7 +137,7 @@ self.addEventListener('fetch',event=>{
   else if(req.mode==='navigate'&&/Mobile|Android|iPad|iPhone|MicroMessenger|MQQBrowser/i.test(req.headers.get('user-agent')||self.navigator.userAgent)&&
     url.pathname===new URL(page).pathname&&
     (url.searchParams.get('view')==='map'||url.searchParams.get('v')==='origin-search')&&
-    [...url.searchParams.keys()].every(k=>['v','view','nearby','from','isappinstalled'].includes(k)||k.startsWith('utm_'))){
+    [...url.searchParams.keys()].every(k=>['v','view','nearby','from','isappinstalled','clicktime','enterid','sessionid','subscene','share_from','share_source','wx_header','platform','qq_from','src','scene'].includes(k)||k.startsWith('utm_'))){
     event.respondWith(navigate(req));
   }
 });

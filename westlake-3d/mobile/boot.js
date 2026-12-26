@@ -19,7 +19,7 @@
   }
   function monitorStart() {
     if(window.__ready||document.getElementById('loader')?.dataset.failed)return;
-    monitor=setTimeout(connectionHint,10000);
+    monitor=setTimeout(connectionHint,Math.max(500,10000-performance.now()));
     addEventListener('offline',connectionHint);
     if(navigator.onLine===false)connectionHint();
   }
@@ -27,8 +27,30 @@
     clearTimeout(monitor);
     removeEventListener('offline',connectionHint);
     hint?.remove();
+    // A fresh map often gets a pan or pinch immediately. Optional work
+    // waits for a quiet interval. Explicit requests still load on demand.
+    let lastTouch=performance.now(), deferred=0;
+    const events=['pointerdown','pointerup','pointercancel','pointermove'];
+    const touched=e=>{
+      if(e.type!=='pointermove'||e.buttons)lastTouch=performance.now();
+    };
+    function afterEntry(task,delay){
+      if(!compact)return setTimeout(task,delay);
+      if(!deferred++)for(const type of events)addEventListener(type,touched,{capture:true,passive:true});
+      const run=()=>{
+        const remaining=550-(performance.now()-lastTouch);
+        if(remaining>0)return setTimeout(schedule,remaining);
+        if(!--deferred)for(const type of events)removeEventListener(type,touched,true);
+        task();
+      };
+      function schedule(){
+        if(window.requestIdleCallback)requestIdleCallback(run,{timeout:450});
+        else run();
+      }
+      setTimeout(schedule,delay);
+    }
     if(success&&window.__ready){
-      setTimeout(()=>{
+      afterEntry(()=>{
         if(window.__wlContrastBooted)return;
         window.__wlContrastBooted=true;
         const css=document.createElement('link');
@@ -37,7 +59,11 @@
         const js=document.createElement('script');
         js.defer=true;js.src='./westlake-contrast.js?v=1';
         document.head.appendChild(js);
-      },compact?320:40);
+      },compact?(nearbyView?360:800):40);
+      const connection=navigator.connection;
+      if(compact&&!nearbyView&&!connection?.saveData&&!/^(slow-2g|2g)$/.test(connection?.effectiveType)){
+        afterEntry(()=>window.wlPrepareNearby?.(),1550);
+      }
     }
     if(success&&compact&&window.__ready&&/^https?:$/.test(location.protocol)){
       // Let the browser present the entire scene first. Seed the offline copy
@@ -51,7 +77,7 @@
           function seed(){
             if(!sw.controller||notified===sw.controller)return;
             notified=sw.controller;
-            notified.postMessage({type:'lake-ready',entry:window.wlEntry,source});
+            notified.postMessage({type:'lake-ready',entry:window.wlEntry,source,complete:packed});
           }
           // During an upgrade ready may still refer to the previous worker.
           sw.addEventListener('controllerchange',seed);
@@ -60,10 +86,10 @@
           seed();
         }catch{/* Some embedded browsers disable persistent storage. */}
       }
-      setTimeout(remember,850);
+      afterEntry(remember,1120);
     }
   };
-  if(compact)document.addEventListener('DOMContentLoaded',monitorStart,{once:true});
+  if(compact)monitorStart();
   window.wlLoadFailed=error=>{
     console.error('West Lake 3D',error);
     const loader=document.getElementById('loader');
@@ -106,10 +132,12 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=8':'./app-YZ7OMR73.js?v=mobile-lake-11';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=9':'./app-YZ7OMR73.js?v=mobile-lake-11';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
   window.wlImportMap=async()=>{
+    window.wlEndTransfer?.();
+    if(compact&&window.wlModuleStarted)return;
     try{return await import(window.wlEntry)}
     catch(error){
       if(!compact||window.wlModuleStarted||!(error instanceof TypeError||error instanceof SyntaxError))throw error;
@@ -144,12 +172,164 @@
       if(!ok)throw Error('Map stylesheet unavailable');
     }finally{clearTimeout(deadline)}
   };
-  for (const href of compact?[window.wlEntry]:[window.wlEntry,'./map-ZM2ANRP6.js','./map-YJTIW2MX.js']){
+  for (const href of compact?[]:[window.wlEntry,'./map-ZM2ANRP6.js','./map-YJTIW2MX.js']){
     const link=document.createElement('link');
     link.rel='modulepreload';link.href=href;
-    if(compact){link.fetchPriority='high';link.onload=()=>window.wlBeginCity?.()}
     document.head.appendChild(link);
   }
+  // A partial HTML response must not bypass the loader. The small normal
+  // files remain a second source for each individual missing section.
+  let sendSites, settledSites=false;
+  const sitesReady=new Promise(resolve=>{sendSites=resolve});
+  let sendCity, packed=false, settledCity=false, ranLayout=false, recoveringLayout=false;
+  const cityReady=new Promise(resolve=>{sendCity=resolve});
+  let sendHeight,sendSurface,settledHeight=false,settledSurface=false;
+  const heightReady=new Promise(resolve=>{sendHeight=resolve});
+  const surfaceReady=new Promise(resolve=>{sendSurface=resolve});
+  const unpackPair=(buffer,name)=>{
+    const header=new DataView(buffer);
+    const cut=8+header.getUint32(0,true);
+    if(cut<=8 || cut>=buffer.byteLength || cut+header.getUint32(4,true)!==buffer.byteLength)
+      throw Error('Incomplete '+name);
+    return [buffer.slice(8,cut),buffer.slice(cut)];
+  };
+  function ensureLayout(){
+    if(ranLayout||recoveringLayout)return;
+    recoveringLayout=true;
+    const link=document.createElement('link');
+    link.rel='stylesheet';
+    link.href='./checkin-layout-v1.css?v=12';
+    link.media='print';
+    link.fetchPriority='high';
+    link.onload=()=>window.wlStyleLoaded(link);
+    link.onerror=()=>window.wlStyleRetry(link);
+    document.getElementById('wl-atlas-layout').after(link);
+  }
+
+  // The checksum is over the compressed bytes. Validate them before decoding
+  // even if a WebView delivered a partial cached document as HTTP 200.
+  const crcTable=Uint32Array.from({length:256},(_,n)=>{
+    for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);
+    return n;
+  });
+  function decode(payload,length,crc,image){
+    let bytes;
+    if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(payload);
+    else{
+      const str=atob(payload);
+      bytes=new Uint8Array(str.length);
+      for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
+    }
+    let hash=-1;
+    for(let i=0;i<bytes.length;i++)hash=crcTable[(hash^bytes[i])&255]^(hash>>>8);
+    if((~hash>>>0)!==crc)throw Error('Incomplete map transfer');
+    if(image){
+      if(bytes.length!==length)throw Error('Incomplete map image');
+      return 'data:image/webp;base64,'+payload;
+    }
+    const out=window.wlDecoder(bytes);
+    if(out.length!==length)throw Error('Unexpected map size');
+    return out;
+  }
+  const pieces={layout:[],app:[],height:[],city:[],surface:[],sites:[]};
+  window.wlReceive=(name,progress,length,crc)=>{
+    const script=document.currentScript, block=script.previousElementSibling;
+    if(block?.type!=='application/octet-stream')return;
+    const data=block.textContent;
+    block.remove();
+    script.remove();
+    if(!compact&&name!=='layout')return;
+    pieces[name].push(data);
+    window.wlMapProgress?.(progress);
+    if(!length)return;
+    try{
+      const bytes=decode(pieces[name].join(''),length,crc,name==='surface');
+      if(name==='layout'){
+        // Resolve the final map selectors while the main module is still on
+        // the wire, so its first viewport read does not restyle the page.
+        if(compact){
+          document.body.dataset.renderProfile='mobile-balanced';
+          if(!nearbyView)document.body.dataset.atlasView='map';
+        }
+        const style=document.getElementById('wl-atlas-layout');
+        style.textContent=new TextDecoder().decode(bytes);
+        if(getComputedStyle(document.documentElement).getPropertyValue('--wl-layout-ready').trim()!=='10')
+          throw Error('Incomplete map theme');
+        ranLayout=true;
+        finishLayout(true);
+      }else if(name==='app'){
+        if(window.wlModuleStarted)return;
+        const entry=document.createElement('script');
+        entry.textContent=new TextDecoder().decode(bytes);
+        document.head.appendChild(entry);
+        entry.remove();
+      }else if(name==='height'){
+        // The decoder can return a subarray after its private header.
+        sendHeight([bytes.slice().buffer,false]);
+        settledHeight=true;
+      }else if(name==='surface'){
+        sendSurface(bytes);
+        settledSurface=true;
+      }else if(name==='city'){
+        const scene=bytes.slice().buffer;
+        const count=new DataView(scene).getUint32(0,true);
+        if(!count||16+9*count>scene.byteLength)throw Error('Invalid districts');
+        // Use the original packet as the source and interleave into the
+        // already independent building buffer, without another allocation.
+        const columns=new Uint8Array(scene,16,6*count);
+        for(let p=0;p<columns.length;p+=2*count){
+          for(let i=0;i<count;i++){
+            columns[p+2*i]=bytes[16+p+i];
+            columns[p+2*i+1]=bytes[16+p+count+i];
+          }
+        }
+        sendCity(scene);
+        settledCity=true;
+      }else if(name==='sites'){
+        sendSites(bytes.slice().buffer);
+        settledSites=true;
+      }
+    }catch(error){
+      console.warn('Recovering map section',name,error);
+      if(name==='layout')ensureLayout();
+    }finally{pieces[name].length=0}
+  };
+  window.wlEndTransfer=()=>{
+    packed=!!(ranLayout&&window.wlModuleStarted&&settledHeight&&settledCity&&settledSurface&&settledSites);
+    ensureLayout();
+    if(compact&&window.wlModuleStarted){
+      if(!settledHeight)sendHeight(load('mobile/ground-v1.bin',buffer=>{
+        const view=new DataView(buffer);
+        const n=view.getFloat32(0,true),c=view.getFloat32(12,true);
+        if(52+n*n+c*c/8!==buffer.byteLength)throw Error('Incomplete elevation');
+        return [buffer,true];
+      }));
+      if(!settledSurface)sendSurface(load('mobile/ground-v1.webp',buffer=>{
+        if(new DataView(buffer).getUint32(4,true)+8!==buffer.byteLength)throw Error('Incomplete surface');
+        return buffer;
+      }));
+    }
+    if(compact&&(!settledCity||!settledSites)){
+      const repair=load('mobile/scenery-v3.bin',buffer=>unpackPair(buffer,'scenery'));
+      if(!settledCity)sendCity(repair.then(pair=>pair[0]));
+      if(!settledSites)sendSites(repair.then(pair=>pair[1]));
+    }
+    delete window.wlReceive;
+    delete window.wlEndTransfer;
+    delete window.wlDecoder;
+  };
+  // The deferred module below also calls this on a truncated final packet.
+  if(compact){
+    window.wlCity=cityReady;
+    window.wlSites=sitesReady;
+    sitesReady.catch(()=>{});
+    window.wlElevation=heightReady;
+    window.wlSurvey=surfaceReady;
+    cityReady.catch(()=>{});
+    heightReady.catch(()=>{});
+    surfaceReady.catch(()=>{});
+  }
+  const nearbyView=new URLSearchParams(window.wlInitialSearch??location.search).get('view')!=='map';
   const pending=new Map();
   async function load(name,decode,attempt=0){
     const ctl=new AbortController();
@@ -195,17 +375,11 @@
   if(compact){
     let complete=0;
     async function pair(name) {
-      const parts=await load('mobile/'+name+'.bin',buffer=>{
-        const header=new DataView(buffer);
-        const cut=8+header.getUint32(0,true);
-        if(cut<=8 || cut>=buffer.byteLength || cut+header.getUint32(4,true)!==buffer.byteLength)
-          throw Error('Incomplete '+name);
-        return [buffer.slice(8,cut),buffer.slice(cut)];
-      });
+      const parts=await load('mobile/'+name+'.bin',buffer=>unpackPair(buffer,name));
       window.wlMapProgress?.(28+ ++complete*11);
       return parts;
     }
-    const nearby=new URLSearchParams(location.search).get('view')!=='map';
+    const nearby=nearbyView;
     if(nearby&&window.Worker)try{
       const worker=new Worker('./mobile/routes-v2.js',{type:'module'});
       window.wlRouteWorker=worker;
@@ -220,22 +394,7 @@
       pending.set('mobile/route-v2.bin',trip.then(parts=>parts[0]).catch(()=>null));
       pending.set('checkin-spots-01c535c2b0.json',trip.then(parts=>new TextDecoder().decode(parts[1])).catch(()=>null));
     };
-    // Begin the next set while the browser finishes parsing the module.
-    // Stagger downloads to avoid delaying WebGL setup on a slow link.
-    let started=false;
-    window.wlBeginCity=()=>{
-      if(started)return;
-      started=true;
-      window.wlCity=pair('scenery-v3');
-      window.wlCity.catch(()=>{});
-      if(nearby)window.wlPrepareNearby?.();
-    };
-    // Start secondary requests even when a WebView holds the load event.
-    // High latency links benefit from an earlier request. Leave bandwidth
-    // to the renderer when a low downlink speed is reported.
-    const net=navigator.connection;
-    const start=net?.rtt>=300&&net.downlink>1.5?2350:5200;
-    setTimeout(window.wlBeginCity,start);
+    if(nearby)window.wlPrepareNearby?.();
   }else{
     document.getElementById('atlas-packed-map').rel='preload';
     const land=load('checkin-layers-v1.json').then(JSON.parse).catch(()=>null);

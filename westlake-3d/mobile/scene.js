@@ -55,15 +55,42 @@ function updateMobile(time) {
   district.update(env);
 }
 
-async function localGround() {
+async function localSurvey(){
   const texture=new Image();
   const decoded=new Promise((resolve,reject)=>{
     texture.onload=resolve;
     texture.onerror=()=>reject(Error('Terrain mask unavailable'));
   });
-  texture.src='data:image/webp;base64,__MASK_B64__';
-  const source=atob('__HEIGHT_B64__'), bytes=new Uint8Array(source.length);
-  for(let i=0;i<bytes.length;i++)bytes[i]=source.charCodeAt(i);
+  if(__WL_STREAM__){
+    const mask=await window.wlSurvey;
+    window.wlSurvey=null;
+    if(typeof mask==='string')texture.src=mask;
+    else{
+      // Only an interrupted transfer uses the separate binary recovery file.
+      const bytes=new Uint8Array(mask);
+      let text='';
+      for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));
+      texture.src='data:image/webp;base64,'+btoa(text);
+    }
+    await decoded;
+  }else{
+    texture.src='data:image/webp;base64,__MASK_B64__';
+    await decoded;
+  }
+  return texture;
+}
+async function localGround() {
+  let bytes;
+  if(__WL_STREAM__){
+    const [height,raw]=await window.wlElevation;
+    window.wlElevation=null;
+    if(raw)return height;
+    bytes=new Uint8Array(height);
+  }else{
+    const source=atob('__HEIGHT_B64__');
+    bytes=new Uint8Array(source.length);
+    for(let i=0;i<bytes.length;i++)bytes[i]=source.charCodeAt(i);
+  }
   // Restore the lossless height residuals without a second allocation.
   const n=new DataView(bytes.buffer).getFloat32(0,true);
   for(let i=0;i<n*n;i++){
@@ -71,8 +98,7 @@ async function localGround() {
     const predictor=Math.max(Math.min(a,b),Math.min(Math.max(a,b),a+b-c));
     bytes[p]=predictor+((bytes[p]>>1)^-(bytes[p]&1));
   }
-  await decoded;
-  return [bytes.buffer,texture];
+  return bytes.buffer;
 }
 
 async function jb() {
@@ -81,12 +107,13 @@ async function jb() {
     Object.hasOwn(Ri,key) ? (oh(Ri[key]),true) :
     Object.hasOwn(Go,key) ? (v1(nn.find(item=>item.id===key).c, Go[key]),true) : false;
   Cl(58,'正在绘制湖岸');
-  window.wlBeginCity();
   if(window.wlRouteWorker && window.wlHasAsset('mobile/route-v2.bin')) k1().catch(()=>{});
-  const [height,texture] = await localGround();
+  const survey=localSurvey();
+  survey.catch(()=>{});
+  const height=await localGround();
   const groups = {terrain:rt.Terrain, water:rt.Water, roads:rt.Roads,
     buildings:rt.Buildings, trees:rt.Trees};
-  surface=await createGround(classes,groups,height,texture);
+  surface=await createGround(classes,groups,height);
   cn=surface.height; co=surface.inWater;
   un=surface.mesh;
   un.name='DSM_Terrain_1_8x';
@@ -113,9 +140,28 @@ async function jb() {
   // Db sizes the populated view once after the stylesheet and plan settle.
   // Measuring here too forces a second synchronous layout of the whole UI.
   Cl(74,'正在绘制街区');
-  const [instances,sites]=await window.wlCity;
-  if (!instances||!sites) throw Error('Missing buildings or landmarks');
+  const instances=await window.wlCity;
+  if(!instances)throw Error('Missing buildings');
   district=createCity(classes,groups,instances,surface);
+  // Warm up the populated scene and DOM while the last resources are in
+  // flight. The loader covers both the GPU upload and the validation draws.
+  const canWarm=!At.active&&!R.has('trip')&&!R.has('focus');
+  if(canWarm){
+    let timer;
+    const waiting=new Promise(resolve=>{timer=setTimeout(()=>resolve(true),40)});
+    const warm=await Promise.race([survey.then(()=>false),waiting]).finally(()=>clearTimeout(timer));
+    if(warm&&!document.hidden&&!Qt.getContext().isContextLost()){
+      sizeMapForEntry();
+      Fu(performance.now());
+    }
+  }
+  Cl(85,'正在绘制湖岸');
+  const texture=surface.setSurvey(await survey);
+  if(canWarm&&!document.hidden)Qt.initTexture(texture);
+  Cl(93,'正在绘制地标');
+  const sites=await window.wlSites;
+  if(!sites)throw Error('Missing landmarks');
+  window.wlSites=null;
   const temples=createSites(classes,rt.Landmarks,sites,surface);
   lo(temples,new Fo({
     side:vi, vertexColors:true, uniforms:{night:kt.mobileNight},
@@ -137,7 +183,7 @@ async function jb() {
     buildings:district.buildings,sites:temples.userData.sites,roads:surface.roads,waterfront,
     get routeWorker(){return x1},trails:ss.map(({route,geometry})=>({id:route.id,
       name:route.name,meters:Math.round(geometry.length),start:route.legs[0].coordinates[0]}))};
-  Cl(91,'正在连接步道');
+  Cl(95,'正在连接步道');
   await Promise.all([At.initialPlan, R.has('trip')?s1(R):null]);
   for(const g of Object.values(rt)) if(g instanceof Pu) g.finishPlacement();
   Pa=false; Rp=true;

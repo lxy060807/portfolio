@@ -877,6 +877,11 @@
    progress line and the native progress value stays available to readers. */
 .wl-boot-seal { display:none; }
 @media (max-width: 959px) {
+  /* Finish the crossfade before removing the loading surface. The shared
+     desktop fade is longer than the mobile reveal and used to cut off. */
+  #wl-atlas #loader.wl-backdrop-melt .wl-night-loader-bg {
+    transition: opacity 220ms ease-out;
+  }
   #wl-atlas[data-loader-tone=day] #loader .wl-night-loader-bg .wl-boot-img {
     filter: brightness(1.18) saturate(.94) contrast(.94);
   }
