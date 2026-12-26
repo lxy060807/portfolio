@@ -29,17 +29,22 @@
     hint?.remove();
     // A fresh map often gets a pan or pinch immediately. Optional work
     // waits for a quiet interval. Explicit requests still load on demand.
-    let lastTouch=performance.now(), deferred=0;
-    const events=['pointerdown','pointerup','pointercancel','pointermove'];
+    let lastTouch=performance.now(),deferred=0,fingers=0;
+    const events=['pointerdown','pointerup','pointercancel','pointermove','touchstart','touchend','touchcancel'];
     const touched=e=>{
-      if(e.type!=='pointermove'||e.buttons)lastTouch=performance.now();
+      if(e.touches)fingers=e.touches.length;
+      if(e.type!=='pointermove'||e.buttons||fingers)lastTouch=performance.now();
     };
     function afterEntry(task,delay){
       if(!compact)return setTimeout(task,delay);
       if(!deferred++)for(const type of events)addEventListener(type,touched,{capture:true,passive:true});
       const run=()=>{
-        const remaining=550-(performance.now()-lastTouch);
-        if(remaining>0)return setTimeout(schedule,remaining);
+        // A stationary finger or the pause between a drag and a pinch
+        // isn't spare time. A lost touchend must not block caching forever.
+        const idle=performance.now()-lastTouch;
+        if(fingers&&idle<5000)return setTimeout(schedule,800);
+        const quiet=nearbyView?550:950;
+        if(idle<quiet)return setTimeout(schedule,quiet-idle);
         if(!--deferred)for(const type of events)removeEventListener(type,touched,true);
         task();
       };
@@ -64,7 +69,7 @@
       afterEntry(loadContrast,compact?(nearbyView?360:1450):40);
       const connection=navigator.connection;
       if(compact&&!nearbyView&&!connection?.saveData&&!/^(slow-2g|2g)$/.test(connection?.effectiveType)){
-        afterEntry(()=>window.wlPrepareNearby?.(),1550);
+        afterEntry(()=>window.wlPrepareNearby?.(),2300);
       }
     }
     if(success&&compact&&window.__ready&&/^https?:$/.test(location.protocol)){
@@ -74,6 +79,7 @@
         try{
           if(!navigator.serviceWorker)return;
           const sw=navigator.serviceWorker;
+          if(packed)packed=await delivery.remember();
           const source=performance.getEntriesByType('navigation')[0]?.name;
           let notified;
           function seed(){
@@ -88,7 +94,8 @@
           seed();
         }catch{/* Some embedded browsers disable persistent storage. */}
       }
-      afterEntry(remember,1120);
+      if(document.readyState==='loading') addEventListener('DOMContentLoaded',()=>afterEntry(remember,1120),{once:true});
+      else afterEntry(remember,1120);
     }
   };
   if(compact)monitorStart();
@@ -119,6 +126,25 @@
     return;
   }
   if(compact)window.wlLayoutQueue=new Set();
+  // Warm the exact scene context while the client is still in flight.
+  // Leave lower-density screens to the renderer's adaptive MSAA policy.
+  if(compact&&devicePixelRatio>=1.5)window.wlPrepareGraphics=()=>{
+    delete window.wlPrepareGraphics;
+    try{
+      const gl=document.getElementById('scene')?.getContext('webgl2',{
+        alpha:true,antialias:false,powerPreference:'default'
+      });
+      if(!gl)return;
+      // These are exactly the capabilities the mobile renderer requests.
+      // Let the driver answer during the download, before program linking.
+      for(const name of ['EXT_color_buffer_float','WEBGL_clip_cull_distance',
+        'OES_texture_float_linear','EXT_color_buffer_half_float',
+        'WEBGL_multisampled_render_to_texture','WEBGL_render_shared_exponent',
+        'KHR_parallel_shader_compile','EXT_texture_filter_anisotropic']){
+        gl.getExtension(name);
+      }
+    }catch{/* Renderer creation remains the capability check. */}
+  };
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   if (!Array.prototype.at) Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?i+this.length:i]},configurable:true});
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -138,7 +164,7 @@
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
   window.wlImportMap=async()=>{
-    window.wlEndTransfer?.();
+    await window.wlEndTransfer?.();
     if(compact&&window.wlModuleStarted)return;
     try{return await import(window.wlEntry)}
     catch(error){
@@ -214,91 +240,98 @@
     for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);
     return n;
   });
-  function decode(payload,length,crc,image){
-    let bytes;
-    if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(payload);
-    else{
-      const str=atob(payload);
-      bytes=new Uint8Array(str.length);
-      for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);
-    }
+  function verifyCRC(bytes,crc){
     let hash=-1;
     for(let i=0;i<bytes.length;i++)hash=crcTable[(hash^bytes[i])&255]^(hash>>>8);
     if((~hash>>>0)!==crc)throw Error('Incomplete map transfer');
+    return bytes;
+  }
+  function unpack(bytes,length,image){
     if(image){
       if(bytes.length!==length)throw Error('Incomplete map image');
-      return 'data:image/webp;base64,'+payload;
+      if(typeof bytes.toBase64==='function')return 'data:image/webp;base64,'+bytes.toBase64();
+      return bytes.slice().buffer;
     }
     const out=window.wlDecoder(bytes);
     if(out.length!==length)throw Error('Unexpected map size');
     return out;
   }
-  const pieces={layout:[],app:[],height:[],city:[],surface:[],sites:[]};
-  window.wlReceive=(name,progress,length,crc)=>{
-    const script=document.currentScript, block=script.previousElementSibling;
-    if(block?.type!=='application/octet-stream')return;
-    const data=block.textContent;
-    block.remove();
-    script.remove();
-    if(!compact&&name!=='layout')return;
-    pieces[name].push(data);
-    window.wlMapProgress?.(progress);
-    if(!length)return;
-    try{
-      const bytes=decode(pieces[name].join(''),length,crc,name==='surface');
-      if(name==='layout'){
-        // Resolve the final map selectors while the main module is still on
-        // the wire, so its first viewport read does not restyle the page.
-        if(compact){
-          document.body.dataset.renderProfile='mobile-balanced';
-          if(!nearbyView)document.body.dataset.atlasView='map';
-        }
-        const style=document.getElementById('wl-atlas-layout');
-        style.textContent=new TextDecoder().decode(bytes);
-        if(getComputedStyle(document.documentElement).getPropertyValue('--wl-layout-ready').trim()!=='10')
-          throw Error('Incomplete map theme');
-        ranLayout=true;
-        finishLayout(true);
-      }else if(name==='app'){
-        if(window.wlModuleStarted)return;
-        const entry=document.createElement('script');
-        entry.textContent=new TextDecoder().decode(bytes);
-        document.head.appendChild(entry);
-        entry.remove();
-      }else if(name==='height'){
-        // The decoder can return a subarray after its private header.
-        sendHeight([bytes.slice().buffer,false]);
-        settledHeight=true;
-      }else if(name==='surface'){
-        sendSurface(bytes);
-        settledSurface=true;
-      }else if(name==='city'){
-        const scene=bytes.slice().buffer;
-        const count=new DataView(scene).getUint32(0,true);
-        if(!count||16+9*count>scene.byteLength)throw Error('Invalid districts');
-        // Use the original packet as the source and interleave into the
-        // already independent building buffer, without another allocation.
-        const columns=new Uint8Array(scene,16,6*count);
-        for(let p=0;p<columns.length;p+=2*count){
-          for(let i=0;i<count;i++){
-            columns[p+2*i]=bytes[16+p+i];
-            columns[p+2*i+1]=bytes[16+p+count+i];
-          }
-        }
-        sendCity(scene);
-        settledCity=true;
-      }else if(name==='sites'){
-        sendSites(bytes.slice().buffer);
-        settledSites=true;
+  const received=new Set();
+  /* WL_DELIVERY */
+  let delivery;
+  function applySection(name,bytes){
+    if(received.has(name))return;
+    if(name==='layout'){
+      // Resolve the final map selectors while the main module is still on
+      // the wire, so its first viewport read does not restyle the page.
+      if(compact){
+        document.body.dataset.renderProfile='mobile-balanced';
+        if(!nearbyView)document.body.dataset.atlasView='map';
       }
-    }catch(error){
-      console.warn('Recovering map section',name,error);
-      if(name==='layout')ensureLayout();
-    }finally{pieces[name].length=0}
+      const style=document.getElementById('wl-atlas-layout');
+      style.textContent=new TextDecoder().decode(bytes);
+      if(getComputedStyle(document.documentElement).getPropertyValue('--wl-layout-ready').trim()!=='10')
+        throw Error('Incomplete map theme');
+      ranLayout=true;
+      finishLayout(true);
+    }else if(name==='app'){
+      if(window.wlModuleStarted)return;
+      const entry=document.createElement('script');
+      entry.textContent=new TextDecoder().decode(bytes);
+      document.head.appendChild(entry);
+      entry.remove();
+    }else if(name==='height'){
+      // The decoder can return a subarray after its private header.
+      sendHeight([bytes.slice().buffer,false]);
+      settledHeight=true;
+    }else if(name==='surface'){
+      sendSurface(bytes);
+      settledSurface=true;
+    }else if(name==='city'){
+      const scene=bytes.slice().buffer;
+      const count=new DataView(scene).getUint32(0,true);
+      if(!count||16+9*count>scene.byteLength)throw Error('Invalid districts');
+      // Use the original packet as the source and interleave into the
+      // already independent building buffer, without another allocation.
+      const columns=new Uint8Array(scene,16,6*count);
+      for(let p=0;p<columns.length;p+=2*count){
+        for(let i=0;i<count;i++){
+          columns[p+2*i]=bytes[16+p+i];
+          columns[p+2*i+1]=bytes[16+p+count+i];
+        }
+      }
+      sendCity(scene);
+      settledCity=true;
+    }else if(name==='sites'){
+      sendSites(bytes.slice().buffer);
+      settledSites=true;
+    }
+    received.add(name);
+  }
+  // These sections use the original HTML connection.
+  // No sibling or DOM-position assumptions: controls can be injected at any time.
+  let intact=true;
+  window.wlInline=(name,payload,length,crc)=>{
+    if(!compact&&name!=='layout')return;
+    try{
+      let bytes;
+      if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(payload);
+      else{
+        const text=atob(payload);
+        bytes=new Uint8Array(text.length);
+        for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
+      }
+      verifyCRC(bytes,crc);
+      if(!received.has(name))applySection(name,unpack(bytes,length,false));
+    }catch{intact=false}
   };
-  window.wlEndTransfer=()=>{
-    packed=!!(ranLayout&&window.wlModuleStarted&&settledHeight&&settledCity&&settledSurface&&settledSites);
+  let finalizing;
+  window.wlEndTransfer=()=>finalizing??=finishTransfer();
+  async function finishTransfer(){
+    delivery?.finishDocument();
     ensureLayout();
+    await delivery?.finished;
+    packed=!!(intact&&ranLayout&&window.wlModuleStarted&&settledHeight&&settledCity&&settledSurface&&settledSites);
     if(compact&&window.wlModuleStarted){
       if(!settledHeight)sendHeight(load('mobile/ground-v1.bin',buffer=>{
         const view=new DataView(buffer);
@@ -316,7 +349,7 @@
       if(!settledCity)sendCity(repair.then(pair=>pair[0]));
       if(!settledSites)sendSites(repair.then(pair=>pair[1]));
     }
-    delete window.wlReceive;
+    delete window.wlInline;
     delete window.wlEndTransfer;
     delete window.wlDecoder;
   };
@@ -331,6 +364,7 @@
     heightReady.catch(()=>{});
     surfaceReady.catch(()=>{});
   }
+  delivery=watchDelivery(__WL_GROUPS__);
   const nearbyView=new URLSearchParams(window.wlInitialSearch??location.search).get('view')!=='map';
   const pending=new Map();
   async function load(name,decode,attempt=0){

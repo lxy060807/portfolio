@@ -1,7 +1,5 @@
-// One ordered HTML response for phones. The public showcase URL is fixed.
-// The HTML parser can paint the loader, apply the layout and start WebGL
-// while the district mesh data is still in flight. Keep the normal module,
-// stylesheet and data files available as independent recovery paths.
+// Inline the loader, theme, elevation and landmarks. Deliver the mobile
+// renderer, city and surface in parallel. Retain separate recovery files.
 // Build with Node >= 22.15 (zstdCompressSync) and Bun.
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
@@ -22,7 +20,21 @@ async function embed(html,source,height) {
   // UMD must not attach to a host WebView's own AMD / CommonJS loader.
   const dist=path.dirname(path.dirname(require.resolve('fzstd')));
   const codec='/*! fzstd v0.1.1\n'+read(path.join(dist,'LICENSE')).trim()+'\n*/\n'+read(path.join(dist,'umd/index.js'));
-  let stream=js('(function(module,exports,define){\n'+codec+'\nwindow.wlDecoder=module.exports.decompress;\n})({exports:{}},{});');
+  // While the HTML shell is still downloading, a verified alternate
+  // transfer can already decode the map and install the final theme.
+  const decoderSlot='<script id="wl-pack-codec">';
+  if(!html.includes(decoderSlot)){
+    const banner='<script id="wl-loader-tone-preflight">';
+    assert(html.includes(banner));
+    html=html.replace(banner,decoderSlot+'</script>\n'+banner);
+  }
+  const setup='(function(module,exports,define){\n'+codec+'\nwindow.wlDecoder=module.exports.decompress;\n})({exports:{}},{});';
+  html=slot(html,decoderSlot,'</script>','\n'+setup+'\n');
+  const warm='<script>window.wlPrepareGraphics?.();</script>';
+  const canvas=/<canvas id="scene"[^>]*><\/canvas>/;
+  assert(canvas.test(html),'Missing scene canvas');
+  if(!html.includes(warm))html=html.replace(canvas,s=>s+'\n'+warm);
+  let stream=js('window.wlShellReady?.();');
   const mask=file=>fs.readFileSync('mobile/'+file);
   const poster='data:image/webp;base64,'+mask('westlake-boot-map-mobile.webp').toString('base64');
   async function inlineScript(id,src){
@@ -30,7 +42,6 @@ async function embed(html,source,height) {
     assert(!/<\/script/i.test(code.code));
     html=slot(html,'<script id="'+id+'">','</script>','\n'+code.code+'\n');
   }
-  await inlineScript('wl-map-assets',read('mobile/boot.js'));
   await inlineScript('wl-shore-animation',read('mobile/shore.js').replace('__WL_POSTER__',JSON.stringify(poster)));
   // A classic inline script does not have import.meta. Preserve the worker
   // and optional module base of checkin.html, including under /portfolio/.
@@ -62,32 +73,52 @@ async function embed(html,source,height) {
   }
   const items=[
     ['layout',theme],
-    ['app',Buffer.from(code)],
     ['height',height],
-    // The last, small landmarks packet lets the browser upload the
-    // material mask and city buffers while the response finishes.
+    ['app',Buffer.from(code)],
+    // Put landmarks at the end of the HTML. The renderer can prepare
+    // the terrain and street buffers while this last section arrives.
     ['city',planar.subarray(8,8+scenery.readUInt32LE(0))],
     ['surface',mask('ground-v1.webp')],
     ['sites',planar.subarray(8+scenery.readUInt32LE(0))]
   ].map(([name,data])=>{
-    // WebP is already compressed. Keep its original base64 intact so the
-    // terrain can go to the image decoder without creating a blob URL.
+    // WebP is already compressed. Store the original, unmodified bytes.
     const raw=name==='surface';
     const compressed=raw?data:zlib.zstdCompressSync(data,{params:{[zlib.constants.ZSTD_c_compressionLevel]:19}});
     if(!raw)assert.deepEqual(Buffer.from(decoder.decompress(compressed)),data,'Invalid embedded '+name);
     return {name,compressed,bytes:data.length,crc:zlib.crc32(compressed)};
   });
-  const total=items.reduce((n,part)=>n+part.compressed.length,0);
-  const step=24*1024;
-  let done=0;
+  // The decoder verifies and uses each section while the rest arrives.
+  const crypto=require('node:crypto');
+  const groups=Object.entries({map:['app','city','surface'],land:['layout','height','sites']}).map(([name,keys])=>{
+    const members=items.filter(item=>keys.includes(item.name));
+    assert.equal(members.length,keys.length);
+    const data=Buffer.concat(members.map(({compressed})=>compressed));
+    const hash=crypto.createHash('sha256').update(data).digest();
+    const file='wl-'+name+'-'+hash.toString('hex').slice(0,16)+'.bin';
+    fs.writeFileSync('mobile/'+file,data);
+    return [file,members.map(({name,compressed,bytes,crc})=>[
+      name,compressed.length,bytes,crypto.createHash('sha256').update(compressed).digest('base64'),crc
+    ])];
+  });
+  // Only pin files already available at this exact revision.
+  const pinned='wl-map-1621b1ff1004745b.bin|wl-land-8a87cd1191292ca5.bin';
+  const revision=groups.map(item=>item[0]).join('|')===pinned?'cc62c2982c995110bc51bf6330754479afe838cf':'';
+  const early='<script id="wl-early-map">';
+  if(!html.includes(early)){
+    const at='<script id="wl-map-assets">';
+    assert(html.includes(at));
+    html=html.replace(at,early+'</script>\n'+at);
+  }
+  await inlineScript('wl-early-map',read('mobile/early.js')
+    .replace('__WL_REVISION__',revision).replace('__WL_FILE__',groups[0][0]));
+  const relay=read('mobile/delivery.js').replace('__WL_REVISION__',revision);
+  const boot=read('mobile/boot.js')
+    .replace('/* WL_DELIVERY */',()=>relay)
+    .replace('__WL_GROUPS__',JSON.stringify(groups));
+  await inlineScript('wl-map-assets',boot);
   for(const {name,compressed,bytes,crc} of items){
-    for(let i=0;i<compressed.length;i+=step){
-      const piece=compressed.subarray(i,i+step);
-      const last=i+piece.length===compressed.length;
-      done+=piece.length;
-      const progress=Math.round(8+68*done/total);
-      stream+='<script type="application/octet-stream">'+piece.toString('base64')+'</script>\n';
-      stream+=js('window.wlReceive?.("'+name+'",'+progress+(last?','+bytes+','+crc:'')+');');
+    if(name==='layout'||name==='height'||name==='sites'){
+      stream+=js('window.wlInline?.("'+name+'","'+compressed.toString('base64')+'",'+bytes+','+crc+');');
     }
   }
   stream+=js('window.wlEndTransfer?.();');

@@ -1,0 +1,111 @@
+// node mobile/verify-delivery.cjs with playwright-core and a Chromium channel.
+// Use the built page, real stream, real renderer and a blocked main response.
+// Intercept every request locally, including the two optional HTTPS hosts.
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright-core');
+const source=fs.readFileSync(path.join(__dirname,'..','checkin.html'),'utf8');
+const url='https://lxy060807.github.io/portfolio/westlake-3d/checkin.html?nearby=1&v=origin-search';
+const main=new URL(url).hostname;
+const hosts=[main,'gcore.jsdelivr.net','testingcf.jsdelivr.net'];
+const marker='<script>\nwindow.wlInline?.("layout"';
+const normal=source.replace(/\r/g,'');
+const first=normal.indexOf('<script id="wl-map-assets"');
+assert(first>0&&normal.indexOf(marker)>first);
+const held=normal.slice(0,first)+'<script src="./slow-head.js"></script>'+
+  normal.slice(first).replace(marker,'<script src="./slow-base.js"></script>'+marker);
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function check(browser,mode,qq){
+  const agent=qq?'MQQBrowser/14.3 QQ/9.0':'MicroMessenger/8.0.54 NetType/4G';
+  const context=await browser.newContext({isMobile:true,hasTouch:true,deviceScaleFactor:3,
+    viewport:qq?{width:360,height:767}:{width:390,height:844},serviceWorkers:'block',
+    userAgent:'Mozilla/5.0 (Linux; Android 13; wv) AppleWebKit/537.36 Chrome/121.0.6167.101 Mobile Safari/537.36 '+agent});
+  let release;
+  const barrier=new Promise(resolve=>{release=resolve});
+  const calls={map:[],land:[]},errors=[];
+  const slow=mode.startsWith('held-');
+  const delayed=['slow-start','no-digest','save-data'].includes(mode);
+  try{
+    await context.addInitScript(({noStream,mode})=>{
+      Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',downlink:1.5,saveData:mode==='save-data'}});
+      if(mode==='no-digest')Object.defineProperty(window.crypto,'subtle',{value:null});
+      if(noStream)Object.defineProperty(Response.prototype,'body',{get:()=>null});
+      const append=Node.prototype.appendChild;
+      window.starts=0;
+      Node.prototype.appendChild=function(child){
+        if(child.tagName==='SCRIPT'&&child.textContent.includes('window.wlModuleStarted='))window.starts++;
+        return append.call(this,child);
+      };
+      function tick(){
+        const loader=document.getElementById('loader');
+        if(loader && (loader.hidden||loader.inert) && !window.__ready)window.exposed=true;
+        if(!loader?.hidden)requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    },{noStream:mode==='no-stream',mode});
+    await context.route('**/*',async route=>{
+      const req=route.request(),u=new URL(req.url());
+      if(req.isNavigationRequest()&&u.pathname.endsWith('/checkin.html')){
+        if(delayed)await sleep(410);
+        return route.fulfill({contentType:'text/html;charset=utf-8',body:slow?held:normal});
+      }
+      if(u.pathname.endsWith('/slow-head.js')||u.pathname.endsWith('/slow-base.js')){
+        if(u.pathname.endsWith('/slow-head.js'))await sleep(520);
+        else await barrier;
+        return route.fulfill({contentType:'text/javascript',body:'void 0'}).catch(()=>{});
+      }
+      const file=u.pathname.split('/').pop();
+      const kind=/^wl-(map|land)-[a-f0-9]{16}\.bin$/.exec(file)?.[1];
+      if(!kind||!hosts.includes(u.hostname))return route.abort();
+      if(u.search||u.protocol!=='https:'||req.headers().cookie||req.headers().referer)errors.push('Request metadata leak');
+      const initial=!calls[kind].length;
+      calls[kind].push(u.hostname);
+      if(mode==='held-no-mirror'&&u.hostname!==main){
+        if(calls.land.length===2)release();
+        return route.abort();
+      }
+      if(initial&&mode==='timeout'&&kind==='map')await sleep(3950);
+      let body=fs.readFileSync(path.join(__dirname,file));
+      if(initial&&mode==='held-tamper'){
+        if(kind==='map')body[18]^=255;
+        else body=body.subarray(0,body.length-20);
+      }
+      if(initial&&mode==='last-cut')body=body.subarray(0,-120);
+      return route.fulfill({body,contentType:'application/octet-stream',
+        headers:{'Access-Control-Allow-Origin':'*'}}).catch(()=>{});
+    });
+    const p=await context.newPage();
+    p.on('pageerror',e=>errors.push(e.message));
+    await p.goto(url,{waitUntil:'commit'});
+    await p.waitForFunction(()=>window.__ready&&document.querySelector('#loader')?.hidden,null,{timeout:12500});
+    const m=await p.evaluate(()=>{
+      const s=window.__stats,d=window.__sceneDiagnostics();
+      return {ms:Math.round(performance.now()),state:document.readyState,view:document.body.dataset.atlasView,
+        early:!!window.exposed,buildings:s.buildings,trees:s.groveCrowns,roads:s.roads,sites:s.sites,
+        horizon:d.horizon.visible,streaming:d.performance.streaming,frame:d.performance.renderFrame};
+    });
+    if(slow&&mode!=='held-no-mirror')assert.equal(m.state,'loading');
+    assert.equal(m.view,'map');assert(!m.early&&m.horizon&&!m.streaming&&m.frame>=2);
+    assert(m.buildings>=19781&&m.trees>=36175&&m.roads>=8456&&m.sites>=34);
+    assert(m.ms<10000,'Slow recovery: '+JSON.stringify(m));
+    assert.equal(calls.map[0]===main,!slow&&mode!=='slow-start');
+    assert.equal(calls.map.length,mode==='held-no-mirror'?3:['held-tamper','timeout','last-cut'].includes(mode)?2:1);
+    if(mode==='held-no-mirror'){
+      assert.deepEqual(calls.land.slice(0,2),hosts.slice(1).reverse());
+      if(calls.land.length>2)assert.deepEqual(calls.land.slice(2),[main]);
+    }else assert.equal(calls.land.length,slow?(mode==='held-ok'?1:2):0);
+    release();
+    await p.waitForLoadState('domcontentloaded');
+    assert.equal(await p.evaluate(()=>window.starts),1,'The primary response launched the app again');
+    assert.deepEqual(errors,[]);
+    console.log(mode,m.ms+'ms',...Object.values(calls).map(a=>a.length));
+  }finally{release();await context.close()}
+}
+(async()=>{
+  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL,args:['--enable-unsafe-swiftshader']});
+  try{
+    for(const [i,mode] of ['normal','held-ok','held-tamper','no-stream','held-no-mirror','last-cut','timeout','slow-start','no-digest','save-data'].entries())
+      await check(browser,mode,i%2===1);
+  }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

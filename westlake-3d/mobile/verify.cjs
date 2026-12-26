@@ -120,18 +120,25 @@ async function verify(browser, width, height, mbps, fault) {
         downloadThroughput: mbps * 125000, uploadThroughput: 500000});
     }
     if (fault) {
-      // Interrupt either the entire stream or just its final landmarks.
+      // Interrupt either the entire stream or just its final texture.
       // Block the first recovery response too. A late cut must keep the
       // valid script, styles, terrain and buildings already in memory.
-      await p.route('**/checkin.html*', async route => {
-        const html = await (await route.fetch()).text();
-        const end = fault === 'sites'
-          ? html.lastIndexOf('<script type="application/octet-stream">') + 128
-          : html.indexOf('<!-- wl-stream -->');
-        assert(end > 128);
-        if (fault === 'sites') assert(html.slice(end).includes('wlReceive?.("sites"'));
-        await route.fulfill({contentType:'text/html;charset=utf-8', body:html.slice(0,end)});
-      }, {times:1});
+      if(fault!=='surface'){
+        await p.route('**/checkin.html*',async route=>{
+          const html=await (await route.fetch()).text();
+          const end=html.indexOf('<!-- wl-stream -->');
+          assert(end>128);
+          await route.fulfill({contentType:'text/html;charset=utf-8',body:html.slice(0,end)});
+        },{times:1});
+      }
+      await p.route('**/wl-map-*.bin',async route=>{
+        if(fault!=='surface')return route.abort();
+        const response=await route.fetch();
+        const bytes=await response.body();
+        assert(bytes.length>500000);
+        await route.fulfill({body:bytes.subarray(0,-128),contentType:'application/octet-stream',
+          headers:{'access-control-allow-origin':'*'}});
+      });
       await p.route('**/app-mobile-*.js*', r => r.fulfill({status:503, contentType:'text/javascript', body:''}), {times:1});
       await p.route('**/checkin-layout-*.css*', r => r.fulfill({contentType:'text/css', body:'body{}'}), {times:1});
       await p.route('**/mobile/scenery-*.bin', r => r.fulfill({body:Buffer.alloc(64)}), {times:1});
@@ -143,8 +150,8 @@ async function verify(browser, width, height, mbps, fault) {
     assert(!result.failure, result.failure);
     const s = result.scene;
     if (fault) {
-      const files = fault === 'sites' ? ['scenery-v3.bin'] : ['app-mobile-v3.js','checkin-layout-v1.css','scenery-v3.bin'];
-      assert.deepEqual(extra.sort(), files.flatMap(v => [v,v]));
+      const files = fault === 'surface' ? ['ground-v1.webp'] : ['app-mobile-v3.js','checkin-layout-v1.css','scenery-v3.bin'];
+      assert.deepEqual(extra.sort(), fault==='surface'?files:files.flatMap(v => [v,v]));
     } else assert.deepEqual(extra, [], 'Unexpected recovery request');
     assert(result.visible && result.center && !result.moved, 'Invisible 3D map or shifted loading view');
     console.log(width, height, mbps ? mbps + ' Mbps, 4x CPU' : fault ? 'interrupted assets' : 'landscape', result.ms + ' ms');
@@ -193,7 +200,7 @@ async function verify(browser, width, height, mbps, fault) {
       await verify(browser, 360, 767, 1);
     }
     await verify(browser, 320, 568, 0, true);
-    await verify(browser, 375, 812, 0, 'sites');
+    await verify(browser, 375, 812, 0, 'surface');
     await verify(browser, 568, 320);
     await verify(browser, 667, 320);
     await verify(browser, 844, 390);
