@@ -413,7 +413,13 @@
     border-color: #e7f3d2; background: var(--lake-pin-deep);
   }
   #wl-atlas body.westlake-v3 #stage .westlake-pin-cluster::before {
-    background: linear-gradient(155deg, var(--lake-pin-hi), var(--lake-pin-deep)) !important;
+    background: radial-gradient(circle at 34% 26%, var(--lake-pin-hi), var(--lake-pin-deep)) !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #lightscape-destination-marker {
+    background: radial-gradient(circle at 34% 26%, var(--lake-pin-hi), var(--lake-pin-deep)) !important;
+  }
+  #wl-atlas body.westlake-v3 #stage .lightscape-explore-pin::before {
+    background: radial-gradient(circle at 34% 26%, var(--lake-pin-hi), var(--lake-pin-deep)) !important;
   }
   /* Navigation sits in the paper margin and keeps its active ink rubbing. */
   #wl-atlas body.westlake-v3.atlas-checkin > header #westlake-nav {
@@ -612,21 +618,47 @@
     height: clamp(110px,17vh,168px) !important;
     height: clamp(110px,calc(46svh - 179px),143px) !important;
     min-height: 110px !important; max-height:none !important; margin: 10px 0 0;
-    border-radius: 15px !important; outline-offset: -3px;
-    background:#284c47 !important; box-shadow: 0 2px 4px #10251918 !important;
+    border-radius: 16px !important; outline-offset: -3px;
+    background:#284c47 !important;
+    box-shadow: 0 6px 18px rgba(12, 34, 30, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.24) !important;
   }
   #wl-atlas body.westlake-v3 #stage #westlake-feature > img {width:100% !important; height:100% !important; object-fit:cover;}
   #wl-atlas body.westlake-v3 #stage #westlake-feature > span {
-    background: linear-gradient(180deg,#0d24191a,transparent 25%,#0b221c29 44%,#071e1cd9 100%) !important;
+    background: linear-gradient(180deg, rgba(8, 24, 22, 0.14) 0%, rgba(8, 24, 22, 0.04) 30%, rgba(8, 24, 22, 0.44) 62%, rgba(5, 20, 20, 0.88) 100%) !important;
   }
   #wl-atlas body.westlake-v3 #stage #westlake-feature > span strong {
     font: 700 20px/1.35 var(--lake-type) !important; letter-spacing: .05em;
-    color: #fffdf3 !important; text-shadow: 0 1px 4px #03141360;
+    color: #fffdf3 !important; text-shadow: 0 2px 8px rgba(3, 16, 16, 0.56);
   }
   #wl-atlas body.westlake-v3 #stage #westlake-feature > span small {
-    font-weight: 550 !important; font-size: 11px !important; color: #fffbef !important;
-    background: #164d43f2 !important; border: 1px solid #f9ffe62e;
-    letter-spacing:.05em; border-radius:7px 7px 7px 2px !important;
+    font-weight: 620 !important; font-size: 11px !important; color: #fffdf5 !important;
+    background: linear-gradient(135deg, var(--lake-pin-hi), var(--lake-pin-deep)) !important;
+    border: 1px solid rgba(255, 253, 240, 0.34);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
+    letter-spacing:.05em; border-radius:8px 8px 8px 2px !important;
+  }
+  #wl-atlas body.westlake-v3[data-ui-theme="dark"] #stage #westlake-feature > span small {
+    background: rgba(14, 30, 34, 0.84) !important;
+    color: #f6dfaa !important;
+    border-color: rgba(236, 208, 140, 0.36);
+  }
+  #wl-atlas body.westlake-v3 #stage #lightscape-dock #westlake-spot-window strong {
+    font-family: var(--lake-type) !important;
+    letter-spacing: 0.04em;
+  }
+  #wl-atlas body.westlake-v3 #stage #lightscape-dock #lightscape-photo figcaption {
+    background: var(--lake-wash) !important;
+    border: 1px solid var(--lake-rule) !important;
+    border-radius: 12px !important;
+    padding: 8px 10px !important;
+    margin-top: 6px !important;
+    color: var(--lake-ink) !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #lightscape-dock #lightscape-photo figcaption .gallery-evidence-source a {
+    color: var(--lake-accent) !important;
+    text-decoration: none !important;
+    border-bottom: 1px dashed var(--lake-rule) !important;
+    min-height: 22px !important;
   }
 
   #wl-atlas body.westlake-v3 #stage #lightscape-dock #westlake-mood-chips {
