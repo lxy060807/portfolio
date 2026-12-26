@@ -1,34 +1,35 @@
-/* West Lake Multi-Weather & Multi-Season Contrast Module (v44)
- * Deferred load after window.__ready — 0 bytes on initial 3D cold-start.
+/* West Lake Multi-Weather & Multi-Season Contrast Module (v45)
+ * Deferred load via afterEntry() — 0 bytes on initial 3D cold-start.
  * Powers:
- *   1. Nearby Contrast Entry Pill + Hero/List multi-weather contrast micro-badges
- *   2. Spot Detail inline Moment Pills + 60fps Split-Curtain drag comparator
- *   3. Full「西湖同机位 · 四季气象反差」Showcase Dialog with live 3D scene sync
+ *   1. Nearby Dual-Action Bar: 34-Landmark Contrast Wall + Live「双图预览」Split-Preview Mode
+ *   2. Spot Detail Inline Moment Pills + 60fps Split-Curtain Drag Comparator
+ *   3. Spot Detail「同机位 · 四季气象对比矩阵」(2x2 visual lighting/atmosphere guide cards)
+ *   4. Full「西湖同机位 · 四季气象反差墙」Showcase Dialog with live 3D map weather/season sync
  */
 (() => {
   if (window.__wlContrastLoaded) return;
   window.__wlContrastLoaded = true;
 
   const SEASON_META = {
-    spring: { icon: '🌸', short: '春', label: '春日' },
-    summer: { icon: '🌿', short: '夏', label: '盛夏' },
-    autumn: { icon: '🍁', short: '秋', label: '深秋' },
-    winter: { icon: '❄', short: '冬', label: '寒冬' }
+    spring: { icon: '🌸', short: '春', label: '春日', tip: '春日花信 · 嫩绿繁花明媚通透' },
+    summer: { icon: '🌿', short: '夏', label: '盛夏', tip: '盛夏浓荫 · 碧水翠荷层次饱满' },
+    autumn: { icon: '🍁', short: '秋', label: '深秋', tip: '深秋暖阳 · 红枫金叶质感温润' },
+    winter: { icon: '❄', short: '冬', label: '寒冬', tip: '寒冬疏影 · 清冷留白极具宋韵' }
   };
   const MOOD_META = {
-    snow: { icon: '❄', short: '雪', label: '雪景' },
-    fog: { icon: '🌫', short: '雾', label: '晨雾' },
-    sunset: { icon: '🌅', short: '霞', label: '日落' },
-    night: { icon: '🌙', short: '夜', label: '夜色' }
+    snow: { icon: '❄', short: '雪', label: '雪景', tip: '雪后初霁 · 素白水墨极简大片' },
+    fog: { icon: '🌫', short: '雾', label: '晨雾', tip: '清晨薄雾 · 青灰烟雨仙气留白' },
+    sunset: { icon: '🌅', short: '霞', label: '日落', tip: '日落前20分 · 暖金余晖逆光剪影' },
+    night: { icon: '🌙', short: '夜', label: '夜色', tip: '蓝调入夜 · 飞檐灯火倒映流金' }
   };
   const TIME_META = {
-    dawn: { icon: '🌫', short: '晨', label: '清晨' },
-    sunset: { icon: '🌅', short: '霞', label: '日落' },
-    night: { icon: '🌙', short: '夜', label: '夜色' },
-    day: { icon: '☀', short: '晴', label: '日间' }
+    dawn: { icon: '🌫', short: '晨', label: '清晨', tip: '清晨柔光 · 游人稀少水面如镜' },
+    sunset: { icon: '🌅', short: '霞', label: '日落', tip: '黄金暮色 · 逆光拉丝湖面鎏金' },
+    night: { icon: '🌙', short: '夜', label: '夜色', tip: '夜色蓝调 · 暖光建筑点亮湖岸' },
+    day: { icon: '☀', short: '晴', label: '日间', tip: '晴日顺光 · 视野开阔色彩明朗' }
   };
 
-  // Curated flagship real-West-Lake contrast stories (photos resolved dynamically from live engine)
+  // 20 Curated flagship real-West-Lake contrast stories (photos resolved dynamically from live engine)
   const CURATED_STORIES = [
     {
       id: 'broken-bridge',
@@ -157,6 +158,38 @@
       story: '春日蓝花水岸轻盈明媚，盛夏浓荫古木将石拱桥裹入清凉绿穹。',
       preferredLeft: ['xixi-spring'],
       preferredRight: ['xixi-summer-bridge']
+    },
+    {
+      id: 'huagang-fish-pool',
+      badge: '水墨晨雾 ⇄ 晴秋红枫',
+      categories: ['fog', 'season'],
+      story: '冬晨薄雾里的花港池桥静如淡墨长卷，晴秋红鱼碧水则满园明艳。',
+      preferredLeft: ['huagang-mist-bridge'],
+      preferredRight: []
+    },
+    {
+      id: 'yudai-bridge',
+      badge: '烟雨曲院 ⇄ 夏荷晴虹',
+      categories: ['fog', 'season'],
+      story: '细雨迷蒙中石桥如虹卧于西里湖，盛夏晴光下碧荷映桥清新通透。',
+      preferredLeft: [],
+      preferredRight: []
+    },
+    {
+      id: 'fanghe-pavilion',
+      badge: '雪梅孤山 ⇄ 晴岸翠色',
+      categories: ['snow', 'season'],
+      story: '冬雪初霁的放鹤亭古意清绝，晴日绿荫绕亭尽显孤山雅韵。',
+      preferredLeft: [],
+      preferredRight: []
+    },
+    {
+      id: 'wuguitan',
+      badge: '烟波秘境 ⇄ 彩林倒影',
+      categories: ['fog', 'season'],
+      story: '西湖深处的静水秘境：晨雾似宣纸晕开，晴秋彩林与廊桥倒映如画。',
+      preferredLeft: [],
+      preferredRight: []
     }
   ];
 
@@ -168,15 +201,19 @@
     const time = photo.timeSlot || 'day';
     let icon = '☀';
     let short = '晴';
+    let tip = TIME_META.day.tip;
     if (mood && MOOD_META[mood]) {
       icon = MOOD_META[mood].icon;
       short = MOOD_META[mood].short;
+      tip = MOOD_META[mood].tip;
     } else if (time !== 'day' && TIME_META[time]) {
       icon = TIME_META[time].icon;
       short = TIME_META[time].short;
+      tip = TIME_META[time].tip;
     } else if (season && SEASON_META[season]) {
       icon = SEASON_META[season].icon;
       short = SEASON_META[season].short;
+      tip = SEASON_META[season].tip;
     }
     const cleanTag = photo.contextTag && !/^日间实拍$|^实拍$/.test(photo.contextTag) ? photo.contextTag : '';
     const label = cleanTag
@@ -184,7 +221,7 @@
       || (mood && MOOD_META[mood]?.label)
       || (time !== 'day' && TIME_META[time]?.label)
       || (photo.year ? `${photo.year}实景` : '晴日实景');
-    return { icon, short, label, mood, season, time };
+    return { icon, short, label, mood, season, time, tip };
   }
 
   function contrastScore(a, b) {
@@ -228,7 +265,7 @@
 
   function pickStarkestPair(photos, preferredLeft, preferredRight) {
     if (!photos || photos.length < 2) return [0, 0];
-    if (preferredLeft && preferredRight) {
+    if (preferredLeft?.length && preferredRight?.length) {
       const li = photos.findIndex(p => preferredLeft.includes(p.key));
       const ri = photos.findIndex((p, i) => i !== li && preferredRight.includes(p.key));
       if (li >= 0 && ri >= 0) return [li, ri];
@@ -243,10 +280,24 @@
         }
       }
     }
-    // Order cooler/earlier/snow/fog on left, warmer/summer/sunset/night on right for visual rhythm
     const [a, b] = best;
     const rankLeft = p => (p.moodTag === 'snow' || p.seasonTag === 'winter' ? 0 : p.moodTag === 'fog' || p.timeSlot === 'dawn' ? 1 : p.seasonTag === 'spring' ? 2 : 3);
     return rankLeft(photos[a]) <= rankLeft(photos[b]) ? [a, b] : [b, a];
+  }
+
+  function pickBestPartner(photos, baseIndex = 0) {
+    if (!photos || photos.length < 2) return -1;
+    const base = photos[baseIndex];
+    let bestIdx = baseIndex === 0 ? 1 : 0, bestScore = -1;
+    for (let i = 0; i < photos.length; i++) {
+      if (i === baseIndex) continue;
+      const sc = contrastScore(base, photos[i]);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
   }
 
   function summarizeSpotContrast(photos) {
@@ -269,6 +320,23 @@
       iconText: icons.slice(0, 4).join(' '),
       shortText: shorts.slice(0, 4).join('·')
     };
+  }
+
+  // Pick up to 4 most-distinct weather/season photos for the Spot Matrix
+  function pickDistinctMatrixPhotos(photos, maxCount = 4) {
+    if (!photos || photos.length < 2) return [];
+    const out = [];
+    const usedSigs = new Set();
+    for (let i = 0; i < photos.length; i++) {
+      const p = photos[i];
+      const b = photoBadge(p);
+      const sig = `${b.mood}|${b.season}|${b.time}`;
+      if (usedSigs.has(sig)) continue;
+      usedSigs.add(sig);
+      out.push({ photo: p, index: i, badge: b });
+      if (out.length >= maxCount) break;
+    }
+    return out.length >= 2 ? out : [];
   }
 
   // ===== Reusable 60fps Split-Curtain Widget =====
@@ -338,10 +406,7 @@
     }
 
     function stopDemo() {
-      if (animId) {
-        cancelAnimationFrame(animId);
-        animId = 0;
-      }
+      if (animId) { cancelAnimationFrame(animId); animId = 0; }
     }
 
     root.addEventListener('pointerdown', e => {
@@ -369,14 +434,8 @@
       else if (e.key === 'ArrowRight') { e.preventDefault(); setSplit(pct + 6); }
     });
 
-    leftTag.addEventListener('click', e => {
-      e.stopPropagation();
-      options.onCycleLeft?.();
-    });
-    rightTag.addEventListener('click', e => {
-      e.stopPropagation();
-      options.onCycleRight?.();
-    });
+    leftTag.addEventListener('click', e => { e.stopPropagation(); options.onCycleLeft?.(); });
+    rightTag.addEventListener('click', e => { e.stopPropagation(); options.onCycleRight?.(); });
 
     function setPhotos(leftPhoto, rightPhoto, canCycle) {
       if (!leftPhoto || !rightPhoto) return;
@@ -407,10 +466,9 @@
         return;
       }
       const start = performance.now();
-      const duration = 920;
+      const duration = 900;
       function frame(now) {
         const t = Math.min(1, (now - start) / duration);
-        // Smooth gentle sway 50 -> 36 -> 64 -> 50
         const sway = Math.sin(t * Math.PI * 2) * (1 - t * 0.45) * 16;
         setSplit(50 - sway);
         if (t < 1) animId = requestAnimationFrame(frame);
@@ -422,15 +480,35 @@
     return { root, setPhotos, setSplit, playIntroSweep, stopDemo };
   }
 
-  // ===== 1. Nearby Entry Pill & Card Contrast Badges =====
+  // ===== 1. Nearby Dual-Action Bar & Live Split-Preview Mode =====
+  let barWrap = null;
   let entryBtn = null;
+  let splitToggleBtn = null;
+  let splitPreviewMode = false;
   const compactQuery = matchMedia('(max-width: 959px)');
-  function ensureNearbyEntry() {
+
+  function dynamicEntryLabel() {
+    const ctx = getBridge()?.getContext?.() || {};
+    const mood = ctx.mood || 'auto';
+    if (mood === 'snow') return '雪景 ⇄ 夏荷/夜色对比';
+    if (mood === 'fog') return '晨雾 ⇄ 日落/晴秋对比';
+    if (mood === 'sunset') return '日落 ⇄ 雪景/晨雾对比';
+    if (mood === 'night') return '夜色 ⇄ 白昼/雪景对比';
+    return '同机位四季 · 气象反差';
+  }
+
+  let cachedShowcaseCount = 0;
+  function ensureNearbyBar() {
     const explore = document.getElementById('lightscape-explore');
     const feature = document.getElementById('westlake-feature');
     const moods = document.getElementById('westlake-mood-chips');
-    if (!explore || !feature) return;
-    if (!entryBtn) {
+    if (!explore || !feature || feature.hidden) return;
+
+    if (!barWrap) {
+      barWrap = document.createElement('div');
+      barWrap.id = 'wl-contrast-bar';
+      barWrap.className = 'wl-contrast-bar';
+
       entryBtn = document.createElement('button');
       entryBtn.type = 'button';
       entryBtn.id = 'wl-contrast-entry';
@@ -439,47 +517,98 @@
       entryBtn.setAttribute('aria-controls', 'wl-contrast-showcase');
       entryBtn.innerHTML = `
         <span class="wl-contrast-entry-left">
-          <span class="wl-contrast-seal">⇄ 景候反差</span>
-          <span class="wl-contrast-entry-copy">同机位四季 · 雪/雾/霞/夜拉幕对比</span>
+          <span class="wl-contrast-seal">⇄ 反差墙</span>
+          <span class="wl-contrast-entry-copy"></span>
         </span>
         <span class="wl-contrast-entry-meta"></span>
       `;
       entryBtn.addEventListener('click', () => openShowcaseDialog());
-      if (compactQuery.addEventListener) compactQuery.addEventListener('change', ensureNearbyEntry);
+
+      splitToggleBtn = document.createElement('button');
+      splitToggleBtn.type = 'button';
+      splitToggleBtn.id = 'wl-split-preview-toggle';
+      splitToggleBtn.className = 'wl-split-toggle';
+      splitToggleBtn.setAttribute('aria-pressed', 'false');
+      splitToggleBtn.textContent = '◧ 双图预览';
+      splitToggleBtn.title = '在附近列表中直接双图并排对比当季与反差季候实拍';
+      splitToggleBtn.addEventListener('click', () => {
+        splitPreviewMode = !splitPreviewMode;
+        splitToggleBtn.setAttribute('aria-pressed', String(splitPreviewMode));
+        document.body.dataset.wlSplitPreview = splitPreviewMode ? 'on' : 'off';
+        decorateNearbyCards();
+        if (compactQuery.matches) {
+          const sc = document.getElementById('checkin-results-scroll');
+          if (sc && sc.scrollTop > 0) sc.scrollTop = 0;
+        }
+      });
+
+      barWrap.append(entryBtn, splitToggleBtn);
+      if (compactQuery.addEventListener) compactQuery.addEventListener('change', ensureNearbyBar);
     }
-    const items = resolveShowcaseItems();
+
+    if (!cachedShowcaseCount) {
+      const items = resolveShowcaseItems();
+      if (items.length) cachedShowcaseCount = items.length;
+    }
+    const copy = entryBtn.querySelector('.wl-contrast-entry-copy');
+    if (copy) copy.textContent = dynamicEntryLabel();
     const meta = entryBtn.querySelector('.wl-contrast-entry-meta');
-    if (meta) meta.textContent = `${items.length || 16}处 →`;
+    if (meta) meta.textContent = `${cachedShowcaseCount || 34}处 →`;
 
     if (compactQuery.matches && moods && moods.parentElement) {
-      if (moods.nextElementSibling !== entryBtn) {
-        moods.insertAdjacentElement('afterend', entryBtn);
+      if (moods.nextElementSibling !== barWrap) {
+        moods.insertAdjacentElement('afterend', barWrap);
       }
-    } else if (entryBtn.parentElement !== feature.parentElement || entryBtn.nextElementSibling !== feature) {
-      feature.insertAdjacentElement('beforebegin', entryBtn);
+    } else if (barWrap.parentElement !== feature.parentElement || barWrap.nextElementSibling !== feature) {
+      feature.insertAdjacentElement('beforebegin', barWrap);
     }
   }
 
   function decorateNearbyCards() {
     const bridge = getBridge();
-    if (!bridge) return;
-    ensureNearbyEntry();
-
-    // Decorate #westlake-feature hero card (use <em>, NOT <span>, so #westlake-feature > span layout rules never touch it!)
     const feature = document.getElementById('westlake-feature');
-    if (feature && !feature.hidden && feature.dataset.spot) {
+    if (!bridge || !feature || feature.hidden) return;
+    ensureNearbyBar();
+
+    // Decorate #westlake-feature hero card (use <em> and <i>, NEVER <span>!)
+    if (feature.dataset.spot) {
       const info = bridge.getSpotInfo(feature.dataset.spot);
-      const summary = summarizeSpotContrast(info?.photos);
-      let badge = feature.querySelector('.wl-hero-contrast-badge');
+      const photos = info?.photos || [];
+      const summary = summarizeSpotContrast(photos);
+      let badge = feature.querySelector('em.wl-hero-contrast-badge');
+      let splitLayer = feature.querySelector('i.wl-hero-split-layer');
+
       if (summary) {
         if (!badge) {
           badge = document.createElement('em');
           badge.className = 'wl-hero-contrast-badge';
           feature.append(badge);
         }
-        badge.textContent = `⇄ ${summary.count}景候 · ${summary.iconText}`;
+        const partnerIdx = pickBestPartner(photos, 0);
+        const curBadge = photoBadge(photos[0]);
+        const altBadge = partnerIdx > 0 ? photoBadge(photos[partnerIdx]) : null;
+
+        if (splitPreviewMode && altBadge) {
+          badge.textContent = `◧ ${curBadge.icon}${curBadge.short} ⇄ ${altBadge.icon}${altBadge.short}`;
+          if (!splitLayer) {
+            splitLayer = document.createElement('i');
+            splitLayer.className = 'wl-hero-split-layer';
+            splitLayer.setAttribute('aria-hidden', 'true');
+            feature.prepend(splitLayer);
+          }
+          const leftSrc = photos[0].src || photos[0].thumb;
+          const rightSrc = photos[partnerIdx].src || photos[partnerIdx].thumb;
+          splitLayer.innerHTML = `<img src="${leftSrc}" alt="" decoding="async" style="object-position:${photos[0].position || 'center'}"><img src="${rightSrc}" alt="" decoding="async" style="object-position:${photos[partnerIdx].position || 'center'}">`;
+          feature.setAttribute('data-wl-split-hero', '1');
+        } else {
+          badge.textContent = `⇄ ${summary.count}景候 · ${summary.iconText}`;
+          splitLayer?.remove();
+          feature.removeAttribute('data-wl-split-hero');
+        }
       } else {
         badge?.remove();
+        splitLayer?.remove();
+        feature.removeAttribute('data-wl-split-hero');
       }
     }
 
@@ -491,23 +620,51 @@
       if (!copy) continue;
       const oldTag = copy.querySelector('.wl-opt-contrast-tag');
       const info = bridge.getSpotInfo(btn.dataset.exploreId);
-      const summary = summarizeSpotContrast(info?.photos);
+      const photos = info?.photos || [];
+      const summary = summarizeSpotContrast(photos);
+
+      const singleThumb = btn.querySelector(':scope > img.checkin-result-thumb');
+      const splitThumb = btn.querySelector(':scope > .wl-opt-split-wrap');
+
       if (summary) {
+        const partnerIdx = pickBestPartner(photos, 0);
+        const curB = photoBadge(photos[0]);
+        const altB = partnerIdx > 0 ? photoBadge(photos[partnerIdx]) : null;
+
         const tag = oldTag || document.createElement('span');
         tag.className = 'wl-opt-contrast-tag';
-        tag.textContent = `⇄ ${summary.count}景候 · ${summary.shortText}`;
+        tag.textContent = splitPreviewMode && altB
+          ? `◧ ${curB.icon}${curB.label} ⇄ ${altB.icon}${altB.label}`
+          : `⇄ ${summary.count}景候 · ${summary.shortText}`;
         if (!oldTag) copy.append(tag);
+
+        if (splitPreviewMode && altB && singleThumb) {
+          singleThumb.hidden = true;
+          const wrap = splitThumb || document.createElement('span');
+          wrap.className = 'wl-opt-split-wrap';
+          wrap.setAttribute('aria-hidden', 'true');
+          const lSrc = photos[0].thumb || photos[0].src;
+          const rSrc = photos[partnerIdx].thumb || photos[partnerIdx].src;
+          wrap.innerHTML = `<img src="${lSrc}" alt="" loading="lazy" decoding="async" style="object-position:${photos[0].position || 'center'}"><img src="${rSrc}" alt="" loading="lazy" decoding="async" style="object-position:${photos[partnerIdx].position || 'center'}">`;
+          if (!splitThumb) btn.prepend(wrap);
+        } else {
+          if (singleThumb) singleThumb.hidden = false;
+          splitThumb?.remove();
+        }
       } else {
         oldTag?.remove();
+        if (singleThumb) singleThumb.hidden = false;
+        splitThumb?.remove();
       }
     }
   }
 
-  // ===== 2. Spot Detail Inline Moment Pills + Split-Curtain Comparator =====
+  // ===== 2. Spot Detail Inline Moment Pills + Split-Curtain + Season×Weather Matrix =====
   let inlineBar = null;
   let inlineActions = null;
   let inlineCurtainLayer = null;
   let inlineCurtain = null;
+  let spotMatrixEl = null;
   let inlineState = {
     spotId: '',
     photos: [],
@@ -547,15 +704,21 @@
       inlineActions.hidden = true;
       inlineBar.insertAdjacentElement('afterend', inlineActions);
     }
+    if (!spotMatrixEl) {
+      spotMatrixEl = document.createElement('section');
+      spotMatrixEl.id = 'wl-spot-matrix';
+      spotMatrixEl.className = 'wl-spot-matrix';
+      spotMatrixEl.setAttribute('aria-label', '同机位四季与气象实拍对比');
+      spotMatrixEl.hidden = true;
+      figure.append(spotMatrixEl);
+    }
     return { figure, stage };
   }
 
   function cycleInlineSide(side) {
     const n = inlineState.photos.length;
     if (n < 3) {
-      const tmp = inlineState.leftIdx;
-      inlineState.leftIdx = inlineState.rightIdx;
-      inlineState.rightIdx = tmp;
+      [inlineState.leftIdx, inlineState.rightIdx] = [inlineState.rightIdx, inlineState.leftIdx];
     } else if (side === 'left') {
       let next = (inlineState.leftIdx + 1) % n;
       if (next === inlineState.rightIdx) next = (next + 1) % n;
@@ -566,6 +729,17 @@
       inlineState.rightIdx = next;
     }
     renderInlineCurtain();
+    syncMatrixActiveStates();
+  }
+
+  function activateInlineCurtain(leftIdx, rightIdx) {
+    inlineState.comparing = true;
+    inlineState.leftIdx = leftIdx;
+    inlineState.rightIdx = rightIdx;
+    renderInlineCurtain();
+    inlineCurtain.playIntroSweep();
+    syncInlinePillStates();
+    syncMatrixActiveStates();
   }
 
   function renderInlineCurtain() {
@@ -593,6 +767,94 @@
     }
   }
 
+  function renderSpotMatrix() {
+    if (!spotMatrixEl) return;
+    const tiles = pickDistinctMatrixPhotos(inlineState.photos, 4);
+    if (tiles.length < 2) {
+      spotMatrixEl.hidden = true;
+      return;
+    }
+    spotMatrixEl.hidden = false;
+    spotMatrixEl.innerHTML = '';
+
+    const head = document.createElement('div');
+    head.className = 'wl-matrix-head';
+    head.innerHTML = `<span class="wl-matrix-title">同机位 · 季候风貌对照 <span class="wl-matrix-count">${tiles.length}种实拍</span></span>`;
+
+    const cta = document.createElement('button');
+    cta.type = 'button';
+    cta.className = 'wl-matrix-cta';
+    cta.textContent = inlineState.comparing ? '已开启拉幕对比' : '⇄ 对比最反差';
+    cta.addEventListener('click', () => {
+      const curated = CURATED_STORIES.find(c => c.id === inlineState.spotId);
+      const [l, r] = pickStarkestPair(inlineState.photos, curated?.preferredLeft, curated?.preferredRight);
+      activateInlineCurtain(l, r);
+      document.getElementById('lightscape-photo')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    });
+    head.append(cta);
+
+    const grid = document.createElement('div');
+    grid.className = 'wl-matrix-grid';
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', '选择同机位季节或天气实拍');
+
+    for (const { photo, index, badge } of tiles) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wl-matrix-tile';
+      btn.dataset.photoIndex = String(index);
+      const isSelected = inlineState.comparing
+        ? (index === inlineState.leftIdx || index === inlineState.rightIdx)
+        : index === inlineState.activeIndex;
+      btn.setAttribute('aria-pressed', String(isSelected));
+      const yr = photo.year ? ` · ${photo.year}` : '';
+      btn.innerHTML = `
+        <div class="wl-matrix-thumb">
+          <img src="${photo.thumb || photo.src}" alt="" loading="lazy" decoding="async" style="object-position:${photo.position || 'center'}">
+          <span class="wl-matrix-chip">${badge.icon} ${badge.short}${yr}</span>
+        </div>
+        <div class="wl-matrix-copy">
+          <strong>${badge.label}</strong>
+          <small>${badge.tip}</small>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        if (inlineState.comparing) {
+          if (index !== inlineState.leftIdx) {
+            inlineState.rightIdx = index;
+          } else {
+            inlineState.leftIdx = inlineState.rightIdx;
+            inlineState.rightIdx = index;
+          }
+          renderInlineCurtain();
+          syncMatrixActiveStates();
+        } else {
+          inlineState.activeIndex = index;
+          getBridge()?.selectGalleryIndex?.(index);
+          syncInlinePillStates();
+          syncMatrixActiveStates();
+        }
+        document.getElementById('lightscape-photo')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+      });
+      grid.append(btn);
+    }
+
+    spotMatrixEl.append(head, grid);
+  }
+
+  function syncMatrixActiveStates() {
+    if (!spotMatrixEl || spotMatrixEl.hidden) return;
+    for (const tile of spotMatrixEl.querySelectorAll('.wl-matrix-tile')) {
+      const idx = Number(tile.dataset.photoIndex);
+      const on = inlineState.comparing
+        ? (idx === inlineState.leftIdx || idx === inlineState.rightIdx)
+        : idx === inlineState.activeIndex;
+      tile.setAttribute('aria-pressed', String(on));
+    }
+    const cta = spotMatrixEl.querySelector('.wl-matrix-cta');
+    if (cta) cta.textContent = inlineState.comparing ? '已开启拉幕对比' : '⇄ 对比最反差';
+  }
+
   function renderInlineMomentBar() {
     if (!ensureInlineNodes()) return;
     const photos = inlineState.photos;
@@ -600,6 +862,7 @@
       inlineBar.hidden = true;
       inlineCurtainLayer.hidden = true;
       inlineActions.hidden = true;
+      spotMatrixEl.hidden = true;
       inlineState.comparing = false;
       return;
     }
@@ -628,6 +891,7 @@
         getBridge()?.selectGalleryIndex?.(idx);
         renderInlineCurtain();
         syncInlinePillStates();
+        syncMatrixActiveStates();
       });
       rail.append(pill);
     });
@@ -639,22 +903,21 @@
     toggle.setAttribute('aria-pressed', String(inlineState.comparing));
     toggle.textContent = inlineState.comparing ? '退出对比' : '⇄ 拉幕对比';
     toggle.addEventListener('click', () => {
-      inlineState.comparing = !inlineState.comparing;
-      if (inlineState.comparing) {
+      if (!inlineState.comparing) {
         const curated = CURATED_STORIES.find(c => c.id === inlineState.spotId);
         const [l, r] = pickStarkestPair(inlineState.photos, curated?.preferredLeft, curated?.preferredRight);
-        inlineState.leftIdx = l;
-        inlineState.rightIdx = r;
-        renderInlineCurtain();
-        inlineCurtain.playIntroSweep();
+        activateInlineCurtain(l, r);
       } else {
+        inlineState.comparing = false;
         renderInlineCurtain();
+        syncInlinePillStates();
+        syncMatrixActiveStates();
       }
-      syncInlinePillStates();
     });
 
     inlineBar.append(rail, toggle);
     renderInlineCurtain();
+    renderSpotMatrix();
   }
 
   function syncInlinePillStates() {
@@ -730,7 +993,6 @@
       });
     }
 
-    // Also include any other multi-contrast spot dynamically discovered
     for (const extra of bridge.getContrastSpots()) {
       if (seen.has(extra.id) || extra.distinct < 2) continue;
       const summary = summarizeSpotContrast(extra.photos);
@@ -879,7 +1141,6 @@
     const syncBtn = dialogEl.querySelector('#wl-cd-sync-scene');
     syncBtn.textContent = `切换地图为「${lb.icon}${lb.label}」`;
 
-    // Render quick pair-preset buttons when spot has 3+ photos
     const pairsHost = dialogEl.querySelector('#wl-cd-pairs');
     pairsHost.innerHTML = '';
     if (item.photos.length >= 3) {
@@ -912,7 +1173,6 @@
       pairsHost.hidden = true;
     }
 
-    // Highlight active landmark card
     for (const card of dialogEl.querySelectorAll('.wl-cd-card')) {
       const on = card.dataset.spotId === item.id;
       card.setAttribute('aria-pressed', String(on));
@@ -1013,12 +1273,18 @@
       renderInlineMomentBar();
     } else {
       syncInlinePillStates();
+      syncMatrixActiveStates();
     }
   });
 
-  // Expose helper for debugging / direct opening
   window.wlContrast = {
     openShowcase: openShowcaseDialog,
+    toggleSplitPreview: on => {
+      splitPreviewMode = typeof on === 'boolean' ? on : !splitPreviewMode;
+      splitToggleBtn?.setAttribute('aria-pressed', String(splitPreviewMode));
+      document.body.dataset.wlSplitPreview = splitPreviewMode ? 'on' : 'off';
+      decorateNearbyCards();
+    },
     refresh: () => {
       decorateNearbyCards();
       const active = getBridge()?.getActiveSpot?.();
@@ -1026,9 +1292,9 @@
     }
   };
 
-  // Hydrate immediately if Nearby or a Spot is already rendered before deferred script loaded
   function hydrate() {
-    decorateNearbyCards();
+    const feat = document.getElementById('westlake-feature');
+    if (feat && !feat.hidden) decorateNearbyCards();
     const active = getBridge()?.getActiveSpot?.();
     const fig = document.getElementById('lightscape-photo');
     if (active?.photos?.length && fig && !fig.hidden) {
@@ -1036,5 +1302,4 @@
     }
   }
   hydrate();
-  setTimeout(hydrate, 450);
 })();

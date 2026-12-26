@@ -48,8 +48,11 @@ function updateMobile(time) {
   if (!district) return;
   const sunY = kt.rayEnvironment?.direction?.y ?? 0.5;
   const night = kt.mobileNight.value;
-  const dusk = Math.max(0, 1 - Math.abs(sunY - 0.14) / 0.19) * (1 - night * 0.85);
-  const env = {night, dusk, season:document.documentElement.dataset.season,
+  const wm = document.documentElement.dataset.weatherMood || 'auto';
+  const rawDusk = Math.max(0, 1 - Math.abs(sunY - 0.14) / 0.19) * (1 - night * 0.85);
+  const dusk = wm === 'sunset' ? Math.max(rawDusk, 0.9 * (1 - night * 0.7)) : rawDusk;
+  const fog = wm === 'fog' ? (1 - night * 0.85) : 0;
+  const env = {night, dusk, fog, season:document.documentElement.dataset.season,
     snow:kt.snowAmount.value, time:time*.001};
   surface.update(env);
   district.update(env);

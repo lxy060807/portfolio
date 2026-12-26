@@ -50,16 +50,18 @@
       setTimeout(schedule,delay);
     }
     if(success&&window.__ready){
-      afterEntry(()=>{
+      const loadContrast=()=>{
         if(window.__wlContrastBooted)return;
         window.__wlContrastBooted=true;
         const css=document.createElement('link');
-        css.rel='stylesheet';css.href='./westlake-contrast.css?v=1';
+        css.rel='stylesheet';css.href='./westlake-contrast.css?v=2';
         document.head.appendChild(css);
         const js=document.createElement('script');
-        js.defer=true;js.src='./westlake-contrast.js?v=1';
+        js.defer=true;js.src='./westlake-contrast.js?v=2';
         document.head.appendChild(js);
-      },compact?(nearbyView?360:800):40);
+      };
+      window.wlLoadContrast=loadContrast;
+      afterEntry(loadContrast,compact?(nearbyView?360:1450):40);
       const connection=navigator.connection;
       if(compact&&!nearbyView&&!connection?.saveData&&!/^(slow-2g|2g)$/.test(connection?.effectiveType)){
         afterEntry(()=>window.wlPrepareNearby?.(),1550);
@@ -132,7 +134,7 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=9':'./app-YZ7OMR73.js?v=mobile-lake-11';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=10':'./app-YZ7OMR73.js?v=mobile-lake-12';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
   window.wlImportMap=async()=>{

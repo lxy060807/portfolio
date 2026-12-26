@@ -15,6 +15,8 @@ uniform sampler2D survey;
 uniform vec4 mood;
 uniform vec3 leaves;
 uniform vec3 waterTone;
+uniform vec3 mistTint;
+uniform vec2 veilRange;
 uniform vec2 layers;
 varying vec2 tc;
 varying vec4 relief;
@@ -25,8 +27,7 @@ void main() {
   float woods = max(1.-smoothstep(.39,.56,value),h*.78);
   float water = (1.-smoothstep(.135,.32,value))*layers.x;
   float road = smoothstep(.62,.78,value)*layers.y;
-  vec3 mistDay = mix(vec3(.856,.914,.891), vec3(.93,.84,.76), dusk*.42);
-  vec3 mist = mix(mistDay,vec3(.07,.129,.155),night);
+  vec3 mist = mix(mistTint,vec3(.07,.129,.155),night);
   vec3 soil = mix(vec3(.802,.812,.765),leaves,woods);
   soil = mix(soil,vec3(.886,.91,.92),snow*(.94-.18*woods));
   soil = mix(soil, soil*vec3(1.06,.95,.84), dusk*.35*(1.-snow*.5));
@@ -50,7 +51,7 @@ void main() {
     lake += mix(vec3(.92,.97,.98), vec3(1.,.78,.52), max(dusk, night*.65)) * glint * .16;
     color = mix(color, lake*(1.+.03*shimmer), water);
   }
-  float veil = max(.68*smoothstep(9.5,24.,relief.z),smoothstep(.455,.5,relief.w));
+  float veil = max(.68*smoothstep(veilRange.x,veilRange.y,relief.z),smoothstep(.455,.5,relief.w));
   gl_FragColor = vec4(mix(color,mist,veil),1.);
 }`;
 const seasons = {
@@ -120,7 +121,8 @@ export async function createGround(T,groups,data) {
     return map;
   }
   const uniforms = {
-    survey:{value:map},mood:{value:[0,0,0,0]},leaves:{value:seasons.summer},waterTone:{value:waterSeasons.summer},layers:{value:[1,1]}
+    survey:{value:map},mood:{value:[0,0,0,0]},leaves:{value:seasons.summer},
+    waterTone:{value:[.14,.44,.49]},mistTint:{value:[.856,.914,.891]},veilRange:{value:[9.5,24.]},layers:{value:[1,1]}
   };
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(positions,3));
@@ -132,12 +134,23 @@ export async function createGround(T,groups,data) {
   mesh.userData.bounds=[x0,z0,x1,z1];
   mesh.frustumCulled=false;
   groups.terrain.add(mesh);
-  function update({night=0,dusk=0,season='summer',snow=0,time=0}) {
+  let prevKey='';
+  function update({night=0,dusk=0,fog=0,season='summer',snow=0,time=0}) {
     const mood=uniforms.mood.value, layers=uniforms.layers.value;
     mood[0]=night; mood[1]=snow; mood[2]=time; mood[3]=dusk;
-    uniforms.leaves.value=seasons[season]||seasons.summer;
-    uniforms.waterTone.value=waterSeasons[season]||waterSeasons.summer;
     layers[0]=groups.water.visible?1:0; layers[1]=groups.roads.visible?1:0;
+    const key=season+'|'+((night*100)|0)+'|'+((dusk*100)|0)+'|'+((fog*100)|0);
+    if(key===prevKey)return;
+    prevKey=key;
+    const wt=uniforms.waterTone.value, mt=uniforms.mistTint.value, vr=uniforms.veilRange.value;
+    const baseW=waterSeasons[season]||waterSeasons.summer;
+    uniforms.leaves.value=seasons[season]||seasons.summer;
+    const fw=fog*.42*(1-night);
+    wt[0]=baseW[0]+(.66-baseW[0])*fw; wt[1]=baseW[1]+(.76-baseW[1])*fw; wt[2]=baseW[2]+(.77-baseW[2])*fw;
+    const dMix=dusk*.52, fMix=fog*.72;
+    const mr=.856+(.93-.856)*dMix, mg=.914+(.82-.914)*dMix, mb=.891+(.72-.891)*dMix;
+    mt[0]=mr+(.885-mr)*fMix; mt[1]=mg+(.935-mg)*fMix; mt[2]=mb+(.928-mb)*fMix;
+    vr[0]=9.5-5.2*fog; vr[1]=24.-8.5*fog;
   }
   return {mesh,setSurvey,bounds:mesh.userData.bounds,roads,height,inWater,update};
 }
