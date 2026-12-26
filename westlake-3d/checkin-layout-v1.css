@@ -6878,10 +6878,10 @@ body.westlake-v3.atlas-checkin { background: var(--wl-background); }
 
 /* --- WINTER: Organic Snow-Drift Cap + Glacier Gradient + Dual-Refraction Ice Cracks --- */
 .westlake-v3.atlas-checkin[data-season="winter"] {
-  --wl-season-cap-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 22' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='54%25' stop-color='%23f1f7fe'/%3E%3Cstop offset='100%25' stop-color='%23c8dcee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,22 C3,14 12,8 28,8 C52,8 62,4 92,5 C122,6 138,10 168,8 C196,6 218,3 250,5 C280,7 298,10 326,7 C354,4 370,7 386,10 C395,12 399,16 400,22 Z' fill='url(%23g)'/%3E%3Cpath d='M16,10 C48,6 76,5 102,6 C132,7 148,10 176,8 C206,6 226,4 256,6 C286,8 302,10 330,7 C356,5 374,8 390,12' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-opacity='.94'/%3E%3C/svg%3E");
-  --wl-season-cap-h: 11px;
-  --wl-season-cap-top: -7px;
-  --wl-season-cap-shadow: rgb(14 38 68 / 22%);
+  --wl-season-cap-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 28' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='46%25' stop-color='%23f3f9ff'/%3E%3Cstop offset='84%25' stop-color='%23d4e6f7'/%3E%3Cstop offset='100%25' stop-color='%23b5d1eb'/%3E%3C/linearGradient%3E%3ClinearGradient id='sh' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='.96'/%3E%3Cstop offset='100%25' stop-color='%23d9ecff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,28 C4,17 15,9 34,9 C60,9 74,3 108,4 C140,5 156,11 190,8 C222,5 244,2 278,5 C308,8 326,11 354,7 C376,4 390,9 396,15 C399,19 400,23 400,28 L382,25 C364,28 346,24 328,27 C304,24 282,28 258,25 C232,28 206,24 182,27 C154,24 130,28 102,25 C74,28 48,24 22,27 Z' fill='url(%23g)'/%3E%3Cpath d='M18,12 C48,7 78,5 110,6 C142,7 162,12 194,9 C226,6 248,4 280,7 C310,10 328,12 356,8 C374,6 388,10 395,16' fill='none' stroke='url(%23sh)' stroke-width='2.2' stroke-linecap='round'/%3E%3Cg fill='%23ffffff' fill-opacity='.95'%3E%3Ccircle cx='96' cy='7' r='1.6'/%3E%3Ccircle cx='194' cy='10' r='1.3'/%3E%3Ccircle cx='266' cy='6' r='1.7'/%3E%3Ccircle cx='352' cy='9' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --wl-season-cap-h: 15px;
+  --wl-season-cap-top: -10px;
+  --wl-season-cap-shadow: rgb(16 46 78 / 28%);
   --wl-season-glass-bg: rgb(242 250 255 / 50%);
   --wl-season-border: rgb(156 200 238 / 58%);
   --wl-season-rim-top: rgb(255 255 255 / 92%);
@@ -13359,15 +13359,24 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
   }
 
-  /* 3. Desktop Luminous Optical Time Sheet (#westlake-scenes) */
+  /* 3. Desktop Luminous Optical Time Sheet (#westlake-scenes) + 4-Season Tactile Material */
   body.westlake-v3.atlas-checkin #stage #westlake-scenes {
-    background: var(--wl-d-glass) !important;
+    background-color: transparent !important;
+    background-image: var(--wl-season-corner-tl), var(--wl-season-corner-tr), var(--wl-season-corner-bl), var(--wl-season-corner-br), var(--wl-d-glass) !important;
+    background-position: top left, top right, bottom left, bottom right, center !important;
+    background-size: 162px 142px, 176px 154px, 156px 138px, 168px 148px, 100% 100% !important;
+    background-repeat: no-repeat !important;
     border: 1px solid var(--wl-d-rule) !important;
     backdrop-filter: blur(24px) saturate(1.38) !important;
     -webkit-backdrop-filter: blur(24px) saturate(1.38) !important;
-    box-shadow: 0 22px 54px rgba(8, 26, 24, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.52) !important;
+    box-shadow: 0 22px 54px rgba(8, 26, 24, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.62) !important;
     border-radius: 26px !important;
     padding: 18px 18px 16px !important;
+    overflow: visible !important;
+  }
+  body.westlake-v3.atlas-checkin[data-season] #stage #westlake-scenes::before {
+    height: var(--wl-season-cap-h, 12px) !important;
+    top: var(--wl-season-cap-top, -8px) !important;
   }
   body.westlake-v3.atlas-checkin[data-ui-theme="dark"] #stage #westlake-scenes {
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
@@ -13454,9 +13463,13 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
     box-shadow: 0 6px 18px rgba(12, 42, 36, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
   }
 
-  /* 4. Desktop Floating Frosted Editorial Sidebar (aside#map-guide) */
+  /* 4. Desktop Floating Frosted Editorial Sidebar (aside#map-guide) + Corner Filigree */
   body.westlake-v3.atlas-checkin aside#map-guide {
-    background: var(--wl-d-glass) !important;
+    background-color: transparent !important;
+    background-image: var(--wl-season-corner-tr), var(--wl-season-corner-br), var(--wl-d-glass) !important;
+    background-position: top right, bottom right, center !important;
+    background-size: 168px 148px, 162px 142px, 100% 100% !important;
+    background-repeat: no-repeat !important;
     border-left: 1px solid var(--wl-d-rule) !important;
     backdrop-filter: blur(22px) saturate(1.36) !important;
     -webkit-backdrop-filter: blur(22px) saturate(1.36) !important;
@@ -13577,13 +13590,45 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
     border-color: var(--wl-d-accent) !important;
   }
 
-  /* 6. Desktop Nearby Dock, Editorial Hero Print, Porcelain Cards & Atmospheric Moods */
+  /* 6. Desktop Nearby Dock + 4-Season Tactile Craft, Editorial Hero Print, Porcelain Cards & Moods */
   body.westlake-v3.atlas-checkin #stage #lightscape-dock {
-    background: var(--wl-d-glass) !important;
+    background-color: transparent !important;
+    background-image: var(--wl-season-corner-tl), var(--wl-season-corner-tr), var(--wl-season-corner-bl), var(--wl-season-corner-br), var(--wl-d-glass) !important;
+    background-position: top left, top right, bottom left, bottom right, center !important;
+    background-size: 162px 142px, 176px 154px, 156px 138px, 168px 148px, 100% 100% !important;
+    background-repeat: no-repeat !important;
     border: 1px solid var(--wl-d-rule) !important;
     backdrop-filter: blur(24px) saturate(1.38) !important;
     -webkit-backdrop-filter: blur(24px) saturate(1.38) !important;
-    box-shadow: 0 22px 54px rgba(8, 26, 24, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.56) !important;
+    box-shadow: 0 22px 54px rgba(8, 26, 24, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.64) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-season="winter"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="winter"] #stage #westlake-scenes {
+    border-color: rgba(150, 198, 238, 0.42) !important;
+    box-shadow: 0 22px 54px rgba(14, 38, 66, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.88), inset 0 0 28px rgba(178, 220, 252, 0.24) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-season="winter"][data-ui-theme="dark"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="winter"][data-ui-theme="dark"] #stage #westlake-scenes {
+    border-color: rgba(186, 224, 255, 0.3) !important;
+    box-shadow: 0 24px 60px rgba(0, 8, 18, 0.56), inset 0 1.5px 0 rgba(236, 248, 255, 0.36), inset 0 0 30px rgba(132, 196, 248, 0.16) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-season="spring"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="spring"] #stage #westlake-scenes {
+    box-shadow: 0 22px 54px rgba(16, 46, 38, 0.22), inset 0 1.5px 0 rgba(255, 252, 250, 0.78), inset 0 0 26px rgba(176, 228, 206, 0.18) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-season="summer"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="summer"] #stage #westlake-scenes {
+    box-shadow: 0 22px 54px rgba(10, 48, 52, 0.22), inset 0 2px 0 rgba(226, 254, 252, 0.82), inset 0 0 28px rgba(112, 222, 220, 0.18) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-season="autumn"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="autumn"] #stage #westlake-scenes {
+    box-shadow: 0 22px 54px rgba(68, 32, 12, 0.24), inset 0 1.5px 0 rgba(255, 244, 224, 0.78), inset 0 0 28px rgba(238, 174, 108, 0.2) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-season] #stage #lightscape-dock[data-spot-collapsed]:not([data-settings-open]) .lightscape-spot::before,
+  body.westlake-v3.atlas-checkin[data-season] #stage #lightscape-dock[data-settings-open] .lightscape-console::before {
+    height: var(--wl-season-cap-h, 12px) !important;
+    top: var(--wl-season-cap-top, -8px) !important;
+    filter: drop-shadow(0 2.5px 4px var(--wl-season-cap-shadow)) !important;
   }
   body.westlake-v3.atlas-checkin[data-ui-theme="dark"] #stage #lightscape-dock {
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
@@ -13779,6 +13824,276 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
     font-weight: 700 !important;
     letter-spacing: 0.04em;
     box-shadow: 0 6px 18px rgba(10, 34, 30, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+  }
+
+  /* 8. V48 Editorial Filter Settings (#lightscape-settings) & Route Planning View */
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #lightscape-search-title {
+    display: inline-flex;
+    align-items: center;
+    font-family: AtlasSerif, "Songti SC", STSong, "Noto Serif CJK SC", serif !important;
+    font-size: 1.2rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #lightscape-search-title::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 16px;
+    margin-right: 9px;
+    border-radius: 7px 1px 7px 1px;
+    background: #c44732;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #checkin-early-back {
+    background: var(--wl-d-card) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 999px !important;
+    padding: 0 14px !important;
+    color: var(--wl-d-accent) !important;
+    font-weight: 600 !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings-fields :is(input:not([type="range"]), select) {
+    background: var(--wl-d-card) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings-fields :is(input:not([type="range"]), select):focus {
+    border-color: var(--wl-d-accent) !important;
+    box-shadow: 0 0 0 3px var(--wl-d-wash) !important;
+    outline: none !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings .checkin-origin-actions button {
+    background: var(--wl-d-card) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+    transition: transform 140ms ease, border-color 140ms ease, background 140ms ease !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings .checkin-origin-actions button:hover {
+    border-color: var(--wl-d-accent) !important;
+    transform: translateY(-1px);
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings .checkin-origin-actions button[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+    color: var(--wl-d-accent-ink) !important;
+    border-color: transparent !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings input[type="range"] {
+    accent-color: var(--wl-d-accent);
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings .wl-elastic-slider .wl-elastic-fill {
+    background: linear-gradient(90deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings .wl-elastic-slider .wl-elastic-thumb {
+    background: #fffdf7 !important;
+    border: 2.5px solid var(--wl-d-accent) !important;
+    box-shadow: 0 0 0 3px var(--wl-d-wash), 0 3px 10px rgba(8, 26, 24, 0.28) !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #westlake-modes {
+    padding: 4px !important;
+    gap: 4px !important;
+    border-radius: 14px !important;
+    background: var(--wl-d-wash) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #westlake-modes .wl-seg-thumb {
+    opacity: 0 !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #westlake-modes > button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #westlake-modes > button[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+    color: var(--wl-d-accent-ink) !important;
+    box-shadow: 0 3px 10px rgba(10, 34, 30, 0.22) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] #stage #lightscape-settings #westlake-modes > button[aria-pressed="true"] {
+    color: #122422 !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #lightscape-search-submit,
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock .lightscape-route-actions #lightscape-route-navigate {
+    background: linear-gradient(135deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+    color: var(--wl-d-accent-ink) !important;
+    border: 0 !important;
+    border-radius: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em;
+    box-shadow: 0 8px 22px rgba(10, 34, 30, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+    transition: transform 140ms ease, box-shadow 140ms ease !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings #lightscape-search-submit:hover,
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock .lightscape-route-actions #lightscape-route-navigate:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(10, 34, 30, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.44) !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock #lightscape-route-detail {
+    border-radius: 16px;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock #lightscape-route-legs > li {
+    background: var(--wl-d-card) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 13px !important;
+    padding: 9px 12px !important;
+    margin-bottom: 6px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  }
+
+  /* 9. V48 Editorial Full Directory Dialog (#checkin-directory) */
+  body.westlake-v3.atlas-checkin dialog#checkin-directory {
+    background-color: transparent !important;
+    background-image: var(--wl-season-corner-tl), var(--wl-season-corner-tr), var(--wl-season-corner-bl), var(--wl-season-corner-br), var(--wl-d-glass) !important;
+    background-position: top left, top right, bottom left, bottom right, center !important;
+    background-size: 165px 145px, 180px 158px, 158px 140px, 170px 150px, 100% 100% !important;
+    background-repeat: no-repeat !important;
+    backdrop-filter: blur(26px) saturate(1.38) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(1.38) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 26px !important;
+    box-shadow: 0 28px 72px rgba(8, 26, 24, 0.32), inset 0 1.5px 0 rgba(255, 255, 255, 0.62) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#checkin-directory {
+    box-shadow: 0 30px 78px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory .checkin-directory-head {
+    background: transparent !important;
+    border-bottom: 1px solid var(--wl-d-rule) !important;
+    padding-bottom: 12px !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-title {
+    display: inline-flex;
+    align-items: center;
+    font-family: AtlasSerif, "Songti SC", STSong, "Noto Serif CJK SC", serif !important;
+    font-size: 1.24rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-title::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 17px;
+    margin-right: 9px;
+    border-radius: 7px 1px 7px 1px;
+    background: #c44732;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-close {
+    background: var(--wl-d-card) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 999px !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-query {
+    background: var(--wl-d-card) !important;
+    border: 1.5px solid var(--wl-d-rule) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48) !important;
+    outline: none !important;
+    transition: border-color 150ms ease, box-shadow 150ms ease !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-query:focus {
+    border-color: var(--wl-d-accent) !important;
+    box-shadow: 0 0 0 3.5px var(--wl-d-wash), inset 0 1px 0 rgba(255, 255, 255, 0.56) !important;
+    outline: none !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-suggestions button {
+    background: var(--wl-d-card) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    transition: transform 130ms ease, border-color 130ms ease !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-suggestions button:hover {
+    border-color: var(--wl-d-accent) !important;
+    color: var(--wl-d-accent) !important;
+    transform: translateY(-1px);
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory [data-checkin-scope] {
+    background: var(--wl-d-wash) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory [data-checkin-scope][aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+    color: var(--wl-d-accent-ink) !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 12px rgba(10, 34, 30, 0.22) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#checkin-directory [data-checkin-scope][aria-pressed="true"] {
+    color: #122422 !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-results {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 6px;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-results > li {
+    border-bottom: 0 !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-results li button[data-checkin-id] {
+    background: var(--wl-d-card) !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    border-radius: 15px !important;
+    padding: 9px 12px !important;
+    box-shadow: 0 2px 8px rgba(8, 26, 24, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-results li button[data-checkin-id]:hover {
+    transform: translateY(-1px);
+    border-color: var(--wl-d-accent) !important;
+    box-shadow: 0 6px 16px rgba(8, 26, 24, 0.12) !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-results strong {
+    font-family: AtlasSerif, "Songti SC", STSong, "Noto Serif CJK SC", serif !important;
+    font-size: 0.98rem !important;
+    letter-spacing: 0.02em;
+  }
+  body.westlake-v3.atlas-checkin dialog#checkin-directory #checkin-directory-results .checkin-list-cover {
+    border-radius: 11px !important;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 3px 8px rgba(8, 24, 24, 0.14);
+  }
+
+  /* 10. V48 Private Spot Studio (dialog#wl-spot-studio) 4-Season Harmony */
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio {
+    background-color: transparent !important;
+    background-image: var(--wl-season-corner-tl), var(--wl-season-corner-tr), var(--wl-season-corner-bl), var(--wl-season-corner-br), var(--wl-d-glass) !important;
+    background-position: top left, top right, bottom left, bottom right, center !important;
+    background-size: 168px 148px, 182px 160px, 160px 140px, 174px 152px, 100% 100% !important;
+    background-repeat: no-repeat !important;
+    border: 1px solid var(--wl-d-rule) !important;
+    box-shadow: 0 28px 72px rgba(8, 26, 24, 0.34), inset 0 1.5px 0 rgba(255, 255, 255, 0.65) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#wl-spot-studio {
+    box-shadow: 0 30px 78px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-brand h2 {
+    font-family: AtlasSerif, "Songti SC", STSong, "Noto Serif CJK SC", serif !important;
+    letter-spacing: 0.04em;
+  }
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-stepper button[aria-current="step"] i,
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-stepper button.is-active i {
+    background: linear-gradient(135deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+    color: var(--wl-d-accent-ink) !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-btn--primary {
+    background: linear-gradient(135deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+    color: var(--wl-d-accent-ink) !important;
+    border: 0 !important;
+    box-shadow: 0 8px 22px rgba(10, 34, 30, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#wl-spot-studio .wl-studio-btn--primary {
+    color: #122422 !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-theme-btn[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+    color: var(--wl-d-accent-ink) !important;
+    border-color: transparent !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#wl-spot-studio .wl-theme-btn[aria-pressed="true"] {
+    color: #122422 !important;
   }
 }
 

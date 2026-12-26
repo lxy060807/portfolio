@@ -489,45 +489,53 @@
     box-shadow: 0 14px 36px rgba(8,26,22,.26), 0 2px 6px rgba(12,38,32,.14), inset 0 1px 0 var(--lake-edge) !important;
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   }
-  /* Seasonal top-rim accent on Time Sheet matching Nearby tray */
-  #wl-atlas body.westlake-v3.atlas-checkin #stage #westlake-scenes::before {
-    display: block !important; content: ""; position: absolute; inset: 0 0 auto; height: 18px;
-    border-radius: 23px 23px 0 0; pointer-events: none; z-index: 2;
-    background: linear-gradient(180deg, rgba(255,255,255,.52), transparent);
+  /* V48 Lightweight 4-Season Tactile Material Craft on Mobile Sheet & Time Sheet (ZERO GPU blur, zero overflow risk) */
+  #wl-atlas body.westlake-v3.atlas-checkin[data-season] #stage :is(#lightscape-dock, #westlake-scenes) {
+    background-color: var(--lake-sheet) !important;
+    background-image: var(--wl-season-corner-tl), var(--wl-season-corner-tr) !important;
+    background-position: top left, top right !important;
+    background-size: 136px 120px, 148px 130px !important;
+    background-repeat: no-repeat !important;
   }
-  #wl-atlas body.westlake-v3.atlas-checkin[data-season="winter"] #stage #westlake-scenes::before {
-    background:
-      radial-gradient(62% 10px at 26% 0, rgba(255,255,255,.94) 0 66%, transparent 74%),
-      radial-gradient(56% 11px at 74% 0, rgba(244,250,255,.9) 0 64%, transparent 72%),
-      linear-gradient(180deg, rgba(216,238,255,.46), transparent);
-  }
-  #wl-atlas body.westlake-v3.atlas-checkin[data-season="autumn"] #stage #westlake-scenes::before {
-    background: linear-gradient(180deg, rgba(244,186,120,.26), transparent);
-  }
-  /* Lightweight seasonal rim & frost filigree on mobile tray (zero GPU blur cost). */
-  #wl-atlas body.westlake-v3.atlas-checkin #stage #lightscape-dock::before {
+  #wl-atlas body.westlake-v3.atlas-checkin #stage :is(#lightscape-dock, #westlake-scenes)::before {
     display: block !important; content: ""; position: absolute; inset: 0 0 auto; height: 22px;
     border-radius: 23px 23px 0 0; pointer-events: none; z-index: 3;
-    background: linear-gradient(180deg, rgba(255,255,255,.55), transparent);
-    opacity: .6;
+    background: linear-gradient(180deg, rgba(255,255,255,.58), transparent);
+    opacity: .85;
   }
-  #wl-atlas body.westlake-v3.atlas-checkin[data-season="autumn"] #stage #lightscape-dock::before {
-    background: linear-gradient(180deg, rgba(244,186,120,.26), transparent);
-  }
-  #wl-atlas body.westlake-v3.atlas-checkin[data-season="winter"] #stage #lightscape-dock::before {
-    height: 18px; opacity: 1;
+  #wl-atlas body.westlake-v3.atlas-checkin[data-season="spring"] #stage :is(#lightscape-dock, #westlake-scenes)::before {
     background:
-      radial-gradient(64% 11px at 24% 0, rgba(255,255,255,.96) 0 68%, transparent 74%),
-      radial-gradient(58% 12px at 74% 0, rgba(246,251,255,.94) 0 66%, transparent 72%),
-      linear-gradient(180deg, rgba(226,242,255,.52), transparent);
-    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.92);
+      radial-gradient(6px 4px at 18% 7px, rgba(255,255,255,.92) 0 55%, rgba(164,220,196,.38) 80%, transparent 100%),
+      radial-gradient(5px 3.5px at 78% 8px, rgba(255,255,255,.9) 0 55%, rgba(246,196,214,.42) 80%, transparent 100%),
+      linear-gradient(180deg, rgba(255,246,249,.62), rgba(226,244,236,.18) 55%, transparent);
   }
-  #wl-atlas body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stage #lightscape-dock::before {
+  #wl-atlas body.westlake-v3.atlas-checkin[data-season="summer"] #stage :is(#lightscape-dock, #westlake-scenes)::before {
     background:
-      radial-gradient(64% 10px at 24% 0, rgba(226,242,255,.56) 0 66%, transparent 74%),
-      radial-gradient(58% 11px at 74% 0, rgba(214,236,252,.5) 0 64%, transparent 72%),
-      linear-gradient(180deg, rgba(160,210,248,.18), transparent);
-    box-shadow: inset 0 1px 0 rgba(224,242,255,.55);
+      linear-gradient(90deg, transparent 8%, rgba(255,255,255,.78) 28%, rgba(154,238,236,.44) 50%, rgba(255,255,255,.74) 74%, transparent 92%) 0 0 / 100% 3px no-repeat,
+      linear-gradient(180deg, rgba(196,246,244,.42), transparent);
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin[data-season="autumn"] #stage :is(#lightscape-dock, #westlake-scenes)::before {
+    background:
+      linear-gradient(90deg, transparent 6%, rgba(255,232,190,.82) 32%, rgba(238,162,84,.42) 56%, rgba(255,236,198,.72) 80%, transparent 94%) 0 0 / 100% 2.5px no-repeat,
+      linear-gradient(180deg, rgba(246,194,132,.32), transparent);
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin[data-season="winter"] #stage :is(#lightscape-dock, #westlake-scenes)::before {
+    height: 24px; opacity: 1;
+    background:
+      radial-gradient(42% 13px at 20% 0, #ffffff 0 62%, rgba(214,235,252,.82) 78%, transparent 88%),
+      radial-gradient(48% 15px at 54% 0, #ffffff 0 60%, rgba(212,234,252,.84) 76%, transparent 86%),
+      radial-gradient(40% 12px at 84% 0, #f7fbff 0 60%, rgba(208,232,250,.8) 76%, transparent 86%),
+      linear-gradient(180deg, rgba(216,238,255,.56), transparent);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.96);
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stage :is(#lightscape-dock, #westlake-scenes)::before {
+    height: 22px; opacity: 1;
+    background:
+      radial-gradient(42% 11px at 20% 0, rgba(234,246,255,.68) 0 58%, rgba(164,210,248,.34) 76%, transparent 88%),
+      radial-gradient(48% 13px at 54% 0, rgba(236,248,255,.64) 0 56%, rgba(154,204,246,.32) 74%, transparent 86%),
+      radial-gradient(40% 10px at 84% 0, rgba(226,242,255,.6) 0 56%, rgba(152,202,244,.3) 74%, transparent 86%),
+      linear-gradient(180deg, rgba(160,210,248,.22), transparent);
+    box-shadow: inset 0 1.5px 0 rgba(230,246,255,.62);
   }
   #wl-atlas body.westlake-v3.atlas-checkin[data-season="winter"] #stage #lightscape-dock::after {
     display: block !important; content: ""; position: absolute; inset: 0;
@@ -856,6 +864,17 @@
     text-decoration: none !important; color: var(--lake-seal) !important;
     background: var(--lake-wash) !important; border-radius: 12px !important;
     padding: 0 13px !important; font-weight: 600 !important;
+  }
+  #wl-atlas body.westlake-v3 dialog#checkin-directory #checkin-directory-title,
+  #wl-atlas body.westlake-v3 #stage #lightscape-settings #lightscape-search-title,
+  #wl-atlas body.westlake-v3 dialog#wl-spot-studio .wl-studio-brand h2 {
+    font-family: var(--lake-type) !important;
+    letter-spacing: 0.03em;
+  }
+  #wl-atlas body.westlake-v3 dialog#wl-spot-studio .wl-studio-btn--primary {
+    background: var(--lake-nav-bg) !important;
+    color: #fffdf2 !important;
+    border: 0 !important;
   }
   /* Mobile User Spot Studio: clean modal bounds, opaque footer CTA, seasonal cohesion */
   #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio {

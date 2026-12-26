@@ -823,7 +823,10 @@ dialog.wl-contrast-dialog::backdrop {
   dialog.wl-contrast-dialog {
     backdrop-filter: blur(22px) saturate(1.35);
     -webkit-backdrop-filter: blur(22px) saturate(1.35);
-    background: linear-gradient(165deg, rgba(248, 253, 251, 0.86), rgba(234, 245, 242, 0.82));
+    background-image: var(--wl-season-corner-tl), var(--wl-season-corner-tr), linear-gradient(165deg, rgba(248, 253, 251, 0.88), rgba(234, 245, 242, 0.84));
+    background-position: top left, top right, center;
+    background-size: 162px 142px, 174px 152px, 100% 100%;
+    background-repeat: no-repeat;
   }
   dialog.wl-contrast-dialog::backdrop {
     backdrop-filter: blur(6px);
