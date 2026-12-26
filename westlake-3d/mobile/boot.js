@@ -69,7 +69,7 @@
       afterEntry(loadContrast,compact?(nearbyView?360:1450):40);
       const connection=navigator.connection;
       if(compact&&!nearbyView&&!connection?.saveData&&!/^(slow-2g|2g)$/.test(connection?.effectiveType)){
-        afterEntry(()=>window.wlPrepareNearby?.(),2300);
+        afterEntry(()=>window.wlPrepareNearby?.(),window.wlEmbedded?1100:2300);
       }
     }
     if(success&&compact&&window.__ready&&/^https?:$/.test(location.protocol)){
@@ -400,7 +400,8 @@
     }
     heartbeat();
     try{
-      const response=await fetch('./'+name,{signal:ctl.signal,cache:attempt?'reload':'default'});
+      const response=await fetch('./'+name,{signal:ctl.signal,cache:attempt?'reload':'default',
+        credentials:'omit',referrerPolicy:'no-referrer'});
       if(!response.ok){
         if(response.status>=400&&response.status<500&&![408,429].includes(response.status))retry=false;
         throw Error(name+' '+response.status);
@@ -432,11 +433,10 @@
   }
   const prime=name=>pending.set(name,load(name).catch(()=>null));
   if(compact){
-    let complete=0;
-    async function pair(name) {
-      const parts=await load('mobile/'+name+'.bin',buffer=>unpackPair(buffer,name));
-      window.wlMapProgress?.(28+ ++complete*11);
-      return parts;
+    async function directory() {
+      const data=await delivery.directory();
+      if(data)return unpackPair(data,'nearby');
+      return load('mobile/nearby-v3.bin',buffer=>unpackPair(buffer,'nearby'));
     }
     const nearby=nearbyView;
     if(nearby&&window.Worker)try{
@@ -449,7 +449,7 @@
     window.wlPrepareNearby=()=>{
       if(!window.wlPrepareNearby)return;
       delete window.wlPrepareNearby;
-      const trip=pair('nearby-v3');
+      const trip=directory();
       pending.set('mobile/route-v2.bin',trip.then(parts=>parts[0]).catch(()=>null));
       pending.set('checkin-spots-01c535c2b0.json',trip.then(parts=>new TextDecoder().decode(parts[1])).catch(()=>null));
     };

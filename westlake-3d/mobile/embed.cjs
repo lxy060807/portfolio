@@ -73,7 +73,28 @@ async function embed(html,source,height,library) {
       planar[offset+count+i]=scenery[offset+2*i+1];
     }
   }
+  // Keep ordinary HTML as the authoritative source and a complete fallback.
+  // Only the two fragments below may also arrive in the slow-page repair.
+  const presenter='<script id="wl-present-view">';
+  const intro='<script id="wl-loader-3d-data"';
+  const introTag='<template id="wl-view-intro">',controlsTag='<template id="wl-view-controls">';
+  const templateEnd=key=>'</template><script>window.wlPresentView("'+key+'")</script>';
+  if(!html.includes(presenter)){
+    const start=html.indexOf(intro),middle=html.indexOf('<header>',start),end=html.indexOf('<!-- wl-stream -->',middle);
+    const module=html.slice(middle,end).match(/<script type="module">[^]*?<\/script>/g);
+    assert(start>0&&middle>start&&end>middle&&module?.length===1,'Missing page section');
+    html=html.slice(0,start)+presenter+'</script>\n'+introTag+html.slice(start,middle)+templateEnd('intro')+
+      '\n'+controlsTag+html.slice(middle,end).replace(module[0],'')+templateEnd('controls')+'\n'+module[0]+'\n'+html.slice(end);
+  }
+  await inlineScript('wl-present-view',read('mobile/present.js'));
+  function fragment(tag,name){
+    const begin=html.indexOf(tag)+tag.length,end=html.indexOf(templateEnd(name),begin);
+    assert(begin>=tag.length&&end>begin,'Missing view template: '+name);
+    return Buffer.from(html.slice(begin,end));
+  }
   const items=[
+    ['intro',fragment(introTag,'intro')],
+    ['controls',fragment(controlsTag,'controls')],
     ['layout',theme],
     ['height',height],
     ['engine',Buffer.from(engine)],
@@ -92,7 +113,7 @@ async function embed(html,source,height,library) {
   });
   // The decoder verifies and uses each section while the rest arrives.
   const crypto=require('node:crypto');
-  const groups=Object.entries({map:['engine','app','city','surface'],land:['layout','height','sites']}).map(([name,keys])=>{
+  const groups=Object.entries({map:['engine','app','city','surface'],land:['layout','height','sites'],view:['intro','controls','layout','height','sites']}).map(([name,keys])=>{
     const members=items.filter(item=>keys.includes(item.name));
     assert.equal(members.length,keys.length);
     const data=Buffer.concat(members.map(({compressed})=>compressed));
@@ -108,7 +129,7 @@ async function embed(html,source,height,library) {
   // Keep the inline and parser-time mobile decisions in sync.
   const appRttMs='120';
   const pinned='wl-map-24518024281002c5.bin|wl-land-8a87cd1191292ca5.bin';
-  const revision=groups.map(item=>item[0]).join('|')===pinned?'a0fd410efa435cef44712b178ae63f8da66a79de':'';
+  const revision=groups.slice(0,2).map(item=>item[0]).join('|')===pinned?'a0fd410efa435cef44712b178ae63f8da66a79de':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';
@@ -117,7 +138,12 @@ async function embed(html,source,height,library) {
   }
   await inlineScript('wl-early-map',read('mobile/early.js')
     .replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision).replace('__WL_FILE__',groups[0][0]));
-  const relay=read('mobile/delivery.js').replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision);
+  const points=mask('nearby-v3.bin');
+  const digest=crypto.createHash('sha256').update(points).digest('base64');
+  const pointsPin=digest==='rAX1VFjGVm0D5TraqtBBIQTuDrakMePcyD6TNTACA9U='?'2765d20a29cb9046d3792015182febccac514581':'';
+  const viewPin=groups[2][0]==='wl-view-d588a26da200b7c8.bin'?'fb2cd608379ea2b82f7bec67dd788080cdbbe788':'';
+  const relay=read('mobile/delivery.js').replace('__WL_VIEW_REVISION__',viewPin).replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision)
+    .replace('__WL_DIRECTORY__',JSON.stringify([pointsPin,points.length,digest]));
   const boot=read('mobile/boot.js')
     .replace('/* WL_DELIVERY */',()=>relay)
     .replace('__WL_GROUPS__',JSON.stringify(groups));
