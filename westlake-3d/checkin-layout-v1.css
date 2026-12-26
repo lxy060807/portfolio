@@ -11688,8 +11688,8 @@ body.westlake-v3.atlas-checkin #lightscape-dock #westlake-mood-chips button[data
 body.westlake-v3.atlas-checkin #lightscape-dock #westlake-mood-chips button[data-wl-mood][data-live]::after {
   content: "";
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 6px;
+  right: 6px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -13590,8 +13590,18 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
     border-color: var(--wl-d-accent) !important;
   }
 
-  /* 6. Desktop Nearby Dock + 4-Season Tactile Craft, Editorial Hero Print, Porcelain Cards & Moods */
+  /* 6. Desktop Nearby Dock: keep outer full-width layout wrapper 100% invisible (zero stray screen-wide border/blur);
+        apply 4-Season Liquid Glass + corner filigree ONLY to the 360px child panels (.lightscape-spot, .lightscape-console)! */
   body.westlake-v3.atlas-checkin #stage #lightscape-dock {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock :is(.lightscape-spot, .lightscape-console) {
     background-color: transparent !important;
     background-image: var(--wl-season-corner-tl), var(--wl-season-corner-tr), var(--wl-season-corner-bl), var(--wl-season-corner-br), var(--wl-d-glass) !important;
     background-position: top left, top right, bottom left, bottom right, center !important;
@@ -13602,25 +13612,25 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
     -webkit-backdrop-filter: blur(24px) saturate(1.38) !important;
     box-shadow: 0 22px 54px rgba(8, 26, 24, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.64) !important;
   }
-  body.westlake-v3.atlas-checkin[data-season="winter"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="winter"] #stage #lightscape-dock :is(.lightscape-spot, .lightscape-console),
   body.westlake-v3.atlas-checkin[data-season="winter"] #stage #westlake-scenes {
     border-color: rgba(150, 198, 238, 0.42) !important;
     box-shadow: 0 22px 54px rgba(14, 38, 66, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.88), inset 0 0 28px rgba(178, 220, 252, 0.24) !important;
   }
-  body.westlake-v3.atlas-checkin[data-season="winter"][data-ui-theme="dark"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="winter"][data-ui-theme="dark"] #stage #lightscape-dock :is(.lightscape-spot, .lightscape-console),
   body.westlake-v3.atlas-checkin[data-season="winter"][data-ui-theme="dark"] #stage #westlake-scenes {
     border-color: rgba(186, 224, 255, 0.3) !important;
     box-shadow: 0 24px 60px rgba(0, 8, 18, 0.56), inset 0 1.5px 0 rgba(236, 248, 255, 0.36), inset 0 0 30px rgba(132, 196, 248, 0.16) !important;
   }
-  body.westlake-v3.atlas-checkin[data-season="spring"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="spring"] #stage #lightscape-dock :is(.lightscape-spot, .lightscape-console),
   body.westlake-v3.atlas-checkin[data-season="spring"] #stage #westlake-scenes {
     box-shadow: 0 22px 54px rgba(16, 46, 38, 0.22), inset 0 1.5px 0 rgba(255, 252, 250, 0.78), inset 0 0 26px rgba(176, 228, 206, 0.18) !important;
   }
-  body.westlake-v3.atlas-checkin[data-season="summer"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="summer"] #stage #lightscape-dock :is(.lightscape-spot, .lightscape-console),
   body.westlake-v3.atlas-checkin[data-season="summer"] #stage #westlake-scenes {
     box-shadow: 0 22px 54px rgba(10, 48, 52, 0.22), inset 0 2px 0 rgba(226, 254, 252, 0.82), inset 0 0 28px rgba(112, 222, 220, 0.18) !important;
   }
-  body.westlake-v3.atlas-checkin[data-season="autumn"] #stage #lightscape-dock,
+  body.westlake-v3.atlas-checkin[data-season="autumn"] #stage #lightscape-dock :is(.lightscape-spot, .lightscape-console),
   body.westlake-v3.atlas-checkin[data-season="autumn"] #stage #westlake-scenes {
     box-shadow: 0 22px 54px rgba(68, 32, 12, 0.24), inset 0 1.5px 0 rgba(255, 244, 224, 0.78), inset 0 0 28px rgba(238, 174, 108, 0.2) !important;
   }
@@ -13630,8 +13640,29 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
     top: var(--wl-season-cap-top, -8px) !important;
     filter: drop-shadow(0 2.5px 4px var(--wl-season-cap-shadow)) !important;
   }
-  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] #stage #lightscape-dock {
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] #stage #lightscape-dock :is(.lightscape-spot, .lightscape-console) {
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  /* Keep desktop quick-chips row single-line (no wrapped "步行用 / 时") & hide stray horizontal scrollbar in settings */
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock #westlake-quick-chips {
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock #westlake-quick-chips button[data-wl-chip] {
+    white-space: nowrap !important;
+    padding-inline: 5px !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock #westlake-walk-limit {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    font-size: 0.78rem !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-settings-fields {
+    overflow-x: hidden !important;
+  }
+  body.westlake-v3.atlas-checkin #stage #lightscape-dock .lightscape-spot {
+    scrollbar-width: thin;
+    scrollbar-color: var(--wl-d-rule) transparent;
   }
   body.westlake-v3.atlas-checkin #stage #lightscape-dock #westlake-feature {
     border-radius: 18px !important;
@@ -14094,6 +14125,25 @@ body.westlake-v3.atlas-checkin[data-ui-theme="dark"][data-season="winter"] #stag
   }
   body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#wl-spot-studio .wl-theme-btn[aria-pressed="true"] {
     color: #122422 !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-time-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-time-card[aria-checked="true"],
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-pill-chip[aria-pressed="true"] {
+    background: linear-gradient(135deg, var(--wl-d-accent), var(--wl-d-accent-hi)) !important;
+    color: var(--wl-d-accent-ink) !important;
+    border-color: transparent !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#wl-spot-studio .wl-time-card[aria-checked="true"],
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#wl-spot-studio .wl-pill-chip[aria-pressed="true"] {
+    color: #122422 !important;
+  }
+  body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-time-card[aria-checked="true"] small {
+    color: rgba(255, 253, 246, 0.84) !important;
+  }
+  body.westlake-v3.atlas-checkin[data-ui-theme="dark"] dialog#wl-spot-studio .wl-time-card[aria-checked="true"] small {
+    color: rgba(18, 36, 34, 0.78) !important;
   }
 }
 

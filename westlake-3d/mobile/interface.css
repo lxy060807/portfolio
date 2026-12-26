@@ -876,6 +876,23 @@
     color: #fffdf2 !important;
     border: 0 !important;
   }
+  /* Keep mobile route actions sticky at bottom & refine native scrollbars inside mobile overlays */
+  #wl-atlas body.westlake-v3 #stage #lightscape-dock[data-route-open] .lightscape-route-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    padding: 8px 0 2px;
+    background: var(--lake-sheet);
+    box-shadow: 0 -8px 16px var(--lake-sheet);
+  }
+  #wl-atlas body.westlake-v3 dialog#checkin-directory #checkin-directory-results,
+  #wl-atlas body.westlake-v3 #stage #lightscape-dock .lightscape-spot {
+    scrollbar-width: none;
+  }
+  #wl-atlas body.westlake-v3 dialog#checkin-directory #checkin-directory-results::-webkit-scrollbar,
+  #wl-atlas body.westlake-v3 #stage #lightscape-dock .lightscape-spot::-webkit-scrollbar {
+    display: none;
+  }
   /* Mobile User Spot Studio: clean modal bounds, opaque footer CTA, seasonal cohesion */
   #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio {
     width: calc(100vw - var(--lake-pad) - var(--lake-end)) !important;
