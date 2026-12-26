@@ -228,6 +228,15 @@ html body #westlake-feature > em.wl-hero-contrast-badge {
     -webkit-backdrop-filter: blur(10px);
   }
 }
+@media (max-width: 959px) {
+  /* Prevent overlap with #lightscape-only-fit ("此刻顺光 N") pinned at top-right on mobile Nearby */
+  html body #westlake-now-banner:has(#lightscape-only-fit:not([hidden])) + #westlake-feature > em.wl-hero-contrast-badge {
+    top: 44px !important;
+    right: 10px !important;
+    inset: 44px 10px auto auto !important;
+    max-width: calc(100% - 20px) !important;
+  }
+}
 
 /* Hero Live 50/50 Split Layer (uses <i>, never <span>, so #westlake-feature > span rules never interfere) */
 html body #westlake-feature > i.wl-hero-split-layer {

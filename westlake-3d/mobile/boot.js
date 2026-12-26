@@ -59,7 +59,7 @@
         if(window.__wlContrastBooted)return;
         window.__wlContrastBooted=true;
         const css=document.createElement('link');
-        css.rel='stylesheet';css.href='./westlake-contrast.css?v=2';
+        css.rel='stylesheet';css.href='./westlake-contrast.css?v=3';
         document.head.appendChild(css);
         const js=document.createElement('script');
         js.defer=true;js.src='./westlake-contrast.js?v=2';
@@ -242,7 +242,7 @@
     recoveringLayout=true;
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href='./checkin-layout-v1.css?v=12';
+    link.href='./checkin-layout-v1.css?v=13';
     link.media='print';
     link.fetchPriority='high';
     link.onload=()=>window.wlStyleLoaded(link);
