@@ -11,6 +11,8 @@ const main=new URL(url).hostname;
 const hosts=[main,'gcore.jsdelivr.net','testingcf.jsdelivr.net'];
 const marker='<script>\nwindow.wlInline?.("layout"';
 const normal=source.replace(/\r/g,'');
+const appStart=Number(normal.match(/\[\["engine",(\d+),/)?.[1]);
+assert(appStart>0,'Missing engine packet');
 const first=normal.indexOf('<script id="wl-map-assets"');
 assert(first>0&&normal.indexOf(marker)>first);
 const held=normal.slice(0,first)+'<script src="./slow-head.js"></script>'+
@@ -25,6 +27,7 @@ async function check(browser,mode,qq){
   const barrier=new Promise(resolve=>{release=resolve});
   const calls={map:[],land:[]},errors=[];
   const slow=mode.startsWith('held-');
+  const burst=mode.startsWith('burst-');
   const delayed=['slow-start','no-digest','save-data'].includes(mode);
   try{
     await context.addInitScript(({noStream,mode})=>{
@@ -32,9 +35,18 @@ async function check(browser,mode,qq){
       if(mode==='no-digest')Object.defineProperty(window.crypto,'subtle',{value:null});
       if(noStream)Object.defineProperty(Response.prototype,'body',{get:()=>null});
       const append=Node.prototype.appendChild;
-      window.starts=0;
+      window.starts=window.engines=window.warmed=window.reused=0;
+      let renderer;
+      Object.defineProperty(window,'wlPreparedRenderer',{
+        configurable:true,
+        get(){if(renderer&&window.starts)window.reused++;return renderer},
+        set(value){renderer=value;if(value)window.warmed++}
+      });
       Node.prototype.appendChild=function(child){
-        if(child.tagName==='SCRIPT'&&child.textContent.includes('window.wlModuleStarted='))window.starts++;
+        if(child.tagName==='SCRIPT'){
+          if(child.textContent.includes('window.wlThree='))window.engines++;
+          if(child.textContent.includes('window.wlModuleStarted='))window.starts++;
+        }
         return append.call(this,child);
       };
       function tick(){
@@ -48,6 +60,7 @@ async function check(browser,mode,qq){
       const req=route.request(),u=new URL(req.url());
       if(req.isNavigationRequest()&&u.pathname.endsWith('/checkin.html')){
         if(delayed)await sleep(410);
+        if(burst)await sleep(160);
         return route.fulfill({contentType:'text/html;charset=utf-8',body:slow?held:normal});
       }
       if(u.pathname.endsWith('/slow-head.js')||u.pathname.endsWith('/slow-base.js')){
@@ -71,6 +84,7 @@ async function check(browser,mode,qq){
         if(kind==='map')body[18]^=255;
         else body=body.subarray(0,body.length-20);
       }
+      if(initial&&mode==='late-app'&&kind==='map')body[appStart+20]^=255;
       if(initial&&mode==='last-cut')body=body.subarray(0,-120);
       return route.fulfill({body,contentType:'application/octet-stream',
         headers:{'Access-Control-Allow-Origin':'*'}}).catch(()=>{});
@@ -89,15 +103,17 @@ async function check(browser,mode,qq){
     assert.equal(m.view,'map');assert(!m.early&&m.horizon&&!m.streaming&&m.frame>=2);
     assert(m.buildings>=19781&&m.trees>=36175&&m.roads>=8456&&m.sites>=34);
     assert(m.ms<10000,'Slow recovery: '+JSON.stringify(m));
-    assert.equal(calls.map[0]===main,!slow&&mode!=='slow-start');
-    assert.equal(calls.map.length,mode==='held-no-mirror'?3:['held-tamper','timeout','last-cut'].includes(mode)?2:1);
+    assert.equal(calls.map[0]===main,!slow&&!burst&&mode!=='slow-start');
+    assert.equal(calls.map.length,mode==='held-no-mirror'?3:['held-tamper','timeout','last-cut','late-app'].includes(mode)?2:1);
     if(mode==='held-no-mirror'){
       assert.deepEqual(calls.land.slice(0,2),hosts.slice(1).reverse());
       if(calls.land.length>2)assert.deepEqual(calls.land.slice(2),[main]);
     }else assert.equal(calls.land.length,slow?(mode==='held-ok'?1:2):0);
     release();
     await p.waitForLoadState('domcontentloaded');
-    assert.equal(await p.evaluate(()=>window.starts),1,'The primary response launched the app again');
+    const counts=await p.evaluate(()=>[window.starts,window.engines,window.warmed,window.reused]);
+    assert.deepEqual(counts.slice(0,2),[1,1],'Duplicate engine or app');
+    if(counts[2]||mode==='late-app')assert.deepEqual(counts.slice(2),[1,1],'Renderer was not reused');
     assert.deepEqual(errors,[]);
     console.log(mode,m.ms+'ms',...Object.values(calls).map(a=>a.length));
   }finally{release();await context.close()}
@@ -105,7 +121,7 @@ async function check(browser,mode,qq){
 (async()=>{
   const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL,args:['--enable-unsafe-swiftshader']});
   try{
-    for(const [i,mode] of ['normal','held-ok','held-tamper','no-stream','held-no-mirror','last-cut','timeout','slow-start','no-digest','save-data'].entries())
+    for(const [i,mode] of ['normal','held-ok','held-tamper','no-stream','held-no-mirror','last-cut','timeout','slow-start','no-digest','save-data','late-app','burst-qq','burst-wechat'].entries())
       await check(browser,mode,i%2===1);
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

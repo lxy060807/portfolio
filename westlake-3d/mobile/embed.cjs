@@ -16,7 +16,7 @@ function slot(html,open,close,text) {
   assert(start>=0&&end>start&&start===html.lastIndexOf(open),'Invalid slot '+open);
   return html.slice(0,start+open.length)+text+html.slice(end);
 }
-async function embed(html,source,height) {
+async function embed(html,source,height,library) {
   // UMD must not attach to a host WebView's own AMD / CommonJS loader.
   const dist=path.dirname(path.dirname(require.resolve('fzstd')));
   const codec='/*! fzstd v0.1.1\n'+read(path.join(dist,'LICENSE')).trim()+'\n*/\n'+read(path.join(dist,'umd/index.js'));
@@ -46,6 +46,8 @@ async function embed(html,source,height) {
   // A classic inline script does not have import.meta. Preserve the worker
   // and optional module base of checkin.html, including under /portfolio/.
   assert(!source.includes('</script')&&source.trimEnd().endsWith('/* wl-mobile-end */'));
+  const lib=await minify(library,{module:true,compress:{passes:2},format:{comments:/^!/}});
+  const engine='(function(){\n"use strict";\n'+lib.code+'\n})();\n';
   const compact=await minify(source,{
     module:true,compress:{passes:2},format:{comments:/^!/}
   });
@@ -74,6 +76,7 @@ async function embed(html,source,height) {
   const items=[
     ['layout',theme],
     ['height',height],
+    ['engine',Buffer.from(engine)],
     ['app',Buffer.from(code)],
     // Put landmarks at the end of the HTML. The renderer can prepare
     // the terrain and street buffers while this last section arrives.
@@ -89,7 +92,7 @@ async function embed(html,source,height) {
   });
   // The decoder verifies and uses each section while the rest arrives.
   const crypto=require('node:crypto');
-  const groups=Object.entries({map:['app','city','surface'],land:['layout','height','sites']}).map(([name,keys])=>{
+  const groups=Object.entries({map:['engine','app','city','surface'],land:['layout','height','sites']}).map(([name,keys])=>{
     const members=items.filter(item=>keys.includes(item.name));
     assert.equal(members.length,keys.length);
     const data=Buffer.concat(members.map(({compressed})=>compressed));
@@ -101,8 +104,11 @@ async function embed(html,source,height) {
     ])];
   });
   // Only pin files already available at this exact revision.
-  const pinned='wl-map-1621b1ff1004745b.bin|wl-land-8a87cd1191292ca5.bin';
-  const revision=groups.map(item=>item[0]).join('|')===pinned?'cc62c2982c995110bc51bf6330754479afe838cf':'';
+  // A 160–230 ms first byte can still precede a 10+ second map transfer.
+  // Keep the inline and parser-time mobile decisions in sync.
+  const appRttMs='120';
+  const pinned='wl-map-24518024281002c5.bin|wl-land-8a87cd1191292ca5.bin';
+  const revision=groups.map(item=>item[0]).join('|')===pinned?'a0fd410efa435cef44712b178ae63f8da66a79de':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';
@@ -110,8 +116,8 @@ async function embed(html,source,height) {
     html=html.replace(at,early+'</script>\n'+at);
   }
   await inlineScript('wl-early-map',read('mobile/early.js')
-    .replace('__WL_REVISION__',revision).replace('__WL_FILE__',groups[0][0]));
-  const relay=read('mobile/delivery.js').replace('__WL_REVISION__',revision);
+    .replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision).replace('__WL_FILE__',groups[0][0]));
+  const relay=read('mobile/delivery.js').replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision);
   const boot=read('mobile/boot.js')
     .replace('/* WL_DELIVERY */',()=>relay)
     .replace('__WL_GROUPS__',JSON.stringify(groups));

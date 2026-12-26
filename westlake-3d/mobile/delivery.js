@@ -35,10 +35,9 @@ function watchDelivery([stream,land]) {
     if(received.has(name))return;
     const result=unpack(bytes,length,name==='surface');
     if(name==='layout'&&!document.body)await ready;
-    if(name==='app'){
-      await ready;
-      if(!ranLayout)await window.wlRequireLayout();
-    }
+    // Let the map module build its graph as soon as the DOM is complete.
+    // The scene still awaits wlRequireLayout before measuring the stage.
+    if(name==='app')await ready;
     if(!received.has(name))applySection(name,result);
   }
   function request(file,host,signal){
@@ -142,7 +141,7 @@ function watchDelivery([stream,land]) {
     }
   }
   async function loadStream(){
-    // The stored response contains only the three public sections, each
+    // The stored response contains only the public sections, each
     // checked again before use. Private browsing may disable cache storage.
     try{
       if(!flight&&navigator.serviceWorker?.controller&&window.caches){
@@ -161,7 +160,7 @@ function watchDelivery([stream,land]) {
     // On high-latency embedded visits, that burst is not evidence that
     // the origin can also deliver a half-megabyte second response.
     const slow=!!flight||performance.now()-first>171||
-      (window.wlEmbedded&&first>250&&!navigator.connection?.saveData);
+      (window.wlEmbedded&&first>__WL_APP_RTT__&&!navigator.connection?.saveData);
     const routes=!published?[null]:slow?[...cdn,null]:[null,...cdn];
     while(routes.length){
       if(navigator.onLine===false)await reconnect();
@@ -174,6 +173,14 @@ function watchDelivery([stream,land]) {
   // through its embedded sections, repair it through a verified source.
   async function rescueLand(){
     if(closed||ranLayout&&settledHeight&&settledSites)return;
+    // A complete response may still be in the parser's queue. Give it
+    // one brief chance to finish without a redundant 120 KiB transfer.
+    // A stopped parser must still be recoverable.
+    const end=performance.getEntriesByType('navigation')[0]?.responseEnd;
+    if(end>0 && performance.now()<end+1000){
+      landTimer=setTimeout(rescueLand,Math.ceil(end+1000-performance.now()));
+      return;
+    }
     const elapsed=performance.now()-first;
     // Use the actual parse milestones. The shoreline precedes the layout
     // payload. A fast shell followed by total silence is also a stall.

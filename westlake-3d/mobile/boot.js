@@ -128,6 +128,16 @@
   if(compact)window.wlLayoutQueue=new Set();
   // Warm the exact scene context while the client is still in flight.
   // Leave lower-density screens to the renderer's adaptive MSAA policy.
+  let graphicsReady=false;
+  function warmRenderer(){
+    if(!graphicsReady||!window.wlThree||window.wlPreparedRenderer||window.wlModuleStarted)return;
+    // The app reuses this very renderer, canvas and GL context.
+    try{
+      window.wlPreparedRenderer=new window.wlThree.Ja({
+        canvas:document.getElementById('scene'),antialias:false,alpha:false,powerPreference:'default'
+      });
+    }catch{/* The normal renderer initialization handles a lost context. */}
+  }
   if(compact&&devicePixelRatio>=1.5)window.wlPrepareGraphics=()=>{
     delete window.wlPrepareGraphics;
     try{
@@ -143,6 +153,8 @@
         'KHR_parallel_shader_compile','EXT_texture_filter_anisotropic']){
         gl.getExtension(name);
       }
+      graphicsReady=true;
+      warmRenderer();
     }catch{/* Renderer creation remains the capability check. */}
   };
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -166,6 +178,10 @@
   window.wlImportMap=async()=>{
     await window.wlEndTransfer?.();
     if(compact&&window.wlModuleStarted)return;
+    // Fall back to the original standalone module if the app packet failed.
+    window.wlPreparedRenderer?.dispose();
+    delete window.wlPreparedRenderer;
+    delete window.wlThree;
     try{return await import(window.wlEntry)}
     catch(error){
       if(!compact||window.wlModuleStarted||!(error instanceof TypeError||error instanceof SyntaxError))throw error;
@@ -274,12 +290,19 @@
         throw Error('Incomplete map theme');
       ranLayout=true;
       finishLayout(true);
-    }else if(name==='app'){
+    }else if(name==='engine'||name==='app'){
       if(window.wlModuleStarted)return;
       const entry=document.createElement('script');
       entry.textContent=new TextDecoder().decode(bytes);
       document.head.appendChild(entry);
       entry.remove();
+      if(name==='engine'){
+        if(!window.wlThree?.Ja)throw Error('Incomplete rendering engine');
+        warmRenderer();
+      }else{
+        delete window.wlThree;
+        delete window.wlPreparedRenderer;
+      }
     }else if(name==='height'){
       // The decoder can return a subarray after its private header.
       sendHeight([bytes.slice().buffer,false]);

@@ -31,6 +31,10 @@
   window.wlArrive=()=>{
     if(!compact.matches || !Element.prototype.animate ||
        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Keep all four groups inside the 255 ms in-app map reveal so
+    // the first drag has no lingering entrance animations.
+    const duration=window.wlEmbedded?205:320;
+    const stagger=window.wlEmbedded?14:34;
     const groups=[
       ['header .wl-location-tools, #westlake-utility', -4],
       ['.wl-map-switches, #lightscape-heading, #lightscape-map-controls', -3],
@@ -41,7 +45,7 @@
       for(const node of document.querySelectorAll(selectors)){
         if(node.hidden)continue;
         node.animate([{opacity:.18,translate:'0 '+y+'px'},{opacity:1,translate:'0 0'}],
-          {duration:320,delay:i*34,easing:'cubic-bezier(.23,.74,.32,1)',fill:'backwards'});
+          {duration,delay:i*stagger,easing:'cubic-bezier(.23,.74,.32,1)',fill:'backwards'});
       }
     });
   };

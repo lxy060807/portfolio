@@ -500,7 +500,14 @@
         const phase = clamp((now - tail.start) / tail.ms, 0, 1);
         shownPct = phase === 1 ? 100 : tail.from + (100 - tail.from) * phase;
       } else if (!spreadStartedAt) {
-        shownPct = reduced ? target : Math.max(shownPct, Math.min(shownPct + dt * .037, shownPct + (next - shownPct) * (1 - Math.exp(-dt / 215))));
+        // Once the survey is uploaded and the final two frames are being
+        // prepared, use their actual draw time to cover the last stretch.
+        // Leave the join open until the GPU fence releases the full map.
+        const drawing = vpW < 960 && target >= 93;
+        const goal = drawing && target >= 97 ? 99.3 : next;
+        const limit = drawing ? .066 : .037;
+        const smooth = 1 - Math.exp(-dt / (drawing ? 88 : 215));
+        shownPct = reduced ? target : Math.max(shownPct, Math.min(shownPct + dt * limit, shownPct + (goal - shownPct) * smooth));
       }
       if ((tail && shownPct === 100) || now - lastReport > 100) { report(shownPct); lastReport = now; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -694,7 +701,7 @@
   // must never hold the live map hostage.
   window.wlFinishShore = () => {
     if (reduced || stopped || vpW >= 960 || shownPct >= 99) return;
-    const finish = clamp((100 - shownPct) * 7, 48, 490);
+    const finish = clamp((100 - shownPct) * 7, 32, 490);
     return new Promise(resolve => {
       const timer = setTimeout(() => endRing?.(), finish + 110);
       endRing = () => { clearTimeout(timer); endRing = null; resolve(); };

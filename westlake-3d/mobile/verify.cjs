@@ -9,6 +9,20 @@ url.search = '?nearby=1&v=origin-search';
 
 function observeOpening() {
   const metrics = window.openingTest = {early: false, guide: false, moved:false};
+  // The composited shoreline worker owns the true start point. A fixed
+  // center alone does not catch a path that slides around the same lake.
+  if(window.Worker){
+    const post=Worker.prototype.postMessage;
+    Worker.prototype.postMessage=function(message,...rest){
+      const origin=message?.state?.lakeScreen?.pts?.[0];
+      if(origin){
+        const key=JSON.stringify(origin);
+        if(metrics.origin && metrics.origin!==key)metrics.moved=true;
+        metrics.origin=key;
+      }
+      return post.call(this,message,...rest);
+    };
+  }
   function tick() {
     const loader = document.getElementById('loader');
     const meta = window.__westlakeLoaderMeta?.();
@@ -20,7 +34,8 @@ function observeOpening() {
       else if (metrics.center !== key) metrics.moved = true;
     }
     if (!window.__ready && loader && (loader.inert || loader.hidden ||
-        loader.classList.contains('wl-backdrop-melt') || meta?.shownPct >= 100)) metrics.early = true;
+        loader.classList.contains('wl-backdrop-melt') || meta?.meltTriggered ||
+        meta?.spreadStartedAt || meta?.shownPct >= 100)) metrics.early = true;
     if (window.__ready && !metrics.scene) {
       const d = window.__sceneDiagnostics(), s = window.__stats;
       metrics.scene = { buildings: s.buildings, trees: s.groveCrowns, roads: s.roads, sites: s.sites,
@@ -159,6 +174,7 @@ async function verify(browser, width, height, mbps, fault) {
     assert(!result.guide && !result.early && s.horizon && s.frame >= 2 && !s.streaming);
     assert(s.buildings >= 19781 && s.trees >= 36175 && s.roads >= 8456 && s.sites >= 34);
     if (mbps) {
+      assert(result.origin, 'Shoreline worker did not receive a starting point');
       assert(result.ms <= 10000, 'Cold start exceeded 10 seconds');
       assert(s.triangles>600000,'Incomplete 3D scene');
       await gestures(p,cd,width,height);

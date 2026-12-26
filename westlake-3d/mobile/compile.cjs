@@ -17,6 +17,10 @@ async function build(){
     assert(app.includes(from),'Missing hook '+from.slice(0,70));
     app=app.replace(from,()=>to);
   };
+  // High-density phones can initialize WebGL while the second section is in
+  // flight. Low-density and recovery builds retain their existing MSAA policy.
+  replace('Qt=new Zm({canvas:Ln,antialias:',
+    'Qt=(__WL_STREAM__&&window.wlPreparedRenderer)||new Zm({canvas:Ln,antialias:');
   const causes=(await import('../map-ZM2ANRP6.js')).T;
   const trailIds=new Set([...between('var Dy="https://','function Qf(').matchAll(/Mn\("(\d+)"/g)].map(m=>m[1]));
   const roads=JSON.parse(read('westlake.json')).roads.filter(road=>causes.has(road.id)||trailIds.has(road.id))
@@ -265,18 +269,38 @@ async function build(){
   const license='/*! '+read('THREE-LICENSE.txt').trim()+' */\n';
   // The in-document bundle runs before the binary terrain arrives. Keep the
   // external fallback self-contained in case the document was cut short.
+  // The first verified packet contains the shared Three.js module. Use the
+  // exports selected by Bun, keeping unused functionality out of the packet.
+  // Both the map and its landmark builders must use the same class instances.
+  const engine='./map-YJTIW2MX.js';
+  const compile=(stream,external=[])=>execFileSync('bun',['build',scratch,'--target=browser','--minify',
+      '--define','__WL_STREAM__:'+stream,'--external=./map-YNIOCOAB.js','--external=./map-KI4WTU4X.js',...external],
+      {encoding:'utf8',maxBuffer:3*1024*1024}).replace(/\r\n/g,'\n').replace(/[ \t]+$/gm,'');
   function bundle(stream){
-    const raw=execFileSync('bun',['build',scratch,'--target=browser','--minify',
-      '--define','__WL_STREAM__:'+stream,'--external=./map-YNIOCOAB.js','--external=./map-KI4WTU4X.js'],
-      {encoding:'utf8',maxBuffer:3*1024*1024});
-    return license+'window.wlModuleStarted=true;\n'+raw.replace(/\r\n/g,'\n').replace(/[ \t]+$/gm,'')+'\n/* wl-mobile-end */\n';
+    const raw=compile(stream,stream?['--external='+engine]:[]);
+    return license+'window.wlModuleStarted=true;\n'+raw+'\n/* wl-mobile-end */\n';
   }
-  let inline;
+  let inline,library;
   fs.writeFileSync(scratch,app);
   try{
     inline=bundle(true);
     assert(inline.includes('window.wlElevation')&&!inline.includes(terrain.toString('base64')));
     fs.writeFileSync('app-mobile-v3.js',bundle(false));
+    const exports=new Set(),imports=[];
+    inline=inline.replace(/import\{([^}]+)\}from["']\.\/map-YJTIW2MX\.js["'];?/g,(_,list)=>{
+      const bindings=list.split(',').map(spec=>{
+        const [name,alias]=spec.trim().split(/\s+as\s+/);
+        assert(/^[\w$]+$/.test(name)&&(!alias||/^[\w$]+$/.test(alias)));
+        exports.add(name);
+        return alias?name+':'+alias:name;
+      });
+      imports.push(...bindings);return '';
+    });
+    assert(exports.size>40&&exports.has('Ja')&&!inline.includes(engine),'Unexpected mobile Three.js imports');
+    inline='const {'+imports.join(',')+'}=window.wlThree;\n'+inline;
+    fs.writeFileSync(scratch,'import * as THREE from "'+engine+'";\nwindow.wlThree={'+
+      [...exports].map(key=>key+':THREE.'+key).join(',')+'};');
+    library=license+compile(true);
   }finally{fs.unlinkSync(scratch)}
   let html=read('checkin.html');
   // Keep the phone interface on the original request path, including the
@@ -289,7 +313,7 @@ async function build(){
     assert(begin>=0&&end>begin&&begin===html.lastIndexOf(open),'Missing or repeated slot '+open);
     html=html.slice(0,begin+open.length)+'\n'+read(source).trim()+'\n'+html.slice(end);
   }
-  html=await require('./embed.cjs')(html,inline,terrain);
+  html=await require('./embed.cjs')(html,inline,terrain,library);
   fs.writeFileSync('checkin.html',html);
 }
 build().catch(error=>{console.error(error);process.exitCode=1});
