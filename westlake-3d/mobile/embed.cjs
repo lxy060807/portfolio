@@ -77,7 +77,15 @@ async function embed(html,source,height,library) {
   // stylesheet is part of the controls template on both delivery paths.
   html=slot(html,'<style id="wl-mobile-intro">','</style>',styles('mobile/intro.css').toString());
   assert(html.indexOf('<style id="wl-mobile-lakeside">')>html.indexOf('<template id="wl-view-controls">'));
-  html=slot(html,'<style id="wl-mobile-lakeside">','</style>',styles('mobile/interface.css').toString());
+  const controlsStyle=Buffer.concat([styles('mobile/interface.css'),styles('mobile/scene-panel.css')]);
+  html=slot(html,'<style id="wl-mobile-lakeside">','</style>',controlsStyle.toString());
+  // Bundle the small illustration into the controls. Both repair and
+  // direct paths get the same dial without a separate image request.
+  const painting=read('mobile/scene-panorama.svg').trim().replace(/>\s+</g,'><');
+  const dial=read('mobile/scene-panel.js');
+  const marker='/* WL_PANORAMA */';
+  assert(dial.split(marker).length===2&&!/[`$]/.test(painting),'Invalid scene illustration');
+  await inlineScript('wl-mobile-lakeside-actions',read('mobile/interface.js')+'\n'+dial.replace(marker,()=>painting));
   const theme=styles('checkin-layout-v1.css');
   // Transpose the three Int16 columns for compression. Buildings keep
   // their exact positions, dimensions, and order. The fallback is untouched.
@@ -167,8 +175,8 @@ async function embed(html,source,height,library) {
   // Keep the two requests available when a 1 Mbps link is rounded down.
   // Lower estimates and explicit data saver still get the single stream.
   const splitMbps='0.85';
-  const pinned='wl-map-eb9a415139fb624e.bin|wl-land-53d01b06265a8258.bin|wl-view-90116f51a7c94afd.bin|wl-core-f7db45f441b00c30.bin|wl-district-cf6f88e1f7d8ddb5.bin';
-  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'671bb1e4205b36fbf15fd3bba508c8dae37a7176':'';
+  const pinned='wl-map-1393a56fdbbb47d1.bin|wl-land-53d01b06265a8258.bin|wl-view-e225fa43a75a864a.bin|wl-core-f7db45f441b00c30.bin|wl-district-fd9bef1756a76bb1.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'82dc43f97c381680b4199fd45b46eb096899b07e':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';

@@ -17,6 +17,24 @@ async function build(){
     assert(app.includes(from),'Missing hook '+from.slice(0,70));
     app=app.replace(from,()=>to);
   };
+  // The range uses whole minutes. Round solar noon once, before updating
+  // the clock, its accessible value, and the sun position together.
+  replace('de=Y==="sunrise"?Z:Y==="sunset"?ne:(Z+ne)/2;_e(de,',
+          'de=Y==="sunrise"?Z:Y==="sunset"?ne:Math.round((Z+ne)/2);_e(de,');
+  // A preset may be today's date (e.g. spring on April 5). Keep that
+  // explicit selection when the map echoes the date back to the controls.
+  replace('function Se(L,Y){let $=Y||(L==="now"?D(Rn().date):L);for(let Z of E)',
+    'let wlSeasonToday="";function Se(L,Y){let $=Y||(L==="now"?D(Rn().date):L);if(L==="now"&&wlSeasonToday===$)L=$;for(let Z of E)');
+  replace('function Qe(){let L=Rn();clearTimeout(z)',
+    'function Qe(){wlSeasonToday="";let L=Rn();clearTimeout(z)');
+  replace('let $=F(L),Z=Number(f?.value??Rn().minute)',
+    'let $=F(L);wlSeasonToday=$===Rn().date?L:"";let Z=Number(f?.value??Rn().minute)');
+  // Rain and snow describe precipitation, not daylight. On phones the
+  // automatic theme also follows the solar dial. Respect manual overrides.
+  replace('ce=S?c.dataset.lightscapeTone==="night":oe==="night",K=z==="auto"?',
+    'ce=(S?c.dataset.lightscapeTone==="night":oe==="night")||(innerWidth<=959&&(oe==="rain"||oe==="snow")&&E?.hasAttribute("data-night")),K=z==="auto"?');
+  replace('M.observe(m,{attributes:!0,attributeFilter:["hidden"]}),F&&M.observe(F,',
+    'M.observe(m,{attributes:!0,attributeFilter:["hidden"]}),E&&M.observe(E,{attributes:!0,attributeFilter:["data-night"]}),F&&M.observe(F,');
   // A press still belongs to the original control. Keep the vertical
   // scale next to it, with room on the wider side for the entire readout.
   // Measure once on open, never while moving the finger.
@@ -399,8 +417,7 @@ async function build(){
   // small ink illustration, without an extra connection or late restyle.
   for(const [open,close,source] of [
     ['<img class="wl-boot-img" alt="" decoding="sync" fetchpriority="high" />','</div>','mobile/ink-fold.svg'],
-    ['<div id="wl-ink-hills" aria-hidden="true">','</div>','mobile/ink-hills.svg'],
-    ['<script id="wl-mobile-lakeside-actions">','</script>','mobile/interface.js']
+    ['<div id="wl-ink-hills" aria-hidden="true">','</div>','mobile/ink-hills.svg']
   ]){
     const begin=html.indexOf(open),end=html.indexOf(close,begin);
     assert(begin>=0&&end>begin&&begin===html.lastIndexOf(open),'Missing or repeated slot '+open);

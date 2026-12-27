@@ -2,8 +2,8 @@
 // submitted places, search results, third-party requests, or partial files.
 const scope=new URL(self.registration.scope);
 const prefix='westlake-ui-';
-const cacheName=prefix+'map-16';
-const entry='app-mobile-v3.js?v=11';
+const cacheName=prefix+'map-17';
+const entry='app-mobile-v3.js?v=12';
 const layout='checkin-layout-v1.css?v=17';
 const recovery=[entry,layout,'mobile/scenery-v3.bin','mobile/westlake-boot-map-mobile.webp'];
 const optional=['mobile/westlake-boot-mobile.webp','mobile/nearby-v3.bin','mobile/routes-v2.js',
