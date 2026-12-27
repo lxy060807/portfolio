@@ -1,7 +1,7 @@
 // Each window is a tiny illustration at the size of the control, not a map
 // capture. Paint a row on first use only. No extra fonts or image transfers.
 function lakeWindows(){
-  const paint=content=>'<svg aria-hidden="true" focusable="false" viewBox="0 0 120 84" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+content+'</svg>';
+  const paint=(content,box)=>'<svg aria-hidden="true" focusable="false" viewBox="'+box+'" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">'+content+'</svg>';
   const tint=(d,fill,alpha=1)=>'<path d="'+d+'" fill="'+fill+'" opacity="'+alpha+'"/>';
   const line=(d,color,w=1,alpha=1)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" opacity="'+alpha+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
   const disc=(cx,cy,r,fill,opacity=1)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'" opacity="'+opacity+'"/>';
@@ -10,15 +10,15 @@ function lakeWindows(){
   const paper='#fff7da',snow='#fbfffb';
   const colors={
     now:['#7db8bc','#fff4d5','#79afa1','#377f78','#113f42'],
-    sunrise:['#ffac67','#ffe6a4','#f4a465','#c85b3c','#783934'],
-    noon:['#6cbfdd','#f6f7d6','#65c1b3','#247a82','#124957'],
-    sunset:['#8b6292','#ffac69','#cf5850','#964050','#422839'],
+    sunrise:['#efaf72','#ffeab8','#e7a36f','#c85b3c','#783934'],
+    noon:['#7fbcc8','#f6f7d6','#8bbcb0','#247a82','#214753'],
+    sunset:['#806278','#f7bc83','#b96051','#964050','#422839'],
     night:['#111b49','#406999','#10405e','#172d5a','#07192e'],
     rain:['#668c9a','#e8efe5','#72a1a7','#53808a','#213f50'],
     snow:['#82a8cc','#eef7ff','#accbdb','#5786a9','#25455c'],
-    spring:['#f7aab7','#fff1d8','#e6aca4','#b05155','#542d39'],
+    spring:['#f1b6b4','#fff1d8','#e6aca4','#b05155','#542d39'],
     summer:['#8ecfc4','#f0f5cf','#4aaf95','#20806e','#034f4c'],
-    autumn:['#f9b25b','#fff0bb','#d68f53','#aa482a','#772726'],
+    autumn:['#e5a959','#fff0bb','#d68f53','#aa482a','#772726'],
     winter:['#8daec8','#fafafa','#91b5c8','#466f91','#244a62']
   };
   const peaks=(hills,ink)=>tint('M-2 35Q10 37 20 31L29 27 42 34Q53 39 60 36L72 29 79 31 95 22 108 29 123 24V52H-2Z',hills,.25)+
@@ -57,7 +57,7 @@ function lakeWindows(){
     return cold?disc(x,y,1.1+(i%4)*.31,snow,.93):line('M'+x+' '+y+'l-4 11',snow,1.15,.68);
   }).join('');
   const plum=c=>{
-    const petal='#df5275';
+    const petal='#ce4c59';
     const flower=(x,y,s,rot,shade)=>at(x,y,s,[0,72,144,216,288].map(a=>at(0,0,1,tint('M0 2C-12-3-10-16-2-14L0-11 3-14C12-15 11-3 0 2Z',shade),a)).join('')+
       disc(0,0,4,'#a4332c')+disc(1,-1,2,'#ffe39b')+line('M-6-3l3 1m7 1 3-2M0 4v2M-2-4l1-3','#fba990',1.7),rot);
     return tint('M0 84V66L26 49 48 39 61 19 54 38 71 35 87 25 100 23 91 27 73 38 58 43 42 48ZM26 57L34 28 31 16 37 29 34 46Z',c)+
@@ -97,10 +97,10 @@ function lakeWindows(){
   // The two projections share the causeway and the marker.
   const projection=(flat,ink)=>{
     const water='M38 25Q47 17 54 22L62 20 80 22Q91 30 89 41Q74 44 68 53L61 66Q53 63 51 56L43 57 42 62 29 58 32 50 25 48 28 42 35 41 29 37Z';
-    const chart=tint('M-8-22H137V112H-8Z','#b0c99e')+
-      tint('M-6 63Q43 77 54 61L65 63 71 46 87 33Q91 16 70 12Q86 2 127-4V111H-7Z','#eed7ab')+
+    const chart=tint('M-8-22H137V112H-8Z','#a3bfab')+
+      tint('M-6 63Q43 77 54 61L65 63 71 46 87 33Q91 16 70 12Q86 2 127-4V111H-7Z','#edd3a3')+
       line('M16 14L45 52 66 68 102 73M47 86L114 9M-4 71Q28 53 48 3M54 4L74 14 90 23 122 58M96-9L120 14M87 46L120 68M67 86L123 17M69-1Q90 15 113 1M12 64C0 51 33 42 21 20',paper,2.6)+
-      tint(water,'#298992')+line('M50 18L34 61M49 23L65 29 83 21',paper,2.15)+
+      tint(water,'#298183')+line('M50 18L34 61M49 23L65 29 83 21',paper,2.15)+
       tint('M53 39l7 1 1 5-6 1-4-2ZM35 33l8-8-2 9Z','#c4d3a3')+
       tint('M-8 77L31 74 78 82Q99 83 104 61L105 47 115 37 112-7H132V100H-7Z','#65acaf');
     const pin=(x,y)=>at(x,y,1,tint('M0 0C-4-8-10-10-10-17A10 10 0 0 1 10-17C10-10 4-8 0 0','#d34b2d')+disc(0,-17,4.3,'#ffedcf'));
@@ -127,9 +127,9 @@ function lakeWindows(){
     let result=stops(id,sky,air,lake);
     if(key==='top'||key==='perspective')return result+projection(key==='top',ink);
     const [x,y,r,color]={
-      sunrise:[54,40,18,'#ff7228'],sunset:[46,32,20,'#ffdf81'],
-      noon:[50,19,10,paper],now:[77,24,12,night?paper:'#f09a50'],
-      night:[56,26,16,'#fff9cb'],sky:[76,23,11,'#fca04d'],day:[68,25,14,'#ffb237']
+      sunrise:[51,38,15,'#f17c3f'],sunset:[46,34,17,'#ffdf81'],
+      noon:[53,26,9,paper],now:[74,29,10.5,night?paper:'#f09a50'],
+      night:[52,28,14,'#fff9cb'],sky:[76,23,11,'#fca04d'],day:[57,27,12,'#f1a14d']
     }[key]||[];
     if(r)result+=disc(x,y,r+5,color,.18)+disc(x,y,r,color);
     if(night)result+=line('M25 17h4m-2-2v4m67 12h5m-2-2v4m-58-23h3m-1-1v2',snow,1.2,.8);
@@ -137,40 +137,80 @@ function lakeWindows(){
     if(r)result+=reflection(x,night?'#ffdb73':color);
     switch(key){
       case 'now':
-        return result+willow(0,0,.89,ink)+birds(59,17,ink,.7)+skiff(57,65,.95,ink,'#dd9650');
+        return result+willow(0,0,.89,ink)+birds(44,21,ink,.63)+skiff(59,60,.84,ink,'#dd9650');
       case 'sunrise':
-        return result+birds(75,14,ink,.74)+tint('M0 38Q23 39 35 50L45 53H0Z',ink)+
-          tint('M57 67L88 63 85 68H66ZM78 61L79 36 82 61Z',ink)+tint('M77 61H62Q72 52 77 37Z',paper);
+        return result+birds(71,23,ink,.74)+tint('M0 38Q23 39 35 50L45 53H0Z',ink)+
+          tint('M51 60L82 57 78 62H60ZM71 56L72 31 75 56Z',ink)+tint('M70 56H55Q65 47 70 32Z',paper);
       case 'noon':
-        return result+birds(76,19,ink,.89)+bridge(61,57,.87,ink)+willow(0,0,.76,ink);
+        return result+birds(70,25,ink,.74)+bridge(61,53,.84,ink)+willow(0,0,.76,ink);
       case 'sunset':
-        return result+bank(ink,false)+tower(83,47,.65,ink)+birds(20,24,ink,.6);
+        return result+bank(ink,false)+tower(84,48,.52,ink)+birds(23,28,ink,.61);
       case 'month':
-        return result+willow(0,0,.8,ink)+
-          '<rect x="39" y="19" width="45" height="47" rx="6" fill="'+paper+'" stroke="'+ink+'" stroke-width="2.5"/>'+
-          tint('M40 33V24Q40 20 45 20H78Q83 20 83 24V33Z','#b64a34')+
-          line('M50 16V24M73 16V24',ink,4)+
-          '<text x="61" y="56" fill="'+ink+'" text-anchor="middle" style="font:bold 26px Georgia,serif">'+month+'</text>';
+        return result+disc(63,31,18,paper,.94)+willow(6,-4,.83,ink)+tower(87,49,.44,ink)+
+          '<text x="63" y="38" fill="'+ink+'" text-anchor="middle" style="font:600 23px Georgia,serif">'+month+'</text>'+
+          skiff(57,60,.55,ink,'#c9844d');
       case 'spring':return result+plum(ink);
       case 'summer':return result+lotus(ink);
       case 'autumn':return result+maple(ink);
       case 'winter':return result+snowyPavilion(ink);
       case 'day':
-        return result+birds(41,15,ink,.76)+bank(ink,false)+pavilion(91,48,.85,ink)+skiff(36,64,.5,ink,'#af5533');
+        return result+birds(31,25,ink,.66)+bank(ink,false)+pavilion(83,48,.82,ink)+skiff(45,61,.52,ink,'#af5533');
       case 'night':
-        return result+bank(ink,true)+tower(89,48,.59,ink,true)+skiff(41,68,.52,ink,'#e9a43e');
+        return result+bank(ink,true)+tower(85,49,.53,ink,true)+skiff(49,63,.47,ink,'#e9a43e');
       case 'rain':
         return result+willow(0,0,1,ink)+line('M66 60V41',ink,2.1)+
           tint('M43 43Q49 31 66 29Q82 31 90 43L85 42 78 45 71 43 66 44 61 43 53 45 48 42Z','#d94d2f')+
           line('M52 42Q56 32 65 30L76 43M66 27V30','#8d3224',1.3)+
-          skiff(67,66,.94,ink,'#ba8062')+weather(false);
-      case 'snow':return result+bridge(64,58,.92,ink,true)+weather(true);
+          skiff(64,63,.85,ink,'#ba8062')+weather(false);
+      case 'snow':return result+bridge(60,54,.85,ink,true)+weather(true);
       case 'sky':return result+willow(0,0,1.16,ink)+tower(100,51,.42,ink)+skiff(61,64,1.08,ink,'#e5a04e');
     }
     return result;
   }
+  // One illustration per button. Frames use local coordinates so the art and
+  // its rim stay together at narrow widths and when switching orientation.
+  const frame=(key,box,edge,art,detail,back='')=>paint(back+
+    '<defs><clipPath id="hl-cut-'+key+'">'+tint(edge,'#fff')+'</clipPath></defs>'+
+    '<g clip-path="url(#hl-cut-'+key+')">'+art+'</g>'+detail,box);
+  const silk=(key,art)=>{
+    const edge='M41.5 3a34 34 0 1 1 0 68a34 34 0 1 1 0-68Z';
+    return frame(key,'0 0 84 87',edge,at(-15,-1,.95,art),
+      line('M41.5 69V84','#906439',4)+line('M41 71V84','#e9c48a',1.6)+
+      line(edge,'#97754b',1.4)+line('M41.5 5a32 32 0 1 1 0 64a32 32 0 1 1 0-64Z','#fff3ce',1,.76)+
+      tint('M37 69Q42 68 46 69L44 75H39Z','#976838')+line('M39 71H44M40 74H43','#f9dfaa',1));
+  };
+  const scroll=(key,art)=>{
+    const edge='M14 4H106Q106 12 116 12V68Q106 68 106 76H14Q14 68 4 68V12Q14 12 14 4Z';
+    return frame(key,'0 0 120 80',edge,art,line(edge,'#957041',1.5)+
+      line('M16 6H104Q105 13 114 14V66Q105 67 104 74H16Q15 67 6 66V14Q15 13 16 6Z','#fff5d5',1,.96));
+  };
+  // The paper is an annular sector. Folds fan out from the brass pivot,
+  // with the bamboo showing through below the painted arc.
+  const edge='M1 32A75 75 0 0 1 119 32L77 66Q60 53 43 66Z';
+  // Join like strokes so opening both sets of fans adds only four paths
+  // per fold pattern, even on devices rendering SVG on the CPU.
+  const tip=(slot,r)=>{
+    const a=(slot-6)*8.5*Math.PI/180;
+    return (60+r*Math.sin(a)).toFixed(1)+' '+(79-r*Math.cos(a)).toFixed(1);
+  };
+  const rays=Array.from({length:13},(_,i)=>'M60 79L'+tip(i,28)).join('');
+  const ribs=line(rays,'#936131',2.5)+line(rays,'#eac58c',.88);
+  const pleat=offset=>Array.from({length:12},(_,i)=>
+    'M60 79L'+tip(i+offset,79)+' '+tip(i+offset+.5,79)+'Z').join('');
+  const folds=tint(pleat(0),'#fff4ce',.117)+tint(pleat(.5),'#452909',.069);
+  const fan=(key,art)=>frame(key,'0 0 120 84',edge,at(0,-6,1,art)+folds,
+    line(edge,'#84592d',1.15,.84)+line('M3 32A73 73 0 0 1 117 32','#ffeabd',1.3,.95)+
+    line('M60 79L1 32M60 79L119 32','#81532b',2.5)+
+    line('M60 78L2 32M60 78L118 32','#ecc581',1.1)+
+    disc(60,79,4.3,'#774b2a')+disc(60,79,3,'#e4b366')+disc(60,79,1.3,'#ffefd5'),ribs);
+  const framed=(key,now,month)=>{
+    const art=scene(key,now,month);
+    if(['perspective','top','sky'].includes(key))return scroll(key,art);
+    if(['month','spring','summer','autumn','winter'].includes(key))return silk(key,art);
+    return fan(key,art);
+  };
   return (key,minute,month,rise,set)=>{
     const now=minute<rise||minute>set?'night':minute<rise+80?'sunrise':minute>set-80?'sunset':'now';
-    return paint(scene(key,now,month));
+    return framed(key,now,month);
   };
 }

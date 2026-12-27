@@ -67,13 +67,35 @@
       if(focus&&on)button.focus({preventScroll:true});
     });
   }
+  // A pixel on a small phone can represent almost six minutes. Round a
+  // stationary tap at a major tick before the slider commits its change.
+  // Drags and keyboard steps retain the full one-minute resolution.
+  function enableHourTicks() {
+    const slider=range.closest('.wl-elastic-slider');
+    if(!slider)return;
+    let start=null;
+    slider.addEventListener('pointerdown',event=>{
+      start=visible&&event.button===0?{id:event.pointerId,x:event.clientX}:null;
+    });
+    slider.addEventListener('pointercancel',()=>{start=null});
+    slider.addEventListener('pointerup',event=>{
+      const down=start;
+      start=null;
+      if(!visible||!down||down.id!==event.pointerId||Math.abs(event.clientX-down.x)>2)return;
+      const minute=range.valueAsNumber;
+      const tick=Math.min(+range.max,Math.round(minute/360)*360);
+      if(minute===tick||Math.abs(minute-tick)>8)return;
+      range.value=String(tick);
+      range.dispatchEvent(new Event('input',{bubbles:true}));
+    },true);
+  }
   function makeSheet() {
     art=document.createElement('div');
     art.className='hl-paint';
     art.setAttribute('aria-hidden','true');
     art.innerHTML=`/* WL_PANORAMA */
       <div class="hl-line"><span class="hl-clock"></span><span class="hl-seal"></span></div>
-      <span class="hl-date"></span>`;
+      <span class="hl-date"></span><div class="hl-ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`;
     sheet.prepend(art);
     time=get('.hl-clock');date=get('.hl-date');seal=get('.hl-seal');
     orb=get('.hl-orb');reflection=get('.hl-glint');
@@ -106,6 +128,7 @@
       activate(themes[next],true);
     });
 
+    enableHourTicks();
     illustrate=lakeWindows();
     captions={};
     const label=enter.textContent;

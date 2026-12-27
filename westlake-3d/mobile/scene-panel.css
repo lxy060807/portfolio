@@ -13,9 +13,9 @@
     --hl-ridge: #1f625b;
     --hl-type: #123e39;
     --hl-window: #f3e8bc;
-    --hl-horizon: 78px;
-    --hl-options: 100px;
-    --hl-inset: 13px;
+    --hl-horizon: 84px;
+    --hl-options: 104px;
+    --hl-inset: 15px;
     display:grid !important;
     grid-template-columns:minmax(0,1fr) auto;
     grid-template-rows:var(--hl-horizon) 44px 48px auto;
@@ -70,7 +70,7 @@
     pointer-events:none;
     inset:0 0 auto;
     overflow:hidden;
-    height:calc(var(--hl-horizon) + 44px);
+    height:calc(var(--hl-horizon) + 50px);
     background:linear-gradient(to bottom,var(--hl-sky),var(--hl-air) 56%,var(--hl-lake) 70%);
     color:var(--hl-type);
     z-index:0;
@@ -87,21 +87,29 @@
     position:absolute !important;
     inset:0 0 auto;
     width:100% !important;
-    height:calc(var(--hl-horizon) + 29px) !important;
+    height:calc(var(--hl-horizon) + 22px) !important;
     max-width:none !important;
     max-height:none !important;
     fill:currentColor;
     stroke:none;
     color:var(--hl-ridge);
-    -webkit-mask-image:linear-gradient(90deg,transparent 82px,rgba(0,0,0,.18) 118px,#000 169px);
-    mask-image:linear-gradient(90deg,transparent 82px,rgba(0,0,0,.18) 118px,#000 169px);
+    -webkit-mask-image:linear-gradient(90deg,transparent var(--hl-veil,100px),#000 var(--hl-clear,168px));
+    mask-image:linear-gradient(90deg,transparent var(--hl-veil,100px),#000 var(--hl-clear,168px));
   }
+  .hl-bough,.hl-blossom,.hl-autumn,.hl-frost,
   .hl-snow,.hl-stars,.hl-rain,.hl-crescent,
   [data-hl-sky=night] .hl-disc,
   :is([data-hl-sky=rain],[data-hl-sky=snow]) :is(.hl-orb,.hl-glint){display:none}
   [data-hl-sky=night] :is(.hl-stars,.hl-crescent),
   [data-hl-sky=snow] .hl-snow,
   [data-hl-sky=rain] .hl-rain {display:block}
+  [data-season=winter] .hl-frost,
+  [data-season=summer] .hl-bough,
+  [data-season=spring] .hl-blossom,
+  [data-season=autumn] .hl-autumn {display:block;opacity:.9}
+  [data-hl-sky=night] :is(.hl-blossom,.hl-autumn,.hl-frost),
+  [data-hl-storm-night] :is(.hl-blossom,.hl-autumn){opacity:.36}
+  .hl-blossom {color:#45291c}
   .hl-rain {opacity:.52}
   .hl-line,.hl-date {
     position:absolute;
@@ -110,25 +118,35 @@
     display:flex;
     align-items:center;
   }
-  .hl-line {top:12px;gap:9px}
+  .hl-line {top:14px;gap:8px}
+  .hl-ticks {
+    position:absolute;
+    display:flex;justify-content:space-between;
+    inset:auto 22px 2px;
+    font:500 11px/14px system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
+    z-index:1;
+    color:var(--lake-secondary);
+  }
+  .hl-ticks span {display:flex;justify-content:center;width:0}
+  [data-ui-theme=dark] .hl-ticks{color:#d6e0dc}
   .hl-clock {
-    font:normal 42px/1 Georgia,"Times New Roman",serif;
+    font:normal 41px/1.02 "Times New Roman",serif;
     letter-spacing:-.025em;
     font-variant-numeric:tabular-nums lining-nums;
   }
   .hl-seal {
-    color:#ac3b23;
-    padding:3px 1.5px;
-    line-height:1;
+    color:#fff9e9;
+    background:#b94a30;
+    padding:4px 2px 2px;
     writing-mode:vertical-rl;
-    font:600 11px/1.06 var(--lake-type);
-    letter-spacing:1px;
-    border:1px solid currentColor;
-    border-radius:5px 3px 4px 3px;
+    font:600 11px/1.08 var(--lake-type);
+    letter-spacing:.14em;
+    border-radius:4px 3px 5px 3px;
     transform:rotate(3deg);
   }
-  :is([data-hl-sky=night],[data-hl-storm-night]) .hl-seal {color:#ffc391}
-  .hl-date {top:57px;font-size:13px;line-height:18px;letter-spacing:.04em;font-weight:500;opacity:.92}
+  :is([data-hl-sky=night],[data-hl-storm-night]) .hl-seal {background:#f5c296;color:#512811}
+  .hl-date {top:60px;font:500 13px/18px system-ui,sans-serif;letter-spacing:.06em}
   #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active :is(.westlake-scene-head,.westlake-solar,fieldset) {
     display:contents !important;
   }
@@ -176,32 +194,48 @@
     overflow:visible !important;
     background:linear-gradient(90deg,#314468 0%,#547691 calc(var(--hl-rise,25%) - 7%),#ef975d var(--hl-rise,25%),#efc671 42%,#f4c569 57%,#e78347 var(--hl-set,75%),#677396 calc(var(--hl-set,75%) + 7%),#2e4563 100%) !important;
     box-shadow:0 0 0 1px #fff7 !important;
-    height:4px !important;
+    height:2px !important;
     border:0 !important;
   }
   #wl-atlas #stage #westlake-scenes.hl-active .wl-elastic-track::after {
     content:"";
     position:absolute;
-    inset:7px 0 auto;
+    inset:6px 0 auto;
     height:3px;
-    opacity:.42;
+    opacity:.38;
     background:repeating-linear-gradient(90deg,var(--lake-secondary) 0 1px,transparent 1px calc(100% / 24));
   }
   #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active .wl-elastic-slider .wl-elastic-thumb {
-    background:radial-gradient(circle,#df8248 0 34%,#fffbeb 39% 100%) !important;
-    border:1.4px solid #cd8249 !important;
-    height:19px !important;width:19px !important;
+    box-sizing:border-box;
+    width:13px !important;
+    height:13px !important;
+    background:#bc492c !important;
+    border:2px solid #fff9e7 !important;
     border-radius:50% !important;
-    box-shadow:0 1px 4px #6c4d3044,0 0 0 3px #fff3 !important;
+    box-shadow:0 0 0 1px #a46135,0 1px 4px #6d4e313a !important;
+    overflow:visible !important;
     backdrop-filter:none !important;
     -webkit-backdrop-filter:none !important;
   }
+  /* Keep the touch/keyboard target on the clock rail. Only the boat floats above it. */
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active .wl-elastic-thumb::before {
+    content:"";
+    position:absolute;
+    display:block !important;
+    pointer-events:none;
+    width:var(--hl-boat,34px);
+    height:17px;
+    inset:auto auto 100% 50%;
+    transform:translateX(-50%);
+    transform-origin:50% 100%;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22'%3E%3Cg stroke='%23fff7de' stroke-width='2' stroke-linejoin='round' paint-order='stroke' fill='%23133f3b'%3E%3Cpath d='M3 13 Q11 16 22 15 T41 13 L36 18 Q22 19 9 18 Z'/%3E%3Cpath d='M13 14Q14 3 20 4L29 5Q33 6 34 14Z'/%3E%3Cpath d='M5 10L10 7L14 10H11L13 15H7L9 10Z'/%3E%3C/g%3E%3Cpath d='M3 13 Q11 16 22 15 T41 13 L36 18 Q22 19 9 18 Z' fill='%23123e38'/%3E%3Cpath d='M13 14Q14 4 20 4L28 5Q24 5 23 14ZM24 14Q24 4 29 5Q26 6 27 14Z' fill='%23936138'/%3E%3Cpath d='M15 13Q15 6 18 6Q22 6 22 13Z' fill='%23ffba54'/%3E%3Cpath d='M17 7V13M20 7V13M24 7L22 14M10 11L2 19' stroke='%23173e39' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M14 20h16M8 21h4M32 21h5' stroke='%2358786a' stroke-opacity='.7'/%3E%3C/svg%3E") center bottom / contain no-repeat;
+  }
   #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active .wl-elastic-slider[data-dragging=true] .wl-elastic-thumb {
-    width:23px !important;height:23px !important;
+    box-shadow:0 0 0 1px #af5327,0 0 0 6px #dc673a30 !important;
   }
   #wl-atlas #stage #westlake-scenes .hl-tabs {
     grid-area:3/1;
-    margin-left:calc(var(--hl-inset) - 4px);
+    margin:5px 0 -5px calc(var(--hl-inset) - 4px);
     display:grid;
     gap:0;
     grid-template-columns:repeat(4,minmax(0,1fr));
@@ -221,21 +255,29 @@
     white-space:nowrap;
     border:0 !important;
   }
-  #wl-atlas #stage #westlake-scenes.hl-active .hl-tabs button[aria-selected=true] {
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active .hl-tabs button[aria-selected=true] {
+    font-size:17px !important;
     color:var(--lake-ink) !important;
     font-weight:700 !important;
+  }
+  .hl-tabs::before {
+    content:"";
+    position:absolute;
+    inset:auto 0 4.5px;
+    height:1px;
+    background:linear-gradient(90deg,transparent,var(--lake-rule) 13% 87%,transparent);
   }
   .hl-tabs::after {
     content:"";
     width:25%;
-    height:4px;
+    height:6px;
     position:absolute;
     pointer-events:none;
     left:0;
-    bottom:6px;
+    bottom:2px;
     background:var(--lake-seal);
-    clip-path:polygon(27% 78%,35% 34%,47% 19%,62% 22%,70% 9%,75% 29%,71% 66%,62% 56%,59% 74%,34% 89%);
-    transform:translateX(var(--hl-tab-shift,0%)) rotate(-3deg);
+    clip-path:polygon(26% 46%,44% 35%,50% 0,56% 35%,74% 46%,56% 64%,50% 100%,44% 64%);
+    transform:translateX(var(--hl-tab-shift,0%));
   }
   [data-wl-topic=season] .hl-tabs{--hl-tab-shift:100%}
   [data-wl-topic=weather] .hl-tabs{--hl-tab-shift:200%}
@@ -247,7 +289,7 @@
     place-items:center;
     justify-self:end;
     padding:0 !important;
-    margin:0 var(--hl-inset) 0 4px !important;
+    margin:5px var(--hl-inset) -5px 4px !important;
     width:auto !important;
     min-width:0 !important;
     height:48px !important;
@@ -255,7 +297,7 @@
     background:none !important;
     border:0 !important;
     box-shadow:none !important;
-    color:#fffceb !important;
+    color:var(--lake-ink) !important;
     font-size:13px !important;
     letter-spacing:0 !important;
   }
@@ -264,13 +306,11 @@
     align-items:center;
     justify-content:center;
     gap:6px;
-    height:32px;
-    padding:0 10px 0 12px;
+    height:18px;
+    padding:0 2px 0 12px;
     font:600 14px/1 var(--lake-type);
     letter-spacing:.04em;
-    border-radius:17px 5px;
-    background:var(--lake-nav-bg);
-    box-shadow:inset 0 0 0 1px #f2d3a738;
+    border-left:1px solid var(--lake-rule);
   }
   #wl-atlas #stage #westlake-scenes .hl-enter svg {
     stroke:currentColor;
@@ -280,7 +320,7 @@
     display:inline-block !important;
     width:13px !important;
     height:13px !important;
-    color:#ffdea0;
+    color:var(--lake-seal);
   }
   #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active [role=tabpanel]:not([hidden]){
     grid-area:4/1/5/-1 !important;
@@ -293,7 +333,7 @@
     width:auto !important;
     gap:4px !important;
     padding:0 !important;
-    margin:5px var(--hl-inset) 0 !important;
+    margin:12px var(--hl-inset) 0 !important;
     border:none !important;
     background:none !important;
     box-shadow:none !important;
@@ -326,86 +366,89 @@
   }
   .hl-print,.hl-name,.hl-caption{pointer-events:none;flex:none}
   .hl-print {
-    position:relative;display:block;
-    width:calc(100% - 8px);max-width:88px;
-    height:var(--hl-image,56px);
-    border-radius:48px 48px 6px 6px;
-    margin:0 0 6px;
+    display:block;
+    width:91%;
+    height:var(--hl-fan,52px);
+    margin:0 0 7px;
+    transform-origin:50% 90%;
   }
+  [data-wl-topic=season] .hl-print {width:100%;height:var(--hl-silk,68px)}
+  [data-wl-topic=weather] .hl-print {height:var(--hl-wide,63px)}
+  [data-wl-topic=view] .hl-print {height:var(--hl-wide,63px)}
   #wl-atlas #stage #westlake-scenes.hl-active .hl-print svg {
     display:block !important;
-    height:100% !important;width:100% !important;
+    height:100% !important;
+    width:100% !important;
     margin:0 !important;
-    border-radius:inherit;
-    fill:none !important;stroke:none !important;
-    overflow:hidden;
+    max-width:none !important;
+    max-height:none !important;
+    fill:none !important;
+    stroke:none !important;
+    overflow:visible;
   }
   .hl-name {
     display:block;
+    padding:1px 7px 1px 8px;
     font:600 15px/20px var(--lake-type);
-    letter-spacing:.06em;
-    margin-inline-end:-.06em;
+    letter-spacing:.08em;
     white-space:nowrap;
   }
-  .hl-caption{display:block;font:500 12px/15px system-ui,sans-serif;letter-spacing:.025em;font-variant-numeric:tabular-nums;color:var(--lake-secondary)}
-  .hl-print::before,.hl-print::after{content:"";position:absolute;pointer-events:none}
-  .hl-print::before {
-    inset:1px;border-radius:inherit;
-    box-shadow:inset 0 0 0 1px #fff6,0 0 0 1px #82653d33;
+  .hl-caption {
+    display:block;
+    margin-top:3px;
+    font:500 12px/15px system-ui,sans-serif;
+    letter-spacing:.025em;
+    font-variant-numeric:tabular-nums;
+    color:var(--lake-secondary);
   }
-  [aria-pressed=true]>.hl-print::before {
-    inset:-3px;
-    border:1.7px solid var(--lake-seal);
-    box-shadow:none;
+  [aria-pressed=true]>.hl-name {
+    color:#fff9e9;
+    font-weight:700;
+    border-radius:5px 3px 5px 3px;
+    background:linear-gradient(115deg,#b94430,#a1381d);
+    box-shadow:inset 0 0 0 1px #a7472c, inset 0 0 0 2px #fff0d129;
   }
-  [aria-pressed=true]>.hl-print::after {
-    background:var(--lake-seal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3.5 10Q4.5 8.2 8.4 11.7Q15 4.1 17 5.1Q15 7 9.7 15Q8.6 16.4 7.4 15.1Z' fill='%23fff9df'/%3E%3C/svg%3E") center/cover;
-    width:16px;height:16px;
-    border:1.5px solid #fff5dc;
-    right:-5px;bottom:-3px;
-    border-radius:7px 4px 5px 4px;
-    transform:rotate(-5deg);
-    box-shadow:0 1px 3px #35190029;
-  }
-  [aria-pressed=true]>.hl-name {color:var(--lake-seal);font-weight:700}
   [aria-pressed=true]>.hl-caption{color:var(--lake-ink)}
-  [data-wl-topic=season] .hl-print{
-    height:auto;aspect-ratio:1;width:calc(100% - 5px);
-    max-width:62px;border-radius:50%;
+  [data-ui-theme=dark] [aria-pressed=true]>.hl-name {
+    background:#ffcfa7;
+    box-shadow:none;
+    color:#431d10;
   }
-  [data-wl-topic=season] .hl-print::after{right:0;bottom:-1px}
-  [data-wl-topic=view] .hl-print {
-    border-radius:40% 40% 8px 8px / 49% 49% 8px 8px;
-    max-width:106px;
-    height:var(--hl-view-size,58px);
-  }
-  [data-wl-topic=weather] .hl-print{height:var(--hl-view-size,58px)}
-  [data-ui-theme=dark] [aria-pressed=true]>.hl-print::after{background-color:#bb432b}
   @media(prefers-reduced-motion:no-preference) {
-    .hl-tabs::after{transition:transform .24s cubic-bezier(.25,.69,.17,1)}
-    .hl-print {transition:transform .16s ease-out}
-    button:active>.hl-print{transform:scale(.94)}
-    [aria-pressed=true]>.hl-print::after{animation:hl-stamp .2s ease-out}
-    @keyframes hl-stamp{from{opacity:0;transform:scale(1.34) rotate(5deg)}}
-    #westlake-scenes.hl-active [role=tabpanel]:not([hidden]) .hl-print{
-      animation:hl-open-window .23s cubic-bezier(.18,.73,.3,1) backwards;
+    .hl-tabs::after {transition:transform .24s cubic-bezier(.25,.69,.17,1)}
+    #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active .wl-elastic-slider[data-dragging=true] .wl-elastic-thumb::before {
+      animation:hl-sail .28s ease-out;
     }
-    @keyframes hl-open-window{from{opacity:.25;transform:translateY(3px)}}
+    @keyframes hl-sail {50%{transform:translateX(-50%) rotate(5deg)}}
+    .hl-print {transition:transform .18s ease-out}
+    button:active>.hl-print {transform:scale(.94)}
+    [aria-pressed=true]>.hl-name {animation:hl-stamp .21s ease-out}
+    @keyframes hl-stamp {from{transform:scale(1.12) rotate(-2deg)}}
+    #westlake-scenes.hl-active [role=tabpanel]:not([hidden]) .hl-print {
+      animation:hl-open-window .25s var(--hl-wait,0ms) cubic-bezier(.18,.73,.3,1) backwards;
+    }
+    .hl-active [role=tabpanel] button:nth-of-type(2) {--hl-wait:20ms}
+    .hl-active [role=tabpanel] button:nth-of-type(3) {--hl-wait:40ms}
+    .hl-active [role=tabpanel] button:nth-of-type(4) {--hl-wait:60ms}
+    .hl-active [role=tabpanel] button:nth-of-type(5) {--hl-wait:80ms}
+    .hl-active:is([data-wl-topic=hour],[data-wl-topic=weather]) .hl-print {--hl-open:.78;--hl-turn:-4deg}
+    @keyframes hl-open-window {from{opacity:0;transform:translateY(3px) rotate(var(--hl-turn,0deg)) scaleX(var(--hl-open,.96))}}
   }
   @media(max-width:355px),(max-height:660px) {
     #wl-atlas body.westlake-v3.atlas-checkin[data-season] #stage #westlake-scenes.hl-active:not([hidden]){
-      --hl-horizon:64px;--hl-options:82px;--hl-inset:9px;
-      padding-bottom:9px !important;
+      --hl-horizon:64px;--hl-options:84px;--hl-inset:9px;
+      --hl-veil:calc(100% - 193px);--hl-clear:calc(100% - 143px);
+      --hl-fan:43px;--hl-silk:55px;--hl-wide:52px;
+      padding-bottom:10px !important;
     }
     .hl-line{top:8px;left:15px;gap:6px}.hl-clock{font-size:35px}
     .hl-date{top:45px;left:15px;font-size:12px}
-    .hl-enter{font-size:12px;padding:0 7px;gap:3px}
+    .hl-enter{font-size:12px;padding:0 0 0 8px;gap:3px}
     #wl-atlas body.westlake-v3 #stage #westlake-scenes .hl-tabs button {font-size:14px !important}
-    #wl-atlas #stage #westlake-scenes.hl-active {--hl-image:43px;--hl-view-size:49px}
-    .hl-name{font-size:14px;line-height:17px}
-    .hl-print{margin-bottom:4px;max-width:69px}
-    [data-wl-topic=season] .hl-print{max-width:50px}
-    [data-wl-topic=view] .hl-print{max-width:88px}
+    #wl-atlas body.westlake-v3 #stage #westlake-scenes .hl-tabs button[aria-selected=true] {font-size:15px !important}
+    .hl-name{font-size:14px;line-height:17px;padding-inline:5px}
+    .hl-print{margin-bottom:4px}
+    .hl-caption{margin-top:2px}
   }
   #wl-atlas body.westlake-v3.atlas-checkin.lightscape-mode #stage[data-wl-light-open] #westlake-scenes.hl-active:not([hidden]){
     bottom:calc(var(--wl-nav-reserve,64px) + 10px) !important;
@@ -447,22 +490,42 @@
       right:var(--lake-end) !important;
     }
   }
-  @media(max-height:374px) {
+  /* Leave a full row for the close target. Overlap here causes mobile
+     touch adjustment to send late-evening scrubs to the close button. */
+  @media(max-height:389px) {
     #wl-atlas body.westlake-v3.atlas-checkin[data-season] #stage #westlake-scenes.hl-active:not([hidden]){
-      --hl-horizon:35px;--hl-options:55px;
+      --hl-horizon:56px;
+      --hl-options:76px;
+      --hl-fan:37px;
+      --hl-silk:49px;
+      --hl-wide:46px;
+      --hl-boat:29px;
+      --hl-veil:calc(100% - 179px);
+      --hl-clear:calc(100% - 123px);
       grid-template-rows:var(--hl-horizon) 44px 44px auto;
       padding-bottom:6px !important;
     }
-    #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active [role=tabpanel]:not([hidden]) {margin-top:2px !important}
-    #wl-atlas #stage #westlake-scenes.hl-active {--hl-image:34px;--hl-view-size:34px}
-    .hl-print {margin-bottom:4px;max-width:53px}
-    [data-wl-topic=view] .hl-print{max-width:68px}
-    [data-wl-topic=season] .hl-print{max-width:35px}
-    [aria-pressed=true]>.hl-print::after{width:13px;height:13px}
+    #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active [role=tabpanel]:not([hidden]) {margin-top:4px !important}
+    #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active #westlake-scenes-close {top:0}
+    #wl-atlas #stage #westlake-scenes .hl-tabs {margin-block:0}
+    #wl-atlas body.westlake-v3.atlas-checkin #stage #westlake-scenes.hl-active #westlake-immersive-lake {margin-block:0 !important;height:44px !important}
     .hl-name{font:600 13px/16px var(--lake-type)}
-    .hl-date,.hl-caption {display:none}
+    .hl-date{top:37px;line-height:16px}
+    .hl-ticks {display:none}
     .hl-seal {transform:rotate(3deg) scale(.8)}
-    .hl-clock {font-size:29px}
+    .hl-clock {font-size:30px}
     .hl-line {top:5px;gap:4px}
+  }
+  @media(max-height:355px) {
+    #wl-atlas body.westlake-v3.atlas-checkin[data-season] #stage #westlake-scenes.hl-active:not([hidden]){
+      --hl-horizon:50px;
+      --hl-options:52px;
+      padding-bottom:4px !important;
+    }
+    #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active [role=tabpanel]:not([hidden]) {margin-top:0 !important}
+    #wl-atlas #stage #westlake-scenes.hl-active .hl-print {height:31px;margin-bottom:3px}
+    .hl-line {top:3px}
+    .hl-date {top:34px}
+    .hl-caption {display:none}
   }
 }

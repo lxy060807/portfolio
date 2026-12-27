@@ -54,6 +54,15 @@ async function verify(page,short) {
         }
       }
       const input=q('input[type=range]'),n=+input.value;
+      const slider=rect(input.closest('.wl-elastic-slider')),close=rect(q('#westlake-scenes-close'));
+      if(close.bottom>slider.top)issues.push('boat overlaps close target');
+      if(getComputedStyle(q('.wl-elastic-thumb'),'::before').backgroundImage==='none')issues.push('missing boat');
+      if(q('.hl-ticks').offsetHeight){
+        const track=rect(q('.wl-elastic-track'));
+        [...el.querySelectorAll('.hl-ticks span')].forEach((label,i)=>{
+          if(Math.abs(rect(label).x-track.x-track.width*i/4)>1)issues.push('off-grid time '+label.textContent);
+        });
+      }
       const text=[Math.floor(n/60),n%60].map(x=>('0'+x).slice(-2)).join(':');
       for(const str of [q('.hl-clock').textContent,q('#westlake-solar-readout').textContent,input.getAttribute('aria-valuetext')]){
         if(!str?.includes(text)||/:\d+\.\d+/.test(str))issues.push('clock '+str+' != '+text);
@@ -93,6 +102,16 @@ async function verify(page,short) {
     assert.equal(await page.locator('#westlake-time-pill-text').getAttribute('data-clock'),result);
   }
   const rail=page.locator(sheet+' .wl-elastic-track');
+  const tapTick=async (fraction,expected)=>{
+    const r=await rail.boundingBox();
+    await page.touchscreen.tap(r.x+fraction*r.width,r.y+r.height/2-13);
+    await page.waitForTimeout(210);
+    assert(await panel.isVisible(),'tap on the boat closed the panel');
+    assert.equal((await check('hour','hour tick')).text,expected);
+  };
+  for(const [fraction,result] of [[0,'00:00'],[.25,'06:00'],[.5,'12:00'],[.75,'18:00'],[1,'23:59']]){
+    await tapTick(fraction,result);
+  }
   const track=await rail.boundingBox();
   await page.touchscreen.tap(track.x+track.width*.15,track.y+track.height/2);
   await page.waitForTimeout(420);
@@ -138,6 +157,8 @@ async function verify(page,short) {
   await page.waitForTimeout(550);
   await open();
   await check('hour','horizontal');
+  await tapTick(1,'23:59');
+  await tapTick(.5,'12:00');
   await choose('season');
   await choose('weather');
   await choose('view');
