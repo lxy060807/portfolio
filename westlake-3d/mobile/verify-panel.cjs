@@ -38,6 +38,21 @@ async function verify(page,short) {
         const h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
         if(!(b.closest('.wl-elastic-slider')||b).contains(h))issues.push(title+' covered by '+h?.outerHTML.slice(0,72));
       }
+      const items=[...shown[0].querySelectorAll('button')];
+      if(items.length!=={hour:4,season:5,weather:4,view:3}[el.dataset.wlTopic])issues.push('option count');
+      const ids=[...el.querySelectorAll('.hl-print [id]')].map(e=>e.id);
+      if(ids.length!==new Set(ids).size)issues.push('duplicate paint IDs');
+      for(const b of items){
+        const label=b.querySelector('.hl-name'),image=b.querySelector('.hl-print[aria-hidden=true] svg');
+        if(!image||!label?.textContent||!image.querySelector('path')||!image.clientWidth)issues.push('missing art or label');
+        const box=rect(b);
+        for(const part of b.children){
+          const r=rect(part);
+          if(!r.width||!r.height)continue;
+          if(r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1)
+            issues.push(label.textContent+' clipped '+[part.className,r.width,r.height,box.width,box.height]);
+        }
+      }
       const input=q('input[type=range]'),n=+input.value;
       const text=[Math.floor(n/60),n%60].map(x=>('0'+x).slice(-2)).join(':');
       for(const str of [q('.hl-clock').textContent,q('#westlake-solar-readout').textContent,input.getAttribute('aria-valuetext')]){
@@ -124,6 +139,8 @@ async function verify(page,short) {
   await open();
   await check('hour','horizontal');
   await choose('season');
+  await choose('weather');
+  await choose('view');
   await page.setViewportSize(dims);
   await page.waitForTimeout(570);
   await open();
@@ -142,6 +159,7 @@ async function verify(page,short) {
     await page.waitForTimeout(700);
     if(await panel.isHidden())await tap(time);
     assert.equal(await panel.locator('[role=tablist]:visible').count(),0);
+    assert.equal(await panel.locator('.hl-print,.hl-name,.hl-caption').count(),0);
     for(const key of ['[data-wl-season=summer]','[data-sun-moment=noon]','[data-westlake-camera=sky]','[data-westlake-scene=rain]','#westlake-immersive-lake']){
       assert(await panel.locator(key).isVisible(),'desktop missing '+key);
     }
@@ -149,6 +167,22 @@ async function verify(page,short) {
     await page.waitForTimeout(600);
     await open();
     await check('hour','return from desktop');
+
+    // A WeChat referral code must not force the automatic map into daylight.
+    const link=new URL(url);
+    link.search='?nearby=1&v=origin-search&scene=1001';
+    await page.clock.setFixedTime(new Date('2026-12-27T13:00:00Z'));
+    await page.goto(link.href,{waitUntil:'commit',timeout:32000});
+    await page.waitForFunction(()=>window.__ready&&document.getElementById('loader').hidden,null,{timeout:38000});
+    assert.equal(new URL(page.url()).searchParams.get('view'),'map');
+    assert.equal(await page.getAttribute('html','data-loader-tone'),'night');
+    assert.equal(await page.getAttribute('html','data-lighting'),'night');
+    await open();
+    const evening=await check('hour','night entry');
+    assert.equal(evening.text,'21:00');
+    assert.equal(evening.sky,'night');
+    await choose('weather');
+    assert.equal(await panel.locator('[data-westlake-scene][aria-pressed=true]').getAttribute('data-westlake-scene'),'night');
   }
   assert.deepEqual(errors,[]);
   console.log(channel,dims.width+'x'+dims.height,short?'nearby':'map','passed');

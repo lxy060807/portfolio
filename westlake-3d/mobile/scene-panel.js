@@ -19,8 +19,45 @@
   const named = new Map();
   const localTime = minute => [Math.floor(minute/60),minute%60].map(x=>String(x).padStart(2,'0')).join(':');
   const setText = (el,text) => { if (el.textContent !== text) el.textContent=text; };
-  const glyph = shape => '<svg viewBox="0 0 32 32" class="hl-glyph" aria-hidden="true" focusable="false">'+shape+'</svg>';
+  /* WL_WINDOWS */
+  let illustrate;
+  const originals=new Map();
+  const names={
+    spring:'春晓',summer:'夏荷',autumn:'秋枫',winter:'冬雪',
+    day:'晴日',night:'月夜',rain:'烟雨',snow:'落雪',
+    perspective:'3D 鸟瞰',top:'2D 平面',sky:'湖畔'
+  };
+  function showWindows(panel) {
+    if(originals.has(panel.querySelector('button')))return;
+    const date=new Date(Date.now()+8*3600000);
+    const now=date.getUTCHours()*60+date.getUTCMinutes();
+    const sun=note.textContent.match(/\d+/g)?.map(Number);
+    const rise=sun?.length>=7?sun[3]*60+sun[4]:360;
+    const set=sun?.length>=7?sun[5]*60+sun[6]:1080;
+    for(const button of panel.querySelectorAll('button')){
+      const {sunMoment,wlSeason,westlakeScene,westlakeCamera}=button.dataset;
+      const id=sunMoment||(wlSeason==='now'?'month':wlSeason)||westlakeScene||westlakeCamera;
+      if(!id)continue;
+      originals.set(button,[...button.childNodes]);
+      const sample=document.createElement('span');
+      sample.className='hl-print';
+      sample.setAttribute('aria-hidden','true');
+      sample.innerHTML=illustrate(id,now,date.getUTCMonth()+1,rise,set);
+      const label=document.createElement('span');
+      label.className='hl-name';
+      label.textContent=names[id]||button.textContent;
+      button.replaceChildren(sample,label);
+      if(sunMoment){
+        const small=captions[sunMoment]=document.createElement('span');
+        small.id='hl-time-'+sunMoment;
+        small.className='hl-caption';
+        small.setAttribute('aria-hidden','true');
+        button.append(small);
+      }
+    }
+  }
   function activate(key,focus=false) {
+    showWindows(panels[themes.indexOf(key)]);
     sheet.dataset.wlTopic=key;
     tabs.forEach((button,i) => {
       const on=themes[i]===key;
@@ -69,32 +106,8 @@
       activate(themes[next],true);
     });
 
-    // A clock, two horizons and a high sun distinguish the four times.
-    const edge='<path d="M2 19h28M6 22h19M11 25h10M14 28h4"/>';
-    const dawn='<path class="hl-tone" d="M8.5 19a7.5 7.5 0 1 1 15 0Z"/>';
-    const iconSet={
-      now:'<circle cx="16" cy="16" r="11"/><path d="M16 7v1m0 16v1M7 16h1m16 0h1"/><path class="hl-hand" d="M16 10v6l4.8 2.5"/>',
-      sunrise:dawn+edge+'<path d="M16 3v4m-9-.6 2.2 2.4M25 6.4l-2.2 2.4M2 13l3 1m22 0 3-1"/>',
-      noon:'<circle class="hl-tone" cx="16" cy="16" r="7.3"/><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6 6l2.9 2.9m14.2 14.2L26 26m0-20-2.9 2.9M8.9 23.1 6 26"/>',
-      sunset:dawn+edge+'<path d="M2 9q3.8-.5 5.3 2.2Q9 8.1 12 8m6-1q2-1 3.5 1Q23 5.5 26 5.5"/>',
-      perspective:'<path d="m16 3 12 7v13l-12 7-12-7V10Z M4 10l12 7 12-7M16 17v13"/>',
-      top:'<path d="m3 7 9-3 8 3 9-3v21l-9 3-8-3-9 3ZM12 4v21M20 7v21"/>',
-      sky:'<path class="hl-tone" d="M8 19a8 8 0 0 1 16 0Z"/><path d="M2 18q3-3 7 0t7 0 7 0 7 0M2 22q3-3 7 0t7 0 7 0 7 0M10 26h12"/>'
-    };
+    illustrate=lakeWindows();
     captions={};
-    for(const button of all('[data-sun-moment],[data-westlake-camera]')){
-      const m=button.dataset.sunMoment;
-      button.insertAdjacentHTML('afterbegin',glyph(iconSet[m||button.dataset.westlakeCamera]));
-      if(m){
-        const small=captions[m]=document.createElement('span');
-        small.id='hl-time-'+m;
-        small.className='hl-caption';
-        small.setAttribute('aria-hidden','true');
-        button.append(small);
-      }
-    }
-    const month=get('[data-wl-season="now"]');
-    month.insertAdjacentHTML('afterbegin',glyph('<rect x="4" y="6" width="24" height="22" rx="4"/><path d="M4 12h24M10 3v6m12-6v6m-11 11 3 3 7-7"/>'));
     const label=enter.textContent;
     enter.innerHTML='<span class="hl-old"></span><span class="hl-enter">沉浸湖畔<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></span>';
     enter.firstElementChild.textContent=label;
@@ -146,6 +159,8 @@
       visible=false;
       if(!mobile&&tabBar){
         sheet.classList.remove('hl-active');
+        for(const [button,children] of originals)button.replaceChildren(...children);
+        originals.clear();
         for(const [panel,[role,label]] of named){
           panel.hidden=false;
           panel.removeAttribute('aria-labelledby');
@@ -169,11 +184,11 @@
       panel.removeAttribute('aria-label');
       panel.setAttribute('aria-labelledby',tabs[i].id);
     });
+    activate('hour');
     for(const button of all('[data-sun-moment]')){
       button.setAttribute('aria-describedby',captions[button.dataset.sunMoment].id);
     }
     visible=true;
-    activate('hour');
     sync();
     tracker.observe(note,{subtree:true,childList:true,characterData:true});
     tracker.observe(readout,{subtree:true,childList:true,characterData:true});

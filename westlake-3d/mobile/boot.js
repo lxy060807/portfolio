@@ -182,7 +182,7 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=12':'./app-YZ7OMR73.js?v=mobile-lake-12';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=13':'./app-YZ7OMR73.js?v=mobile-lake-12';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
   let moduleJob;

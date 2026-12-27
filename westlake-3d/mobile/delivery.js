@@ -33,7 +33,7 @@ function watchDelivery([stream,land,view]) {
   let lateBody=false;
   const codec=new Promise(resolve=>{window.wlCodecReady=resolve});
   const ready=new Promise(resolve=>{window.wlShellReady=resolve});
-  const key='./mobile/'+stream[0], cacheName='westlake-ui-map-17';
+  const key='./mobile/'+stream[0], cacheName='westlake-ui-map-18';
   let archive,fromStore=false,viewTimer,viewController,closed=false,connected;
   const cdn=['gcore','testingcf'];
   let milestone=0,templateStage=-1;

@@ -17,6 +17,10 @@ async function build(){
     assert(app.includes(from),'Missing hook '+from.slice(0,70));
     app=app.replace(from,()=>to);
   };
+  // The initial "now" readout needs the same solar setting as tapping it.
+  // Apply before the first render without emitting a departure or camera event.
+  const initialClock='Ee(ct,{announce:!1}),Se("now",ct),we(me.date,me.minute,';
+  replace(initialClock,'window.wlOpeningSun&&n(window.wlOpeningSun,""),'+initialClock);
   // The range uses whole minutes. Round solar noon once, before updating
   // the clock, its accessible value, and the sun position together.
   replace('de=Y==="sunrise"?Z:Y==="sunset"?ne:(Z+ne)/2;_e(de,',
@@ -423,7 +427,11 @@ async function build(){
     assert(begin>=0&&end>begin&&begin===html.lastIndexOf(open),'Missing or repeated slot '+open);
     html=html.slice(0,begin+open.length)+'\n'+read(source).trim()+'\n'+html.slice(end);
   }
-  html=await require('./embed.cjs')(html,inline,terrain,library);
+  const location=original.match(/ri=\[120\.\d+,30\.\d+\]/)?.[0];
+  assert(location,'Missing West Lake coordinates');
+  const sun='const Fi=Math.PI/180,'+location+';'+between('function Ug(','function si(')+between('function Za(','function $o(');
+  const preflight=read('mobile/scene-time.js').replace('/* WL_SOLAR_MODEL */',()=>sun);
+  html=await require('./embed.cjs')(html,inline,terrain,library,preflight);
   fs.writeFileSync('checkin.html',html);
 }
 build().catch(error=>{console.error(error);process.exitCode=1});

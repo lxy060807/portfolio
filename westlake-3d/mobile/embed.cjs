@@ -16,7 +16,7 @@ function slot(html,open,close,text) {
   assert(start>=0&&end>start&&start===html.lastIndexOf(open),'Invalid slot '+open);
   return html.slice(0,start+open.length)+text+html.slice(end);
 }
-async function embed(html,source,height,library) {
+async function embed(html,source,height,library,preflight) {
   // UMD must not attach to a host WebView's own AMD / CommonJS loader.
   const dist=path.dirname(path.dirname(require.resolve('fzstd')));
   const codec='/*! fzstd v0.1.1\n'+read(path.join(dist,'LICENSE')).trim()+'\n*/\n'+read(path.join(dist,'umd/index.js'));
@@ -48,6 +48,7 @@ async function embed(html,source,height,library) {
     assert(!/<\/script/i.test(code.code));
     html=slot(html,'<script id="'+id+'">','</script>','\n'+code.code+'\n');
   }
+  await inlineScript('wl-loader-tone-preflight',preflight);
   await inlineScript('wl-shore-animation',read('mobile/shore.js').replace('__WL_POSTER__',JSON.stringify(poster)));
   // A classic inline script does not have import.meta. Preserve the worker
   // and optional module base of checkin.html, including under /portfolio/.
@@ -82,7 +83,10 @@ async function embed(html,source,height,library) {
   // Bundle the small illustration into the controls. Both repair and
   // direct paths get the same dial without a separate image request.
   const painting=read('mobile/scene-panorama.svg').trim().replace(/>\s+</g,'><');
-  const dial=read('mobile/scene-panel.js');
+  const dialSource=read('mobile/scene-panel.js');
+  const windows='/* WL_WINDOWS */';
+  assert(dialSource.split(windows).length===2,'Missing illustrated scene controls');
+  const dial=dialSource.replace(windows,()=>read('mobile/scene-windows.js'));
   const marker='/* WL_PANORAMA */';
   assert(dial.split(marker).length===2&&!/[`$]/.test(painting),'Invalid scene illustration');
   await inlineScript('wl-mobile-lakeside-actions',read('mobile/interface.js')+'\n'+dial.replace(marker,()=>painting));
@@ -175,8 +179,8 @@ async function embed(html,source,height,library) {
   // Keep the two requests available when a 1 Mbps link is rounded down.
   // Lower estimates and explicit data saver still get the single stream.
   const splitMbps='0.85';
-  const pinned='wl-map-1393a56fdbbb47d1.bin|wl-land-53d01b06265a8258.bin|wl-view-e225fa43a75a864a.bin|wl-core-f7db45f441b00c30.bin|wl-district-fd9bef1756a76bb1.bin';
-  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'82dc43f97c381680b4199fd45b46eb096899b07e':'';
+  const pinned='wl-map-9c88171df6ff83c4.bin|wl-land-53d01b06265a8258.bin|wl-view-2007e7c46a1aa36f.bin|wl-core-f7db45f441b00c30.bin|wl-district-b8fec9122d83722d.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'9266eda43cba04f1759911c036033413238a3f7a':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';
