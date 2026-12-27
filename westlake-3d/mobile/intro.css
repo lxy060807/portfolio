@@ -1,0 +1,92 @@
+/* A quiet colophon sits outside the canvas. The shoreline is the only
+   progress line and the native progress value stays available to readers. */
+.wl-boot-seal { display:none; }
+@media (max-width: 959px) {
+  #wl-atlas body .wl-gesture-overlay:not([data-open=true]):not([data-wl-primed]) {
+    display:none!important;
+  }
+  /* The loader paints independently. Don't animate invisible UI changes
+     while the map warms up. wlArrive handles the visible entrance. */
+  #wl-atlas body:is([data-map-loading],[data-map-warming]) :is(header,main) *,
+  #wl-atlas body:is([data-map-loading],[data-map-warming]) :is(header,main) *::after,
+  #wl-atlas body:is([data-map-loading],[data-map-warming]) :is(header,main) *::before {
+    animation:none!important;
+    transition:none!important;
+  }
+  /* Finish the crossfade before removing the loading surface. The shared
+     desktop fade is longer than the mobile reveal and used to cut off. */
+  #wl-atlas #loader.wl-backdrop-melt .wl-night-loader-bg {
+    transition: opacity 220ms ease-out;
+  }
+  #wl-atlas[data-loader-tone=day] #loader .wl-night-loader-bg .wl-boot-img {
+    filter: brightness(1.18) saturate(.94) contrast(.94);
+  }
+  #wl-atlas[data-loader-tone=day] #loader .wl-night-loader-bg::after {
+    background:
+      linear-gradient(180deg, #e0ede9f2 0%, #b2d2c985 26%, #5a9c902e 48%, #91b7a578 66%, #f3f0e2f8 100%),
+      radial-gradient(ellipse at 50% 46%, #87c3af18 14%, #cadbd16b 62%, #f7f0dfad);
+  }
+  #wl-atlas[data-loader-tone=night] #loader .wl-night-loader-bg::after {
+    background: linear-gradient(180deg,#07171cd9 0%,#0f302d30 44%,#0a202442 64%,#061319ed 100%);
+  }
+  #wl-atlas body.westlake-v3 #loader .wl-night-loader-copy {
+    display: flex; gap: 12px; align-items: center; text-shadow: none;
+    bottom: calc(33px + env(safe-area-inset-bottom, 0px));
+    left: calc(24px + env(safe-area-inset-left, 0px));
+  }
+  #wl-atlas #loader .wl-boot-seal {
+    display: block; padding: 2px; box-sizing: border-box;
+    width: 37px; height: 37px; border-radius: 11px 9px 11px 8px;
+    background: #b5432e; border: 1px solid #a53d28;
+    box-shadow: inset 0 0 0 1px #ffdab68f; color: #fff9e8;
+    fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round;
+  }
+  #wl-atlas body.westlake-v3 #loader #wl-loader-title {
+    color: inherit; text-shadow: none; margin: 0;
+    font: 700 22px/1.3 AtlasSerif, "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif !important; letter-spacing: .14em;
+  }
+  #wl-atlas #loader #wl-loader-subtitle { display:none !important; }
+  #wl-atlas body.westlake-v3.atlas-checkin #loader .checkin-boot-progress {
+    left: auto !important; width: auto !important; gap: 0 !important;
+    bottom: calc(42px + env(safe-area-inset-bottom, 0px)) !important;
+    right: calc(23px + env(safe-area-inset-right, 0px)) !important;
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin #loader #checkin-loading-label {
+    font-size: 12px !important; line-height: 19px !important; letter-spacing: .08em;
+    white-space: nowrap; text-shadow: none; font-weight: 500;
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin #loader #checkin-progress {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+}
+
+
+/* The small screen uses one landscape across the loading screen and the
+   map. All illustration is static inline SVG. The only animated route is
+   the original georeferenced shoreline. */
+.wl-shore-print {display:none;}
+@media (max-width:959px) and (min-height:510px) and (orientation:portrait) {
+  #wl-atlas #loader .wl-shore-print {
+    display:block; position:absolute; z-index:1;
+    pointer-events:none; bottom:calc(78px + env(safe-area-inset-bottom,0px));
+    left:0; width:100%; height:auto; max-height:27vh;
+    opacity:.9; color:#25645a; --wl-light:#ffe2a4; --wl-orb:#d26e45;
+  }
+  #wl-atlas[data-loader-tone=night] #loader .wl-shore-print {
+    color:#90c6b8; --wl-light:#74461a; --wl-orb:#ffe6ad; opacity:.82;
+  }
+  #wl-atlas[data-loader-tone=day] #loader .wl-night-loader-bg::after {
+    background:
+      linear-gradient(180deg,#ecf2eafc,#c3e1d2a6 20%,#63b0a220 44%,#8abbb658 55%,#e4eee3f7 77%,#f9f3e4),
+      radial-gradient(ellipse at 50% 46%,#8cc5b311 14%,#c4ded076 62%,#f4ebd6ba);
+  }
+  #wl-atlas[data-loader-tone=night] #loader .wl-night-loader-bg::after {
+    background:linear-gradient(180deg,#0a1920e6,#0d292a28 45%,#0a2629ab 66%,#112d35 83%,#091e26);
+  }
+  #wl-atlas body.westlake-v3 #loader .wl-night-loader-copy {
+    bottom:calc(29px + env(safe-area-inset-bottom,0px));
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin #loader .checkin-boot-progress {
+    bottom:calc(38px + env(safe-area-inset-bottom,0px)) !important;
+  }
+}

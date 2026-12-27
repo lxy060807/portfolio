@@ -13,7 +13,7 @@
     <path opacity=".64" d="M0 77l17 4 6 4 29 6 7-2 20 6 10-2 19 3 17-4 18 6 29 5 12 5 42-1 19-5 14-1 51-17 16-1 18-9 12 3 18-5 19-14 27 3v84H0Z"/>
     <path opacity=".77" d="M0 90l13-4 27 11 26 1 8 5 19 2 19 6 29 3 16 5 30 5H0m420-35-15-3-13 7-25 1-18 11-29 3-23 6-8-1-34 7-21 2-39 1h225Z"/>
   </g>
-  <g fill="currentColor" opacity=".64" transform="translate(309 102)">
+  <g fill="currentColor" opacity=".88" transform="translate(302 105) scale(1.17)">
     <use href="#wl-pagoda-tier" transform="translate(0 -14) scale(.56)"/>
     <use href="#wl-pagoda-tier" transform="translate(0 -11.4) scale(.68)"/>
     <use href="#wl-pagoda-tier" transform="translate(0 -8.5) scale(.78)"/>
@@ -21,8 +21,13 @@
     <use href="#wl-pagoda-tier" transform="translate(0 -2)"/>
     <path d="M-.4-15 .1-19 .52-15M-4 0h8l1 2h-10Z"/>
   </g>
+  <g fill="currentColor" opacity=".67">
+    <path d="M0 105q15 4 32 2 28-12 57 3l29 5H75a13 10 0 0 0-26 0H0Z"/>
+    <path d="M177 117q12 3 23 0l-5 3h-13Zm6 0q2-6 8-2l1 2Z"/>
+    <path d="M27 108q30-17 66 2m-57-8v5m10-8v5m11-6v4m11-4v5m11-3v5m8-2v5m106 6 9 7" stroke="currentColor" fill="none" stroke-width=".85"/>
+  </g>
   <g fill="none" stroke="currentColor" stroke-linecap="round">
-    <path opacity=".42" d="M139 80q3-.3 4.8 2.6 1.2-3.4 6.3-4.7m10 1q2 0 3 1.2 1-2.1 3.8-2.8"/>
-    <path opacity=".24" stroke-width=".8" d="M7 115h62m-31 3h89m-101 3h19m64 2h22m170-5h74m-45 3h79m-96 4h41m28-1h11"/>
+    <path opacity=".7" d="M141 93q3-.3 4.8 2.6 1.2-3.4 6.3-4.7m10 1q2 0 3 1.2 1-2.1 3.8-2.8"/>
+    <path opacity=".24" stroke-width=".8" d="M7 116h43m-31 3h89m-101 3h19m64 2h22m170-5h74m-45 3h79m-96 4h41m28-1h11"/>
   </g>
 </svg>

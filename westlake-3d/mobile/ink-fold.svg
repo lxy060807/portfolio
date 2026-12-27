@@ -1,0 +1,58 @@
+<svg class="wl-shore-print" viewBox="0 0 430 186" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wl-shore-fade" x2="0" y2="1">
+      <stop stop-color="currentColor"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wl-shore-deep" x2="0" y2="1">
+      <stop stop-color="currentColor" stop-opacity=".55"/>
+      <stop offset="1" stop-color="currentColor"/>
+    </linearGradient>
+    <g id="wl-shore-eave">
+      <path d="M-13-1Q-7 .8-3-4h6Q7 .8 13-1l-3 2H7v5H-7V1h-3Z"/>
+      <path d="M-5 2v2m3-2v2m4-2v2m3-2v2" stroke="var(--wl-light)" stroke-width="1.35"/>
+    </g>
+    <path id="wl-shore-pine" d="m0 0 .7-7L6-6 3-9l1.2.1L2-11l1.8.4-2.5-4 1.4.5L0-21l-2.8 7 1.4-.6-2.2 4.1 1.6-.5L-5-7.6l2.1-.3L-6-5l5.2-1.9L-.4 0Z"/>
+    <path id="wl-shore-bank" d="m0 99 18 1 17 5 15 9 12 1 6-2 11 5 15 1 11 5 28 2 11 4 24 4 5 4L0 139Z"/>
+  </defs>
+  <circle cx="268" cy="67" r="15" fill="var(--wl-orb)"/>
+  <g fill="url(#wl-shore-fade)">
+    <path opacity=".32" d="M0 34l14-5 12 3 7-1 16 8 8 1 13 8 16 4 15-3 12 3 4-1 16 10 23 12 21 5 13-4 9-5 7 2 17-6 17 6 12-2 9 3 12-1 13-4 11 2 31-5 25-10 16 2 10-7 16-2 35-17v88H0Z"/>
+    <path opacity=".43" d="M0 44l13 2 19 8 5-2 23 10 11-5 18 8 21 2 10 7 31 5 14 4 18 1 18 8 21 3 18-2 13-5 9 1 25-7 21-1 11-5 36-4 10-4 22-2 17-8 10 2 16-2v67H0Z"/>
+    <path opacity=".44" d="M430 46l-17 4-14 10-13 9-19 3-16 7-10-1-28 12-25 5-7 4-19 1-17 5-34 4-26 11h245Z"/>
+  </g>
+  <g fill="currentColor">
+    <path opacity=".76" d="M143 43q7-2 11 4 4-8 13-9-11 4-12 12-4-6-12-7m27-15q4 0 7 4 2-6 8-7-6 3-7 9-3-4-8-6m13 13q3-1 5 2 2-4 6-4-5 2-5 6-3-3-6-4"/>
+    <g transform="translate(349 41)" opacity=".95">
+      <path d="M-2-3 0-17 2-3Z"/><circle cy="-10" r="1.4"/>
+      <use href="#wl-shore-eave" transform="scale(.7)"/>
+      <use href="#wl-shore-eave" transform="translate(0 5) scale(.79)"/>
+      <use href="#wl-shore-eave" transform="translate(0 11) scale(.88)"/>
+      <use href="#wl-shore-eave" transform="translate(0 17.5) scale(.97)"/>
+      <use href="#wl-shore-eave" transform="translate(0 25) scale(1.08)"/>
+      <path d="M-8 29H8v3l4 2h-24Z"/>
+    </g>
+    <g opacity=".85">
+      <use href="#wl-shore-pine" transform="translate(330 81) scale(.68)"/>
+      <use href="#wl-shore-pine" transform="translate(366 79) scale(.79)"/>
+      <use href="#wl-shore-pine" transform="translate(372 81) scale(.5)"/>
+      <use href="#wl-shore-pine" transform="translate(325 82) scale(.42)"/>
+      <use href="#wl-shore-pine" transform="translate(390 91) scale(.88)"/>
+      <use href="#wl-shore-pine" transform="translate(403 93) scale(1.18)"/>
+    </g>
+    <path fill="url(#wl-shore-fade)" d="M430 76l-8 2-9 8-14-1-11 1-16-8-13-5-9-1-13 2-17 6-18 8-9 7-21 6-9 5-20 6h187Z"/>
+    <path opacity=".73" d="M430 86l-14 4-6-1-19 6-8-2-15 4-10-2-20 4-13 6-25 9-26 3 18-1 138-1Z"/>
+    <use href="#wl-shore-bank" opacity=".42" transform="translate(-17 -16)"/>
+    <path opacity=".68" d="M0 74q24 8 53 28l12 1 29 14 16 2 22 9 31 3 9 4 15 2H0Z"/>
+    <path fill="url(#wl-shore-deep)" fill-rule="evenodd" d="M0 98q21 9 41 14 63-35 118 12l38 12-57-1a33 25 0 0 0-66 0H0Z"/>
+    <path d="M176 134l8-2 5 2 5-1 4 3 7 1-42 .2ZM0 113l31 4 29 16 15 3H0Z"/>
+    <path d="M226 134q15 6 42 1l-6 5h-30Zm10 1q2-11 13-7l5 7Zm21 0 1-6-3-3 2-1 4 4-.7 6Z"/>
+    <circle cx="257" cy="123" r="1.5"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-linecap="round">
+    <path d="M36 110q65-37 124 11m-110-18v7m15-13v7m17-10v6m17-7v7m16-5v6m15-1v6m15 3v6m13 3v7m99 2 17 16" stroke-width="1.2"/>
+    <path d="M106 102h43m-18 3h54m-19-6h42m-29 13h43m20 4h14m-16-13h36m80-10h40m-69 23h67m-35 4h71m-83 4h32m-90 2h21M0 140h60m-22 4h40m-60 4h25m-9 5h15m93-14h44m-52 3h18m11 3h35m31-3h38m-26 4h20m-14 3h6m37-13h28m-13 5h65m-43 4h22m25-7h61m-17 6h19m-49 9h24m-98 6h51m-259-4h33m-10 5h63m-31 4h42" opacity=".49" stroke-width=".9"/>
+    <path d="M251 91h31m-22 4h14m-18 3h24m-13 3h10m-19 7h16m-11 4h4" stroke="var(--wl-orb)" opacity=".88"/>
+    <path d="M74 139q4 21 32 18 28 0 34-18m-70 0 16 5m45 0 11-3m197-15h20m-15 4h10m-16 3h20m-12 3h6" stroke-dasharray="8 4 3 5" opacity=".36"/>
+  </g>
+</svg>

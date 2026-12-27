@@ -4,6 +4,7 @@
 // for a system Chrome or Edge. These profiles do not replace phone testing.
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
+const survey = require('node:fs').readFileSync(require('node:path').join(__dirname,'ground-v1.webp'));
 const url = new URL(process.argv[2]);
 url.search = '?nearby=1&v=origin-search';
 
@@ -95,6 +96,29 @@ async function gestures(page,cd,width,height) {
   const p95=Math.round(gaps[Math.floor(gaps.length*.95)]);
   console.log('Pan / pinch fps',pan,pinch,'p95 / max frame gap (ms)',p95,Math.round(gaps.at(-1)));
   assert(gaps.length>15&&p95<=50,'Unresponsive first gestures');
+  assert.equal(await page.locator('.wl-gesture-overlay[data-wl-primed]').count(),0,
+    'Map gestures should not lay out the long-press controls');
+}
+
+async function checkReadout(page,cd,selector,overlay) {
+  const box=await page.locator(selector).first().boundingBox();
+  const finger={x:box.x+box.width/2,y:box.y+box.height/2,id:0};
+  await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger]});
+  try {
+    const text=page.locator(overlay+'[data-open="true"] .wl-gesture-callout');
+    await text.waitFor({state:'visible',timeout:2500});
+    await cd.send('Input.dispatchTouchEvent',{type:'touchMove',
+      touchPoints:[{...finger,y:finger.y+(finger.y<200?140:-120)}]});
+    await page.waitForTimeout(350);
+    assert(await text.evaluate(el=>{
+      const b=el.getBoundingClientRect();
+      return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight&&
+        el.scrollWidth<=el.clientWidth+1&&el.innerText.trim()&&!getSelection()?.toString();
+    }),'Clipped or selected long-press readout on '+selector);
+  } finally {
+    await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }
+  await page.locator(overlay+'[data-open="true"]').waitFor({state:'detached'});
 }
 
 async function usable(page, selectors) {
@@ -125,20 +149,19 @@ async function verify(browser, width, height, mbps, fault) {
     });
     p.on('pageerror', e => errors.push(e.message));
     p.setDefaultTimeout(18000);
-    let cd;
+    const cd = await context.newCDPSession(p);
     if (mbps) {
       await p.addInitScript(()=>{window.watchGestures=true});
-      cd = await context.newCDPSession(p);
       await cd.send('Emulation.setCPUThrottlingRate', {rate: 4});
       await cd.send('Network.enable');
       await cd.send('Network.emulateNetworkConditions', {offline: false, latency: 100,
         downloadThroughput: mbps * 125000, uploadThroughput: 500000});
     }
     if (fault) {
-      // Interrupt either the entire stream or just its final texture.
-      // Block the first recovery response too. A late cut must keep the
-      // valid script, styles, terrain and buildings already in memory.
-      if(fault!=='surface'){
+      // A complete but corrupt texture must not discard valid city bytes.
+      // A cut before the city needs both files. Also interrupt the initial
+      // recovery attempt for the building packet.
+      if(fault===true){
         await p.route('**/checkin.html*',async route=>{
           const html=await (await route.fetch()).text();
           const end=html.indexOf('<!-- wl-stream -->');
@@ -147,11 +170,16 @@ async function verify(browser, width, height, mbps, fault) {
         },{times:1});
       }
       await p.route('**/wl-map-*.bin',async route=>{
-        if(fault!=='surface')return route.abort();
+        if(fault===true)return route.abort();
         const response=await route.fetch();
         const bytes=await response.body();
         assert(bytes.length>500000);
-        await route.fulfill({body:bytes.subarray(0,-128),contentType:'application/octet-stream',
+        const at=bytes.indexOf(survey);
+        assert(at>0&&at+survey.length<bytes.length-128);
+        if(fault==='surface')bytes[at+42]^=255;
+        const body=fault==='surface'?bytes:bytes.subarray(0,
+          fault==='surface-cut'?at+survey.length-128:bytes.length-128);
+        await route.fulfill({body,contentType:'application/octet-stream',
           headers:{'access-control-allow-origin':'*'}});
       });
       await p.route('**/app-mobile-*.js*', r => r.fulfill({status:503, contentType:'text/javascript', body:''}), {times:1});
@@ -165,8 +193,11 @@ async function verify(browser, width, height, mbps, fault) {
     assert(!result.failure, result.failure);
     const s = result.scene;
     if (fault) {
-      const files = fault === 'surface' ? ['ground-v1.webp'] : ['app-mobile-v3.js','checkin-layout-v1.css','scenery-v3.bin'];
-      assert.deepEqual(extra.sort(), fault==='surface'?files:files.flatMap(v => [v,v]));
+      const repair=['scenery-v3.bin','scenery-v3.bin'];
+      const files=fault==='surface'?['ground-v1.webp']
+        :fault==='city-cut'?repair:fault==='surface-cut'?['ground-v1.webp',...repair]
+        :['app-mobile-v3.js','checkin-layout-v1.css','scenery-v3.bin'].flatMap(v=>[v,v]);
+      assert.deepEqual(extra.sort(),files);
     } else assert.deepEqual(extra, [], 'Unexpected recovery request');
     assert(result.visible && result.center && !result.moved, 'Invisible 3D map or shifted loading view');
     console.log(width, height, mbps ? mbps + ' Mbps, 4x CPU' : fault ? 'interrupted assets' : 'landscape', result.ms + ' ms');
@@ -192,6 +223,10 @@ async function verify(browser, width, height, mbps, fault) {
       await p.locator('#westlake-return-now').tap();
       await p.locator('#westlake-return-now').waitFor({state: 'hidden'});
     }
+    if(width===320){
+      await checkReadout(p,cd,'[data-westlake-nav="map"]','#wl-pitch-scrubber');
+      await checkReadout(p,cd,'#westlake-season-dock [data-wl-season-quick="summer"]','#wl-time-scrubber');
+    }
     await p.locator('#westlake-search-pill').tap();
     await p.locator('#checkin-directory-query').fill('雷峰塔');
     const tower = p.locator('#checkin-directory-results button').filter({hasText:'雷峰塔'}).first();
@@ -216,7 +251,9 @@ async function verify(browser, width, height, mbps, fault) {
       await verify(browser, 360, 767, 1);
     }
     await verify(browser, 320, 568, 0, true);
-    await verify(browser, 375, 812, 0, 'surface');
+    for(const failure of ['surface','surface-cut','city-cut']){
+      await verify(browser, 375, 812, 0, failure);
+    }
     await verify(browser, 568, 320);
     await verify(browser, 667, 320);
     await verify(browser, 844, 390);

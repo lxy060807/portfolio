@@ -131,6 +131,12 @@
     --lake-pin-deep: #326e98;
   }
 
+  /* The loader is a sibling of the map. Skip laying out its controls
+     until their verified theme is present. The stage is measured after
+     this flag clears and before the two full WebGL frames. */
+  #wl-atlas body.atlas-checkin.westlake-v3[data-map-loading] > :is(header,main) {
+    display:none !important;
+  }
   /* A single mist wash behind the seal and clock. The fixed navigation
      lives in this header, so avoid any transformed containing block. */
   #wl-atlas body.westlake-v3.atlas-checkin > header {
@@ -1007,58 +1013,6 @@
   #wl-atlas #westlake-scenes .wl-date-symbol {display:none !important;}
 }
 
-/* A quiet colophon sits outside the canvas. The shoreline is the only
-   progress line and the native progress value stays available to readers. */
-.wl-boot-seal { display:none; }
-@media (max-width: 959px) {
-  /* Finish the crossfade before removing the loading surface. The shared
-     desktop fade is longer than the mobile reveal and used to cut off. */
-  #wl-atlas #loader.wl-backdrop-melt .wl-night-loader-bg {
-    transition: opacity 220ms ease-out;
-  }
-  #wl-atlas[data-loader-tone=day] #loader .wl-night-loader-bg .wl-boot-img {
-    filter: brightness(1.18) saturate(.94) contrast(.94);
-  }
-  #wl-atlas[data-loader-tone=day] #loader .wl-night-loader-bg::after {
-    background:
-      linear-gradient(180deg, #e0ede9f2 0%, #b2d2c985 26%, #5a9c902e 48%, #91b7a578 66%, #f3f0e2f8 100%),
-      radial-gradient(ellipse at 50% 46%, #87c3af18 14%, #cadbd16b 62%, #f7f0dfad);
-  }
-  #wl-atlas[data-loader-tone=night] #loader .wl-night-loader-bg::after {
-    background: linear-gradient(180deg,#07171cd9 0%,#0f302d30 44%,#0a202442 64%,#061319ed 100%);
-  }
-  #wl-atlas body.westlake-v3 #loader .wl-night-loader-copy {
-    display: flex; gap: 12px; align-items: center; text-shadow: none;
-    bottom: calc(33px + env(safe-area-inset-bottom, 0px));
-    left: calc(24px + env(safe-area-inset-left, 0px));
-  }
-  #wl-atlas #loader .wl-boot-seal {
-    display: block; padding: 2px; box-sizing: border-box;
-    width: 37px; height: 37px; border-radius: 11px 9px 11px 8px;
-    background: #b5432e; border: 1px solid #a53d28;
-    box-shadow: inset 0 0 0 1px #ffdab68f; color: #fff9e8;
-    fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round;
-  }
-  #wl-atlas body.westlake-v3 #loader #wl-loader-title {
-    color: inherit; text-shadow: none; margin: 0;
-    font: 700 22px/1.3 var(--lake-type) !important; letter-spacing: .14em;
-  }
-  #wl-atlas #loader #wl-loader-subtitle { display:none !important; }
-  #wl-atlas body.westlake-v3.atlas-checkin #loader .checkin-boot-progress {
-    left: auto !important; width: auto !important; gap: 0 !important;
-    bottom: calc(42px + env(safe-area-inset-bottom, 0px)) !important;
-    right: calc(23px + env(safe-area-inset-right, 0px)) !important;
-  }
-  #wl-atlas body.westlake-v3.atlas-checkin #loader #checkin-loading-label {
-    font-size: 12px !important; line-height: 19px !important; letter-spacing: .08em;
-    white-space: nowrap; text-shadow: none; font-weight: 500;
-  }
-  #wl-atlas body.westlake-v3.atlas-checkin #loader #checkin-progress {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-  }
-}
-
-
 /* A short screen leaves no room for a second column of controls. */
 @media (min-width: 464px) and (max-width: 959px) and (max-height: 520px) {
   #wl-atlas body.westlake-v3:not(.lightscape-mode) #stage .tools:not([hidden]) {
@@ -1157,5 +1111,201 @@
 @media (max-width: 463px) and (max-height: 640px) {
   #wl-atlas body.westlake-v3 #stage #lightscape-dock[data-spot-peek]:not([data-route-open],[data-catalogue]) #westlake-spot-window:has(img[src]:not([hidden])):not([hidden]) {
     height: 90px !important; padding-bottom: 8px !important;
+  }
+}
+
+@media (max-width:959px) {
+  #wl-atlas body.westlake-v3.atlas-checkin[data-wl-map-only] main {
+    height:100vh !important;
+    height:100dvh !important;
+  }
+  #wl-atlas body.westlake-v3 {
+    --lake-cast:0 1px 2px #17353521,0 3px 10px #15323315;
+  }
+  #wl-atlas body.westlake-v3 #stage #wl-ink-hills::before {
+    content:""; position:absolute; left:calc(65% - 8px);
+    top:calc(var(--lake-top) + 86px); width:16px; height:16px; border-radius:50%;
+    background:#d7794c; opacity:.82;
+  }
+  #wl-atlas body.westlake-v3:not(.lightscape-mode) #stage #wl-ink-hills::before {
+    top:calc(var(--lake-top) + 103px);
+  }
+  #wl-atlas body.westlake-v3[data-ui-theme=dark] #stage #wl-ink-hills::before {
+    background:radial-gradient(circle at 71% 30%,transparent 46%,#ffe4a8 50%);
+  }
+  #wl-atlas body.westlake-v3 #stage .wl-map-switches .segmented,
+  #wl-atlas body.westlake-v3 #stage #westlake-season-dock {
+    border-radius:21px 12px 21px 12px !important;
+  }
+  #wl-atlas body.westlake-v3 #stage .wl-map-switches .wl-seg-thumb,
+  #wl-atlas body.westlake-v3 #stage #westlake-season-dock .wl-seg-thumb {
+    border-radius:18px 10px 18px 10px !important;
+    box-shadow:inset 0 0 0 1px #e3c48194 !important;
+  }
+  #wl-atlas body.westlake-v3 #stage :is(#reset,#rotate,#lightscape-recenter) {
+    border-radius:50% !important;
+  }
+  #wl-atlas body.westlake-v3 #stage .zoom {border-radius:24px !important;}
+  #wl-atlas body.westlake-v3 #stage #north {
+    position:relative; border-radius:24px !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #north #compass {
+    color:var(--lake-accent); border-radius:50%;
+    background:radial-gradient(closest-side,transparent 87%,var(--lake-rule) 90% 94%,transparent 96%);
+  }
+  #wl-atlas body.westlake-v3 #stage #north #compass .needle {fill:var(--lake-seal);stroke:var(--lake-seal);}
+  #wl-atlas body.westlake-v3 #stage #north span {
+    color:var(--lake-accent); font-family:Georgia,serif; font-weight:bold;
+  }
+  #wl-atlas body.westlake-v3 #stage #labels button.map-label:not(.place-dot):not([aria-pressed=true]) {
+    border:1px solid var(--lake-edge) !important;
+    border-radius:11px 5px 11px 5px !important;
+    box-shadow:0 1px 1px #132a201f,0 2px 5px #0f251b18 !important;
+    font:700 12px/18px var(--lake-type) !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #labels button.map-label[data-place].place-dot:not(.dining-marker)::before {
+    border-width:1.5px !important; width:11px !important; height:11px !important;
+    box-shadow:0 0 0 2px #1d4c4438,0 2px 4px #10292347 !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #mobile-map-tools {
+    border-radius:16px 8px 16px 8px !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #mobile-map-tools>button+button {
+    background:linear-gradient(var(--lake-rule),var(--lake-rule)) left center/1px 17px no-repeat !important;
+  }
+  #wl-atlas body.westlake-v3 header #westlake-nav > .wl-seg-thumb {
+    border-radius:16px 9px 16px 9px !important;
+    box-shadow:inset 0 0 0 1px #fff0ba4d !important;
+  }
+  #wl-atlas body.westlake-v3 header #westlake-nav > button {
+    font:700 16px/1.3 var(--lake-type) !important; letter-spacing:.07em !important;
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin header #westlake-nav > .wl-seg-thumb::after {
+    opacity:.94 !important; transform:none !important; transition:none !important;
+    display:block !important; position:absolute; content:"" !important; inset:0;
+    background:repeating-radial-gradient(ellipse 87% 80% at 97% 126%,transparent 0 5px,#f3e3ac50 6px,transparent 7px) !important;
+    -webkit-mask-image:linear-gradient(107deg,transparent 60%,#000);mask-image:linear-gradient(107deg,transparent 60%,#000);
+  }
+  /* The clock and weather adjust the current view. The lake entrance
+     stays the only solid call to action in this sheet. */
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes [data-wl-seg] > .wl-seg-thumb {
+    background:var(--lake-sheet) padding-box !important;
+    box-shadow:inset 0 0 0 1px var(--lake-rule) !important;
+    border-radius:13px 8px 13px 8px !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes [data-wl-seg] > button[aria-pressed=true] {
+    color:var(--lake-accent) !important; font-weight:700 !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes .westlake-solar-moments {
+    background:transparent !important; border-bottom:1px solid var(--lake-rule) !important;
+    border-radius:0 !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes .westlake-solar-moments[data-wl-seg] > .wl-seg-thumb {
+    background:linear-gradient(var(--lake-seal),var(--lake-seal)) bottom center / 20px 2px no-repeat !important;
+    box-shadow:none !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes .westlake-season-row {
+    margin-top:5px; background:transparent !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes .westlake-season-row[data-wl-seg] > .wl-seg-thumb {
+    background:var(--lake-wash) padding-box !important;
+    box-shadow:inset 0 0 0 1px var(--lake-rule) !important;
+  }
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes [data-westlake-scene] svg {color:var(--lake-accent);}
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes button[data-westlake-scene=day] svg {color:var(--lake-sun);}
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes #westlake-solar-readout {
+    font-family:var(--lake-type); letter-spacing:.035em;
+  }
+  #wl-atlas body.westlake-v3 #stage #westlake-scenes #westlake-immersive-lake {
+    border-radius:17px 9px 17px 9px !important; font-family:var(--lake-type); font-size:16px !important;
+  }
+  #wl-atlas body.westlake-v3 #stage:has(#westlake-scenes:not([hidden])) :is(#mobile-map-tools,.tools) {
+    visibility:hidden !important;
+  }
+  #wl-atlas body.westlake-v3 dialog#westlake-more-dialog .wl-more-actions small {
+    font-size:12px; font-weight:450; line-height:1.55; text-wrap:balance;
+  }
+  #wl-atlas body.westlake-v3 dialog#checkin-directory .checkin-directory-result {
+    border-color:var(--lake-rule);
+  }
+}
+@media (max-width:350px){
+  #wl-atlas #westlake-scenes svg.wl-weather-symbol {margin-right:2px;width:13px;height:13px;}
+}
+
+@media (max-width:959px) {
+  #wl-atlas body.westlake-v3 #stage:has(#westlake-scenes:not([hidden])) .stage-top,
+  #wl-atlas body.westlake-v3 #stage:has(#westlake-scenes:not([hidden])) #lightscape-map-controls {
+    visibility:hidden !important;
+  }
+  #wl-atlas body.westlake-v3[data-ui-theme=dark] #stage #lightscape-dock::before,
+  #wl-atlas body.westlake-v3[data-ui-theme=dark] :is(#lightscape-refine-settings,#lightscape-explore-list,#westlake-nav #wl-fold-panels)::before {
+    opacity:.13 !important;
+  }
+}
+@media (max-width:959px) and (max-height:675px) {
+  /* On short map screens the navigation is outside the stage already. */
+  #wl-atlas body.westlake-v3.atlas-checkin:not(.lightscape-mode) #stage #westlake-scenes {
+    bottom:34px !important; max-height:calc(100% - 86px - var(--lake-top)) !important;
+    overflow-y:auto !important; overscroll-behavior:contain;
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin #stage #westlake-scenes {
+    padding:4px 11px 10px !important;
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin #stage #westlake-scenes fieldset {
+    padding-top:3px !important; margin-top:2px !important;
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin #stage #westlake-scenes .westlake-season-row {
+    margin-top:0;
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin #stage #westlake-scenes #westlake-immersive-lake {
+    margin-top:6px !important; min-height:44px !important; height:44px !important;
+  }
+  #wl-atlas body.westlake-v3.lightscape-mode #stage #westlake-scenes {
+    max-height:calc(100% - var(--lake-top) - 56px - var(--wl-nav-reserve,64px)) !important;
+    overflow-y:auto !important; overscroll-behavior:contain;
+  }
+}
+/* Finger-held clock and view angle. Leave an inset for the detent pulse
+   and wrap the descriptive line without moving the scale itself. */
+@media (max-width:959px) {
+  #wl-atlas .wl-gesture-callout {
+    --room-edge:var(--lake-end,14px);
+    width:min(206px,calc(var(--wl-room,268px) - 47px - var(--room-edge)));
+    box-sizing:border-box; min-width:0; padding:10px 12px 11px;
+    border-radius:17px; border-color:var(--lake-edge);
+    box-shadow:var(--lake-cast),0 10px 26px #0928261c;
+    background:var(--lake-sheet);
+    color:var(--lake-ink); white-space:normal;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  #wl-atlas .wl-gesture-callout.is-left { --room-edge:var(--lake-pad,14px); }
+  #wl-atlas .wl-gesture-callout.is-detent {
+    box-shadow:var(--lake-cast),0 0 0 1px var(--lake-sun);
+  }
+  #wl-atlas .wl-callout-meta { color:var(--lake-secondary); gap:4px; line-height:1.4; }
+  #wl-atlas .wl-callout-badge { background:var(--lake-wash); color:var(--lake-accent); }
+  #wl-atlas .wl-callout-big {
+    display:flex; align-items:center; gap:10px; letter-spacing:.015em;
+  }
+  #wl-atlas .wl-callout-big::after {
+    content:""; flex:1; height:7px;
+    background:radial-gradient(circle at calc(100% - 4px) center,var(--lake-sun) 0 3px,transparent 3.5px),
+      linear-gradient(to right,transparent,var(--lake-sun)) left center/calc(100% - 8px) 1px no-repeat;
+  }
+  #wl-atlas .wl-callout-sub {
+    color:var(--lake-accent); line-height:1.5; font-size:12px;
+    text-wrap:balance; overflow-wrap:anywhere;
+  }
+  #wl-atlas .wl-gesture-overlay :is(.wl-time-rail,.wl-pitch-rail) {
+    background:linear-gradient(160deg,#304f55ed,#1b363cda);
+    box-shadow:inset 0 1px 0 #fffc,0 8px 24px #071d2152;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  /* Keep the compass and zoom symbols from showing through the scale. */
+  #wl-atlas body.westlake-v3:is([data-wl-gesture-active=time],[data-wl-gesture-active=pitch])
+  #stage :is(.tools,#mobile-map-tools,#reset,#westlake-return-now,#lightscape-recenter) {
+    opacity:0!important; pointer-events:none!important;
+    transition:opacity 120ms ease-out;
   }
 }

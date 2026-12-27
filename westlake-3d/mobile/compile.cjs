@@ -17,19 +17,84 @@ async function build(){
     assert(app.includes(from),'Missing hook '+from.slice(0,70));
     app=app.replace(from,()=>to);
   };
+  // A press still belongs to the original control. Keep the vertical
+  // scale next to it, with room on the wider side for the entire readout.
+  // Measure once on open, never while moving the finger.
+  for(const [x,edge] of [['Et','.54'],['Ut','.45']]){
+    const position='Q.style.left='+x+'.toFixed(1)+"px"';
+    replace(position,`if(innerWidth<=959){
+      const left=${x}>innerWidth/2;
+      const room=Math.min(innerWidth-42,Math.max(222,left?${x}:innerWidth-${x}));
+      ${x}=left?room:innerWidth-room;
+      Q.style.setProperty('--wl-room',room.toFixed(1)+'px');
+    }${position}`);
+    replace(`Ve.classList.toggle("is-left",${x}>innerWidth*${edge})`,
+      `Ve.classList.toggle("is-left",${x}>innerWidth*(innerWidth<=959 ? .5 : ${edge}))`);
+  }
+  // On phones the single-line cue fits beside the rail even at 320px.
+  // The seasonal hour and the pitch label already appear above the number.
+  for(const [target,caption,hint] of [['N','qt.phase','qt.cue'],['Ke','te.title','te.cue']]){
+    const text=caption+'+" \\xB7 "+'+hint;
+    replace(target+'.textContent='+text,target+'.textContent=innerWidth<=959?'+hint+':'+text);
+  }
   // High-density phones can initialize WebGL while the second section is in
   // flight. Low-density and recovery builds retain their existing MSAA policy.
+  // Stay at the same render density throughout entry and camera gestures.
+  // A slow CPU can otherwise spend the first seconds queuing excess GPU work.
+  replace('function ua(e=!1,t=ta){if(Je)return Math.min(devicePixelRatio,Ta||window.wlEmbedded?1.25:1.5);',
+    'var wlLowBudget;function ua(e=!1,t=ta){if(Je)return Math.min(devicePixelRatio,wlLowBudget?1:Ta||window.wlEmbedded?1.25:1.5);');
   replace('Qt=new Zm({canvas:Ln,antialias:',
     'Qt=(__WL_STREAM__&&window.wlPreparedRenderer)||new Zm({canvas:Ln,antialias:');
+  // The shell and control sheet can resize the stage several times.
+  // Update the camera as usual, but allocate the full framebuffer once,
+  // after the device budget and final CSS size are both known.
+  replace('Qt.atlasFrameUniforms=Je;Qt.setPixelRatio(ua());',
+    'var wlBufferReady=false;Qt.atlasFrameUniforms=Je;Qt.setPixelRatio(ua());');
+  replace('n&&(Qt.setSize(e,t,!1),mt&&!Je&&Ba(ua(),!1))',
+    'n&&wlBufferReady&&Qt.setSize(e,t,!1)');
+  replace('function Ba(e,t=!0){Math.abs(Qt.getPixelRatio()',
+    'function Ba(e,t=!0){if(!wlBufferReady)return;Math.abs(Qt.getPixelRatio()');
   const causes=(await import('../map-ZM2ANRP6.js')).T;
   const trailIds=new Set([...between('var Dy="https://','function Qf(').matchAll(/Mn\("(\d+)"/g)].map(m=>m[1]));
   const roads=JSON.parse(read('westlake.json')).roads.filter(road=>causes.has(road.id)||trailIds.has(road.id))
     .map(({id,walk,kind,nodes,c})=>trailIds.has(id)?{id,walk,kind,nodes,c}:{id,c});
   for(const id of [...causes,...trailIds]) assert(roads.some(r=>r.id===id),'Missing path '+id);
-  const shore='async function addShoreFeatures(){const e={roads:'+JSON.stringify(roads)+'},B=Pg(e.roads,dt),ke=null;'+
-    between('let pt=mt?[]:null,fe=_g(','let[ne,de]=dt(nn[6].c)').replace('t||kt.populateRoads(e.roads,Va,dt,cn,co,e.bbox);','')+
+  // The two causeways and historic towers only need their small set of
+  // paths and the height field. Use exactly the desktop generators in the
+  // first packet while the rest of the atlas is still in flight.
+  const importsForWaterfront=['ZM2ANRP6','YJTIW2MX'].map(id=>{
+    const tag=original.match(/import\{[^}]*\}from"\.\/map-\w+\.js";/g).find(line=>line.endsWith('map-'+id+'.js";'));
+    assert(tag,'Missing map imports');return tag;
+  }).join('\n');
+  const crossings=roads.filter(r=>causes.has(r.id)).map(({id,c})=>({id,c}));
+  const earlyWaterfront=importsForWaterfront+'\n'+
+    between('var hl=.02;function P2','var pl=[[.43')+
+    between('var yo=(e,t,n={})=>',',jn={earth:')+';'+
+    between('var lo=(e,t,n,o)=>',',qo=[],Qs=')+';'+
+    'function buildWaterfront(terrainAt){const paths='+JSON.stringify(crossings)+`;
+      // Deferred references let the real scene retain ownership of the
+      // weather and layer materials. No placeholder is ever drawn.
+      const materials={road:{},wood:{}};
+      const bridges=_g(Pg(paths,dt),{terrainAt,mesh:lo,mat:yo,materials,treeRow:[]});
+      return {historic:ff(),attach(actual){
+        for(const {group,planting} of bridges)for(const root of [group,planting]){
+          root.traverse(node=>{
+            if(node.material===materials.road)node.material=actual.road;
+            if(node.material===materials.wood)node.material=actual.wood;
+          });
+        }
+        return bridges;
+      }};
+    }`;
+  const routes=roads.filter(r=>trailIds.has(r.id));
+  const shore='async function addShoreFeatures(early){const e={roads:__WL_STREAM__?'+JSON.stringify(routes)+':'+JSON.stringify(roads)+'},B=__WL_STREAM__?null:Pg(e.roads,dt);'+
+    between('let pt=mt?[]:null,fe=_g(','let[ne,de]=dt(nn[6].c)')
+      .replace('fe=_g(','fe=__WL_STREAM__?early.attach(jn):_g(')
+      .replace('ke?.leifeng?ke:ff()','__WL_STREAM__?early.historic:ff()')
+      .replace('t||kt.populateRoads(e.roads,Va,dt,cn,co,e.bbox);','')+
     between('let qe=Bg({project:dt','Object.assign(ei.userData,{bbox:e.bbox')+
     'return Ve}';
+  assert(shore.includes('early.historic')&&shore.includes('early.attach'));
   // The terrain and its material mask must both be available to start building
   // any geometry. Ship them with the renderer to avoid waiting on two more
   // connections. Keep the optional trip planner out of the 3D-only entry.
@@ -113,10 +178,17 @@ async function build(){
       if(event.cancelable&&!event.touches.length&&t.has(event.target.closest?.('button')))event.preventDefault();
     },{passive:false,capture:true});
     let t=new WeakMap,n=`);
+  replace('fe.color&&ue.style.setProperty("--trail-color",fe.color)',
+    'fe.color&&(ue.classList.add("wl-trail-color"),ue.style.setProperty("--trail-color",fe.color))');
+  // Insert the ordinary place anchors while their container is still
+  // hidden. Appending a new child on each camera step invalidates the
+  // :has() selectors on the entire stage and body. Hidden anchors have
+  // no layout boxes. Keep optional dining and trip markers lazy.
+  replace('l.className="wl-pin-anchor",l.append(s)),be("#labels").appendChild(l||s);',
+    'l.className="wl-pin-anchor",l.style.display="none",l.append(s),quRoot.appendChild(l));');
   // The label projection and hit testing use qo, including labels outside the
-  // viewport. Attach a label to the DOM only on its first visible frame. Keep
-  // it and its event handlers for later pans and keyboard interaction.
-  for (const attach of ['appendChild(l||s)','append(o)','appendChild(n)']) {
+  // viewport. Defer the remaining choices until first use.
+  for (const attach of ['append(o)','appendChild(n)']) {
     replace(',be("#labels").'+attach+';',';');
   }
   replace('be("#labels").appendChild(i);','');
@@ -213,11 +285,19 @@ async function build(){
   replace('await na()}async function zb(){','}async function zb(){');
   // The mobile entry registers its offline cache after the first full draw.
   replace('navigator.serviceWorker?.register("./westlake-ui-worker.js").catch(()=>{})','void 0');
+  // Yield to a paint between the two full-size frames. The second frame
+  // need not queue a timer after its animation callback as well.
+  replace('Fu(performance.now());await na();\n  Fu(performance.now());await zb();',
+    'Fu(performance.now());Qt.getContext().flush();await new Promise(requestAnimationFrame);\n  Fu(performance.now());await zb();');
   // The fence follows the second visible-size draw. Do not poll a busy GPU
   // synchronously or expose a partly presented canvas on a slow device.
   replace(between('async function zb(){','async function Db(e=!1)'),`
     function sizeMapForEntry(){
       if(!Fp||!Np||hs||ot.clientWidth!==Fp||ot.clientHeight!==Np||window.wlLayoutQueue)zl();
+      if(!wlBufferReady&&Fp&&Np){
+        Qt.setDrawingBufferSize(Fp,Np,ua());
+        wlBufferReady=true;
+      }
       if(window.wlLayoutQueue){
         const queue=window.wlLayoutQueue; delete window.wlLayoutQueue;
         for(const update of queue)update({instant:true});
@@ -246,7 +326,16 @@ async function build(){
       }finally{gl.deleteSync(fence)}
     }
   `);
-  replace('await zb();\n  await na();','await zb();');
+  replace('await zb();\n  await na();',`await zb();
+    if(!Qt.debug.checkShaderErrors){
+      Qt.debug.checkShaderErrors=true;
+      const gl=Qt.getContext();
+      for(const p of Qt.info.programs){
+        if(!gl.getProgramParameter(p.program,gl.LINK_STATUS)){
+          throw Error(gl.getProgramInfoLog(p.program)||'Unable to link map shaders');
+        }
+      }
+    }`);
   replace('kt.update(e,it,rt,Ce.target),','kt.update(e,it,rt,Ce.target),updateMobile(e),');
   // One continuous ground mesh replaces the separate terrain rim.
   replace(between('un&&yn&&(un.visible=','li.expandByScalar(.035)'),'');
@@ -298,14 +387,18 @@ async function build(){
     });
     assert(exports.size>40&&exports.has('Ja')&&!inline.includes(engine),'Unexpected mobile Three.js imports');
     inline='const {'+imports.join(',')+'}=window.wlThree;\n'+inline;
-    fs.writeFileSync(scratch,'import * as THREE from "'+engine+'";\nwindow.wlThree={'+
+    fs.writeFileSync(scratch,'import * as THREE from "'+engine+'";\nimport {prepareBase} from "./mobile/prepare.js";\n'+earlyWaterfront+'\nwindow.wlThree={prepareBase:(r,h)=>prepareBase(r,h,buildWaterfront),'+
       [...exports].map(key=>key+':THREE.'+key).join(',')+'};');
-    library=license+compile(true);
+    library=license+execFileSync('bun',['mobile/build-renderer.mjs'],{
+      encoding:'utf8',maxBuffer:3*1024*1024
+    }).replace(/\r\n/g,'\n').replace(/[ \t]+$/gm,'');
+    assert(library.includes('.initMapBuffers='),'Missing renderer buffer preparation');
   }finally{fs.unlinkSync(scratch)}
   let html=read('checkin.html');
   // Keep the phone interface on the original request path, including the
   // small ink illustration, without an extra connection or late restyle.
   for(const [open,close,source] of [
+    ['<img class="wl-boot-img" alt="" decoding="sync" fetchpriority="high" />','</div>','mobile/ink-fold.svg'],
     ['<div id="wl-ink-hills" aria-hidden="true">','</div>','mobile/ink-hills.svg'],
     ['<script id="wl-mobile-lakeside-actions">','</script>','mobile/interface.js']
   ]){

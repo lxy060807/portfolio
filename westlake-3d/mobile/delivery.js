@@ -1,32 +1,53 @@
-// Start the renderer alongside the navigation. The original document
-// supplies the layout, terrain and landmarks, even on a cold visit.
-function watchDelivery([stream,land,view,terrain,sites]) {
+// Use the same verified scene and theme with either copy of the interface.
+// A stalled document must not hold the renderer or the GPU upload hostage.
+function watchDelivery([stream,land,view]) {
   clearTimeout(window.wlFlightTimer);
   delete window.wlFlightTimer;
-  let flight=window.wlFlight;
+  const flight=window.wlFlight;
   delete window.wlFlight;
-  if(!compact){flight?.ctl.abort();return}
+  if(!compact){flight?.render?.ctl.abort();flight?.scene?.ctl.abort();return}
   const revision='__WL_REVISION__';
   const published=!!revision&&location.origin==='https://lxy060807.github.io'&&!!window.crypto?.subtle;
   const first=performance.getEntriesByType('navigation')[0]?.responseStart||performance.now();
-  let shellMs=0;
-  // A 32 KiB header that has not even reached the body after 1.3 s
-  // predicts > 8 s for the full document. Repair the terrain earlier on
-  // those links, while leaving scarce aggregate bandwidth to the map.
+  // A blocking WebGL initialization (or a suspended in-app browser) can
+  // queue both data and a timeout. Let queued reads run before starting
+  // another download. On a real network stall use the original deadline.
+  function networkTimer(callback,ms){
+    let id,due,turns=0;
+    function arm(delay){
+      due=performance.now()+delay;
+      id=setTimeout(check,delay);
+    }
+    function check(){
+      const now=performance.now();
+      if(turns++<2&&(now-due>140||now<graphicsSettling)){
+        // On a long pause even the first two responses can arrive on
+        // separate turns: decoding the renderer may hold the second
+        // reader behind it. Give the queue up to one connection budget.
+        arm(Math.max(320,Math.min(600,now-due),graphicsSettling-now));
+      }else callback();
+    }
+    arm(ms);
+    return ()=>clearTimeout(id);
+  }
   let lateBody=false;
-  const ready=new Promise(resolve=>{window.wlShellReady=()=>{
-    if(!shellMs)shellMs=performance.now()-first;
+  const codec=new Promise(resolve=>{window.wlCodecReady=resolve});
+  const ready=new Promise(resolve=>{window.wlShellReady=resolve});
+  const key='./mobile/'+stream[0], cacheName='westlake-ui-map-16';
+  let archive,fromStore=false,viewTimer,viewController,closed=false,connected;
+  const cdn=['gcore','testingcf'];
+  let milestone=0,templateStage=-1;
+  const bodyReady=new Promise(resolve=>{window.wlBodyReady=()=>{
+    milestone=performance.now();
     resolve();
   }});
-  const key='./mobile/'+stream[0], cacheName='westlake-ui-map-10';
-  let archive,fromStore=false,landTimer,landController,closed=false,connected;
-  const cdn=['testingcf','gcore'];
-  const viewRevision='__WL_VIEW_REVISION__';
-  const suffixRevision='__WL_SUFFIX_REVISION__';
-  const isSuffix=file=>file===terrain[0]||file===sites[0];
-  const bodyReady=new Promise(resolve=>{window.wlBodyReady=resolve});
   const [pointRevision,pointSize,pointHash]=__WL_DIRECTORY__;
   const points=['nearby-v3.bin',[['directory',pointSize,0,pointHash]]];
+  const [graphics,atlas]=__WL_SPLIT__.map(keys=>keys.map(name=>stream[1].find(p=>p[0]===name)));
+  const core=['__WL_CLIENT__',graphics],districts=['__WL_DISTRICTS__',atlas];
+  let startClient,baseReady;
+  const total=stream[1].reduce((bytes,part)=>bytes+part[1],0);
+  let coreBytes=0,districtBytes=0;
   const radio=navigator.connection?.downlink;
   const narrow=radio&&radio<1.3;
 
@@ -42,111 +63,335 @@ function watchDelivery([stream,land,view,terrain,sites]) {
       if(!window.wlShellParsed)window.wlPresentView(name,unpack(bytes,length,false));
       return;
     }
-    if(!window.wlDecoder)await ready;
+    if(!window.wlDecoder)await codec;
     if(received.has(name))return;
     const result=unpack(bytes,length,name==='surface');
-    if(name==='layout'&&!document.body)await ready;
-    // Let the map module build its graph as soon as the DOM is complete.
-    // The scene still awaits wlRequireLayout before measuring the stage.
-    if(name==='app')await ready;
+    if((name==='layout'||name==='app')&&!window.wlShellParsed)await ready;
+    if(name==='app'&&baseReady){
+      await baseReady;
+      // A failed renderer packet leaves the original standalone bundle
+      // as the fallback. Don't run an entry with unresolved imports.
+      if(!received.has('engine'))return;
+    }
     if(!received.has(name))applySection(name,result);
   }
-  function request(file,host,signal){
-    const pin=file===points[0]?pointRevision:file===view[0]?viewRevision:isSuffix(file)?suffixRevision:revision;
+  // Only request ranges from the same origin. Some mobile proxies send
+  // a fast first record and then trickle the rest of a large transfer.
+  // Bound each fallback request and retain any verified section prefix.
+  async function openParts(file,path,options,progress){
+    const group=file===core[0]?core:districts;
+    const bytes=group[1].reduce((s,p)=>s+p[1],0);
+    const offset=progress?.verified||0;
+    const optionsFor=(a,b)=>({...options,headers:{Range:'bytes='+a+'-'+(b-1)}});
+    const valid=(response,a,b)=>response.status===206&&
+      response.headers.get('Content-Range')==='bytes '+a+'-'+(b-1)+'/'+bytes;
+    // Two adjacent ranges, cut on verified section boundaries. A third
+    // competing range used to hold up the last ~60 KiB of the city.
+    const border=group===core?graphics[0][1]+graphics[1][1]:atlas[0][1];
+    const end=offset<border?border:bytes;
+    const first=await fetch(path,optionsFor(offset,end));
+    // The server may ignore Range. The ordinary full response is usable.
+    if(first.status===200)return {response:first};
+    if(!valid(first,offset,end)||!first.body?.getReader){
+      first.body?.cancel().catch(()=>{});
+      return {response:await fetch(path,options)};
+    }
+    // Don't request the suffix until the first range wins. If the
+    // connection stalls, permit one retry at the last received byte.
+    // Keep the original data private until every section hash passes.
+    return {response:first,offset,limit:end,rest:()=>{
+      progress.partial=true;
+      if(end===bytes)return null;
+      // Forward chunks as they arrive. Waiting for one promise for the
+      // whole suffix would make a healthy slow stream look idle for 3.8 s,
+      // discard verified progress and fetch the packet a second time.
+      let at=end;
+      const read=async (sink,retry)=>{
+        const ctl=new AbortController();
+        const stop=()=>ctl.abort();
+        options.signal.addEventListener('abort',stop,{once:true});
+        let timer,last=at,stalled=false;
+        const watch=()=>{
+          timer?.();
+          if(!retry)timer=networkTimer(()=>{stalled=true;stop()},1800);
+        };
+        try{
+          if(options.signal.aborted)throw Error('Closed map request');
+          watch();
+          const res=await fetch(path,{...optionsFor(at,bytes),signal:ctl.signal});
+          if(!valid(res,at,bytes))throw Error('Missing map range');
+          const reader=res.body?.getReader();
+          if(!reader)throw Error('Missing map stream');
+          while(at<bytes){
+            const {value,done}=await reader.read();
+            if(done||value.length>bytes-at)throw Error('Incomplete map range');
+            sink.enqueue(value);
+            at+=value.length;
+            if(at-last>=8192){last=at;watch()}
+          }
+          if(!(await reader.read()).done)throw Error('Extra range bytes');
+          sink.close();
+        }catch(error){
+          stop();
+          if(stalled&&at<bytes&&!options.signal.aborted)return read(sink,true);
+          throw error;
+        }finally{
+          timer?.();
+          options.signal.removeEventListener('abort',stop);
+        }
+      };
+      return new ReadableStream({start:sink=>read(sink,false)}).getReader();
+    }};
+  }
+  function request(file,host,signal,progress){
+    const pin=file===points[0]?pointRevision:revision;
     const path=host?'https://'+host+'.jsdelivr.net/gh/lxy060807/portfolio@'+pin+'/westlake-3d/mobile/'+file:'./mobile/'+file;
     // Keep search parameters, location, cookies and referrers off the mirrors.
     let pending;
-    if(flight&&host===cdn[0]&&file===stream[0]){
-      const {ctl,response}=flight;
-      flight=null;
+    const early=host===cdn[0]&&(file===stream[0]||file===core[0])?'render':
+      host===cdn[1]&&file===districts[0]?'scene':null;
+    if(early&&flight?.[early]){
+      const {ctl,response}=flight[early];
+      flight[early]=null;
       signal.addEventListener('abort',()=>ctl.abort(),{once:true});
-      pending=response;
-    }else pending=fetch(path,{credentials:'omit',referrerPolicy:'no-referrer',
-      mode:host?'cors':'same-origin',redirect:'error',signal,priority:'high'
-    });
-    return pending.then(async response=>{
+      pending=response.then(response=>({response}));
+    }else{
+      const options={credentials:'omit',referrerPolicy:'no-referrer',
+        mode:host?'cors':'same-origin',redirect:'error',signal,priority:'high'};
+      pending=!host&&progress&&!progress.whole&&typeof ReadableStream==='function'?openParts(file,path,options,progress):
+        fetch(path,options).then(response=>({response}));
+    }
+    return pending.then(async ({response,offset=0,limit,rest})=>{
       if(!response.ok)throw Error('Map source unavailable');
       const reader=response.body?.getReader?.();
       if(!reader)return {response,host};
       const first=await reader.read();
       if(first.done||!first.value?.length)throw Error('Missing first packet');
-      return {reader,chunk:first.value,host};
+      // A CDN may flush only its gzip header or a small first record and
+      // then go silent. Keep the other route available until useful bytes
+      // arrive. Retain every byte of the winner for section verification.
+      let chunk=first.value;
+      const threshold=rest?Math.min(32768,Number(response.headers.get('Content-Length'))||32768):host?17408:8192;
+      if((file===stream[0]||file===core[0]||file===districts[0])&&chunk.length<threshold){
+        const chunks=[chunk];
+        let size=chunk.length;
+        while(size<threshold){
+          const next=await reader.read();
+          if(next.done){if(rest)break;throw Error('Partial map response')}
+          chunks.push(next.value);
+          size+=next.value.length;
+        }
+        chunk=new Uint8Array(size);
+        let i=0;
+        for(const part of chunks){chunk.set(part,i);i+=part.length}
+      }
+      return {reader,chunk,host,offset,limit,rest};
     });
   }
-  async function connect(file,ctl,routes){
-    const host=routes.shift(),primary=new AbortController();
-    ctl.signal.addEventListener('abort',()=>primary.abort(),{once:true});
-    const pending=request(file,host,primary.signal);
-    if(!routes.length||!Promise.any||navigator.connection?.saveData)return pending;
-    // If no bytes at all have arrived, let the next connection try. The
-    // first nonempty packet wins. Never wait for a whole duplicate file.
-    let timer;
-    const delay=file===points[0]?700:host?(file===stream[0]?(narrow?595:440):isSuffix(file)?850:1240):1770;
-    try{
-      const early=await Promise.race([pending,new Promise(resolve=>{timer=setTimeout(resolve,delay)})]);
-      if(early)return early;
-    }finally{clearTimeout(timer)}
-    if(ctl.signal.aborted)throw Error('Map connection closed');
-    const other=routes.shift(),secondary=new AbortController();
-    ctl.signal.addEventListener('abort',()=>secondary.abort(),{once:true});
-    const winner=await Promise.any([pending,request(file,other,secondary.signal)]);
-    const original=winner.host===host;
-    (original?secondary:primary).abort();
-    // The unused source is still a fallback for a corrupt or broken stream.
-    routes.unshift(original?other:host);
-    return winner;
+  async function connect(file,ctl,routes,progress){
+    // Prefer the chosen source. Only race a second connection when the
+    // first one has not delivered a usable packet. If both CDN routes
+    // are silent, reuse the navigation origin before the first timeout.
+    const host=routes.shift();
+    if(!routes.length||!Promise.any||navigator.connection?.saveData)
+      return request(file,host,ctl.signal,progress);
+    const attempts=[];
+    function start(route){
+      const controller=new AbortController();
+      ctl.signal.addEventListener('abort',()=>controller.abort(),{once:true});
+      const pending=request(file,route,controller.signal,progress);
+      attempts.push({route,controller,pending});
+      return pending;
+    }
+    const map=file===stream[0]||file===core[0]||file===districts[0];
+    // Count the time spent waiting for the parser against the initial
+    // connection budget. Never let an idle renderer wait for a full
+    // district transfer before an independent connection gets its turn.
+    const firstTry=map&&host&&routes.length===2&&routes[1]===null;
+    const lead=firstTry&&flight?performance.now()-flight.at:0;
+    const constrained=firstTry&&(narrow||first>850);
+    const allowance=file===points[0]?700:!host?1770:
+      file===stream[0]?(narrow?595:440):
+      file===core[0]?(constrained?240:525):file===districts[0]?(constrained?475:600):
+      file===land[0]?850:1240;
+    const delays=[Math.max(125,allowance-lead)];
+    if(firstTry)delays.push(Math.max(340,(constrained?1340:1770)-lead-delays[0]));
+    let pending=start(host);
+    for(const delay of delays){
+      let timer;
+      try{
+        const early=await Promise.race([pending,new Promise(resolve=>{timer=networkTimer(resolve,delay)})]);
+        if(early)return use(early);
+      }finally{timer?.()}
+      if(ctl.signal.aborted)throw Error('Map connection closed');
+      start(routes.shift());
+      pending=Promise.any(attempts.map(a=>a.pending));
+    }
+    return use(await pending);
+    function use(source){
+      // Abort losers at the first usable packet. Retain their addresses
+      // in case verification or transfer of the winning stream fails.
+      const unused=[];
+      for(const {route,controller} of attempts){
+        if(route===source.host)continue;
+        controller.abort();
+        unused.push(route);
+      }
+      routes.unshift(...unused);
+      return source;
+    }
   }
-  async function pull(group,routes,cached){
+  // A very slow first range can outlive the entire second one. Ask
+  // Pages once for just the missing bytes when the measured rate puts
+  // entry at risk. The original reader keeps running. The replacement
+  // also goes through the same section size and SHA-256 checks.
+  function guardReader(file,source,position,size,signal,progress){
+    const input=source.reader;
+    const segment=source.limit||size;
+    const start=performance.now(),initial=position();
+    let helper,stop,done=false;
+    function cover(from){
+      progress.covered=true;
+      const ctl=new AbortController();
+      stop=()=>ctl.abort();
+      signal.addEventListener('abort',stop,{once:true});
+      const headers={Range:'bytes='+from+'-'+(segment-1)};
+      return fetch('./mobile/'+file,{credentials:'omit',referrerPolicy:'no-referrer',
+        mode:'same-origin',redirect:'error',headers,signal:ctl.signal,priority:'high'}).then(async res=>{
+        if(res.status!==206||res.headers.get('Content-Range')!=='bytes '+from+'-'+(segment-1)+'/'+size){
+          stop();
+          return null;
+        }
+        const bytes=new Uint8Array(await res.arrayBuffer());
+        return bytes.length===segment-from?{bytes,from}:null;
+      }).catch(()=>null).finally(()=>signal.removeEventListener('abort',stop));
+    }
+    const read=async()=>{
+      if(done)return {done:true};
+      const at=position();
+      if(at>=segment){stop?.();return input.read()}
+      const task=input.read();
+      if(!helper){
+        const elapsed=performance.now()-start,left=segment-at;
+        if(progress.covered||left<16384||left>143360||elapsed<650)return task;
+        const rate=(at-initial)/elapsed;
+        const now=performance.now();
+        if(rate>=38||now<4600||now+left/Math.max(rate,1)<8100){
+          // Cover a previously fast connection only if it has gone quiet.
+          let id;
+          try{
+            const chunk=await Promise.race([task,new Promise(r=>{id=networkTimer(r,Math.max(1150,5150-now))})]);
+            if(chunk)return chunk;
+          }finally{id?.()}
+        }
+        if(signal.aborted)return task;
+        helper=cover(at);
+      }
+      const winner=await Promise.race([task,helper]);
+      if(!winner){helper=null;return task}
+      if(!winner.bytes)return winner;
+      done=true;
+      input.cancel().catch(()=>{});
+      return {done:false,value:winner.bytes.subarray(at-winner.from)};
+    };
+    return read;
+  }
+  async function pull(group,routes,cached,progress){
     const [file,parts]=group;
     const ctl=new AbortController();
-    if(group!==stream&&group!==points)landController=ctl;
+    if(group===view)viewController=ctl;
     let deadline,reader,complete=false;
-    const reset=ms=>{clearTimeout(deadline);deadline=setTimeout(()=>ctl.abort(),ms)};
+    const reset=ms=>{deadline?.();deadline=networkTimer(()=>ctl.abort(),ms)};
     try{
       // Reserve time for a complete same-origin retry when both external
       // endpoints are silent. This is a FIRST-packet limit only.
-      reset(!published?5500:group===points?2400:!cached&&routes[0]&&routes.includes(null)?2700:4200);
-      const source=cached?{response:cached,reader:cached.body?.getReader?.()}:await connect(file,ctl,routes);
-      if(group===stream&&source.host)connected=source.host;
+      const map=group===stream||group===core||group===districts;
+      reset(!published?5500:group===points?2400:!map&&!cached&&routes[0]&&routes.includes(null)?2700:4200);
+      const source=cached?{response:cached,reader:cached.body?.getReader?.()}:await connect(file,ctl,routes,progress);
+      if((group===stream||group===core)&&source.host)connected=source.host;
       if(!source.reader)reset(12000);
       const size=parts.reduce((n,p)=>n+p[1],0);
       reader=source.reader;
-      const buffer=reader?new Uint8Array(size):new Uint8Array(await source.response.arrayBuffer());
+      const resume=source.offset||0;
+      const buffer=resume?progress.buffer:reader?new Uint8Array(size):new Uint8Array(await source.response.arrayBuffer());
       if(buffer.length!==size)throw Error('Wrong map size');
-      if(source.chunk)buffer.set(source.chunk);
-      let offset=0,used=reader?(source.chunk?.length||0):size,previous=0;
+      if(source.chunk)buffer.set(source.chunk,resume);
+      let offset=0,used=reader?resume+(source.chunk?.length||0):size,previous=resume;
+      const next=progress&&reader&&!navigator.connection?.saveData&&!progress.covered?
+        guardReader(file,source,()=>used,size,ctl.signal,progress):()=>reader.read();
+      const extra=source.rest?.();
+      let firstDone=false;
+      const readPacket=async()=>{
+        if(!firstDone){
+          const chunk=await next();
+          if(!chunk.done||!extra)return chunk;
+          firstDone=true;
+        }
+        return extra.read();
+      };
       const began=performance.now();
+      let surfaceError,repaired=false;
       for(const part of parts){
         const end=offset+part[1];
+        if(end<=resume){offset=end;continue}
         while(used<end){
-          reset(published?3800:5500);
-          const {done,value}=await reader.read();
+          const earlyStall=map&&routes?.length&&used<65536;
+          reset(earlyStall?1800:published?3800:5500);
+          const {done,value}=await readPacket();
           if(done||value.length>size-used)throw Error('Partial map response');
           buffer.set(value,used);
           used+=value.length;
           const elapsed=performance.now()-began;
           if(group===stream&&!cached&&published&&!source.host&&routes.length&&used<110000&&
              elapsed>1150&&used<elapsed*43)throw Error('Map connection too slow');
-          if(group===stream&&used-previous>=16384){
+          if((group===stream||group===core||group===districts)&&used-previous>=16384){
             previous=used;
-            window.wlMapProgress?.(Math.round(12+64*used/size));
+            if(group===core)coreBytes=Math.max(used,coreBytes);
+            if(group===districts)districtBytes=Math.max(used,districtBytes);
+            const bytes=group===stream?used:coreBytes+districtBytes;
+            window.wlMapProgress?.(Math.round(12+64*bytes/total));
           }
         }
         if(reader&&end===size){
           reset(3500);
-          const tail=await reader.read();
+          const tail=await readPacket();
           if(!tail.done)throw Error('Unexpected map size');
         }
-        clearTimeout(deadline);
-        await accept(buffer.subarray(offset,end),part);
+        deadline?.();
+        try{await accept(buffer.subarray(offset,end),part)}
+        catch(error){
+          if((group===stream||group===core)&&part[0]==='layout'){
+            // Repair just the damaged section, not the other six. Never
+            // persist a corrupt original, even if the repair succeeded.
+            repaired=true;
+            if(!await repairTheme())ensureLayout();
+          }else if(part[0]==='surface'){
+            // Its known length lets us still verify the city that follows.
+            surfaceError=error;
+          }else throw error;
+        }
+        if(progress&&!surfaceError&&!repaired&&end<size&&end>(progress.verified||0)){
+          progress.buffer=buffer;
+          progress.verified=end;
+        }
+        // The scene only needs the engine and the height field to start.
+        // Its layout and final drawing buffer are gated separately.
+        if(group===core&&part[0]==='height')startClient();
         offset=end;
       }
+      if(surfaceError)throw surfaceError;
       complete=true;
       if(group===points)return buffer.buffer;
+      if(repaired){
+        if(cached)caches.open(cacheName).then(cache=>cache.delete(key)).catch(()=>{});
+        return;
+      }
+      if(group===core||group===districts)return buffer;
       if(cached)fromStore=true;
       else if(group===stream)archive=buffer;
     }finally{
-      clearTimeout(deadline);
+      deadline?.();
+      if(!complete)ctl.abort();
       if(reader){
         if(!complete)reader.cancel().catch(()=>{});
         reader.releaseLock();
@@ -174,61 +419,106 @@ function watchDelivery([stream,land,view,terrain,sites]) {
     // the origin can also deliver a half-megabyte second response.
     const slow=!!flight||performance.now()-first>171||
       (window.wlEmbedded&&first>__WL_APP_RTT__&&!navigator.connection?.saveData);
-    const routes=!published?[null]:slow?[...cdn,null]:[null,...cdn];
+    // Stick to the file selected by the early request, even if the
+    // connection estimate changes while the parser is receiving this script.
+    const split=flight?.split??(window.wlEmbedded&&!(radio&&radio<__WL_SPLIT_MBPS__)&&!navigator.connection?.saveData);
+    if(published&&slow&&split){
+      // A single slow connection must not serialize renderer setup, UI
+      // parsing and model transfer. Race only an unanswered first packet.
+      // If one file fails, retry just that part on the other host.
+      baseReady=new Promise(resolve=>{startClient=resolve});
+      const [client,data]=await Promise.all([
+        download(core,[...cdn,null]).finally(startClient),
+        download(districts,[cdn[1],cdn[0],null])
+      ]);
+      if(client&&data){
+        // Keep the regular packet order in CacheStorage for offline use.
+        archive=new Uint8Array(total);
+        let offset=0,left=0,right=0;
+        for(const part of stream[1]){
+          const size=part[1];
+          if(graphics.includes(part)){
+            archive.set(client.subarray(left,left+size),offset);
+            left+=size;
+          }else{
+            archive.set(data.subarray(right,right+size),offset);
+            right+=size;
+          }
+          offset+=size;
+        }
+      }
+      return;
+    }
+    return download(stream,!published?[null]:slow?[...cdn,null]:[null,...cdn]);
+  }
+  async function download(group,routes){
+    const progress=published&&(group===core||group===districts)?{}:null;
     while(routes.length){
       if(navigator.onLine===false)await reconnect();
-      try{return await pull(stream,routes)}
-      catch{/* A verified earlier section stays valid across a retry. */}
+      try{return await pull(group,routes,null,progress)}
+      catch{
+        // A proxy can serve a range incorrectly or block subsequent
+        // ranges. Fall back once to the original full response then.
+        if(progress?.partial&&!routes.length&&!progress.whole){
+          progress.whole=true;
+          routes.push(null);
+        }
+      }
     }
     // The original separate module and data files are a final local source.
   }
-  // If the original document is far behind schedule or stops partway
-  // through its embedded sections, repair it through a verified source.
-  async function rescueLand(){
-    if(closed||ranLayout&&settledHeight&&settledSites)return;
-    // A complete response may still be in the parser's queue. Give it
-    // one brief chance to finish without a redundant 120 KiB transfer.
-    // A stopped parser must still be recoverable.
+  async function repairTheme(){
+    const routes=published?[...cdn,null]:[null];
+    while(routes.length&&!ranLayout){
+      try{await pull(land,routes)}catch{/* Try the next checked copy. */}
+    }
+    return ranLayout;
+  }
+  // A stalled HTML parser can be replaced with just the two missing
+  // template fragments. Their scripts run once, including on late arrival.
+  async function rescueView(){
+    if(closed||window.wlShellParsed)return;
     const end=performance.getEntriesByType('navigation')[0]?.responseEnd;
     if(end>0 && performance.now()<end+1000){
-      landTimer=setTimeout(rescueLand,Math.ceil(end+1000-performance.now()));
+      viewTimer=networkTimer(rescueView,Math.ceil(end+1000-performance.now()));
       return;
     }
-    const elapsed=performance.now()-first;
-    // Use the actual parse milestones. The shoreline precedes the layout
-    // payload. A fast shell followed by total silence is also a stall.
-    // Opening a second connection too eagerly competes with an in-flight
-    // transfer. A verified stylesheet/height is a stronger signal than time.
-    // A very late first byte leaves little time for a second stall in
-    // the controls. Let a different connection repair that missing part.
-    const behind=window.wlEmbedded&&first>1250&&!window.wlShellParsed;
-    const due=behind?1620:!shellMs
-      ? (lateBody?1300:window.__westlakeNightLoaderSync?3660:2410)
-      : settledHeight ? Math.min(8170,shellMs*2.5+680)
-      : ranLayout ? Math.min(7410,shellMs*2.18+710)
-      : Math.min(6500,shellMs*1.94+690);
-    // Include the first byte in the budget. Once CSS has arrived, at most
-    // 49 KB remain. Avoid queueing those behind the full 120 KB fallback.
-    const lateTail=suffixRevision&&ranLayout&&performance.now()>=5800;
-    if(!lateTail&&elapsed<Math.max(lateBody||behind?1300:2150,due)){
-      landTimer=setTimeout(rescueLand,200);
+    const now=performance.now(),elapsed=now-first;
+    // Read parser progress without layout. A silent fragment, even very
+    // near the end of the page, otherwise keeps the entire map waiting.
+    const controls=document.getElementById('wl-view-controls');
+    const intro=document.getElementById('wl-view-intro');
+    const stage=controls?1000+controls.content.childElementCount:
+      intro?10+intro.content.childElementCount:milestone?1:0;
+    if(stage>templateStage){
+      if(templateStage>=0)milestone=now;
+      templateStage=stage;
+    }
+    const behind=window.wlEmbedded&&first>1250;
+    // When the first byte itself took over a second, a silent HTML
+    // parser must not wait for the city shaders to finish before fetching
+    // the view. Leave an advancing document and data-saver sessions alone.
+    const delayed=behind&&!navigator.connection?.saveData;
+    const due=delayed?890:lateBody?1300:navigator.connection?.saveData?3660:2100;
+    const active=!lateBody&&milestone&&now-milestone<(delayed?380:690)&&now<4190;
+    if(active||elapsed<due){
+      viewTimer=networkTimer(rescueView,180);
       return;
     }
-    // On a severely limited origin use the other already-warmed connection,
-    // so the small terrain recovery cannot queue behind the big map file.
     const preferOther=lateBody||behind?connected!==cdn[1]:connected===cdn[1];
     const routes=preferOther?[cdn[1],cdn[0],null]:[...cdn,null];
-    while(routes.length&&!closed){
-      if(ranLayout&&settledHeight&&settledSites)return;
-      const group=viewRevision&&!window.wlShellParsed?view:
-        suffixRevision&&ranLayout?(settledHeight?sites:terrain):land;
-      try{return await pull(group,routes)}catch{}
+    while(routes.length&&!closed&&!window.wlShellParsed){
+      try{return await pull(view,routes)}
+      catch{/* Retry the missing interface on another connection. */}
     }
   }
-  if(published)landTimer=setTimeout(()=>{
-    lateBody=!document.body&&!narrow;
-    rescueLand();
-  },Math.max(0,first+1300-performance.now()));
+  if(published){
+    const probe=window.wlEmbedded&&first>1250&&!navigator.connection?.saveData?560:1300;
+    viewTimer=networkTimer(()=>{
+      lateBody=!document.body&&!narrow;
+      rescueView();
+    },Math.max(0,first+probe-performance.now()));
+  }
   return {
     finished:loadStream(),
     // Never wait on the directory to show the map. If the visitor opens it,
@@ -254,10 +544,11 @@ function watchDelivery([stream,land,view,terrain,sites]) {
     },
     finishDocument(){
       closed=true;
-      clearTimeout(landTimer);
-      landController?.abort();
+      viewTimer?.();
+      viewController?.abort();
       window.wlShellReady?.();
       delete window.wlShellReady;
+      delete window.wlCodecReady;
       delete window.wlBodyReady;
     },
     async remember(){

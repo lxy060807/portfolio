@@ -1,7 +1,9 @@
 // Included in the app module by compile.cjs. Reuse the atlas camera, lighting,
 // landmark builders, trails, layer controls, picking and full trip planner.
-import { createCity } from './mobile/city.js';
-import { createGround } from './mobile/ground.js';
+import {stoneShader,landmarkShader} from './mobile/shaders.js';
+import { prepareCity } from './mobile/city.js';
+import { createGround,decodeElevation } from './mobile/ground.js';
+const prepareBase=__WL_STREAM__?window.wlThree.prepareBase:null;
 import { createSites } from './mobile/sites.js';
 const classes = {BufferGeometry:_n, BufferAttribute:Sn, Texture:Em, ShaderMaterial:Fo,
   Mesh:Nn, InstancedBufferGeometry:Vm, InstancedBufferAttribute:cc};
@@ -20,24 +22,7 @@ function simplifyMaterials(group) {
           tint:{value:base.color},night:kt.mobileNight,snow:kt.snowAmount,
           sun:{value:kt.rayEnvironment.direction}
         },
-        vertexShader:`
-          uniform vec3 tint,sun;
-          uniform float night,snow;
-          varying vec3 pigment;
-          void main(){
-            vec3 rgb=tint;
-            #ifdef USE_COLOR
-              rgb*=color;
-            #endif
-            vec3 n=normalize(mat3(modelMatrix)*normal);
-            float light=.69+.38*max(0.,dot(n,sun))+.09*n.y;
-            vec3 day=pow(rgb,vec3(.4545))*light;
-            day=mix(day,vec3(.9,.93,.96),max(0.,n.y)*.84*snow);
-            vec3 lantern=vec3(1.,.64,.28)*step(.45,rgb.r)*max(.0,1.-n.y);
-            pigment=mix(day,day*.30+lantern*.55,night);
-            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-          }`,
-        fragmentShader:'varying vec3 pigment; void main(){gl_FragColor=vec4(pigment,1.);}'
+        ...stoneShader
       });
       cache.set(base,material);
     }
@@ -69,7 +54,13 @@ async function localSurvey(){
     window.wlSurvey=null;
     if(typeof mask==='string')texture.src=mask;
     else{
-      // Only an interrupted transfer uses the separate binary recovery file.
+      // Native bitmap decoding avoids a base64 copy and a synchronous
+      // image decode on the first WebGL texture upload. Older embedded
+      // browsers can still use the same verified WebP through <img>.
+      if(window.createImageBitmap){
+        try{return await createImageBitmap(new Blob([mask],{type:'image/webp'}))}
+        catch{/* Fall through to the regular browser decoder. */}
+      }
       const bytes=new Uint8Array(mask);
       let text='';
       for(let i=0;i<bytes.length;i+=8192)text+=String.fromCharCode(...bytes.subarray(i,i+8192));
@@ -82,26 +73,29 @@ async function localSurvey(){
   }
   return texture;
 }
-async function localGround() {
-  let bytes;
-  if(__WL_STREAM__){
-    const [height,raw]=await window.wlElevation;
-    window.wlElevation=null;
-    if(raw)return height;
-    bytes=new Uint8Array(height);
-  }else{
-    const source=atob('__HEIGHT_B64__');
-    bytes=new Uint8Array(source.length);
-    for(let i=0;i<bytes.length;i++)bytes[i]=source.charCodeAt(i);
-  }
-  // Restore the lossless height residuals without a second allocation.
-  const n=new DataView(bytes.buffer).getFloat32(0,true);
-  for(let i=0;i<n*n;i++){
-    const p=52+i, a=i%n?bytes[p-1]:0, b=i>=n?bytes[p-n]:0, c=i%n&&i>=n?bytes[p-n-1]:0;
-    const predictor=Math.max(Math.min(a,b),Math.min(Math.max(a,b),a+b-c));
-    bytes[p]=predictor+((bytes[p]>>1)^-(bytes[p]&1));
-  }
-  return bytes.buffer;
+function localGround() {
+  const source=atob('__HEIGHT_B64__');
+  const bytes=new Uint8Array(source.length);
+  for(let i=0;i<bytes.length;i++)bytes[i]=source.charCodeAt(i);
+  return decodeElevation(bytes);
+}
+
+// Link only the map's actual batches. The full scene also holds hidden
+// desktop effects, which should not compete with the first mobile draw.
+function warmMapLayer(layer){
+  Qt.compileAsync?.(layer,it,Bo).then(()=>{
+    if(window.__ready||Qt.getContext().isContextLost())return;
+    const seen=new Set();
+    layer.traverseVisible(mesh=>{
+      if(!mesh.material?.isShaderMaterial)return;
+      const program=Qt.properties.get(mesh.material).currentProgram;
+      if(!program?.program||seen.has(program)||!program.isReady?.())return;
+      seen.add(program);
+      // Discover the uniform bindings and check the linked program while
+      // more map data arrives. The regular draw is the fallback.
+      program.getUniforms();
+    });
+  }).catch(()=>{});
 }
 
 async function jb() {
@@ -113,10 +107,30 @@ async function jb() {
   if(window.wlRouteWorker && window.wlHasAsset('mobile/route-v2.bin')) k1().catch(()=>{});
   const survey=localSurvey();
   survey.catch(()=>{});
-  const height=await localGround();
+  const base=__WL_STREAM__?await (Qt.wlBase||prepareBase(Qt,window.wlElevation)):null;
+  delete Qt.wlBase;
+  window.wlElevation=null;
+  // Let the browser parse any waiting interface packets between starting
+  // the module and building the detailed waterfront geometry.
+  if(__WL_STREAM__)await new Promise(done=>setTimeout(done,0));
+  const meshStart=performance.now();
   const groups = {terrain:rt.Terrain, water:rt.Water, roads:rt.Roads,
     buildings:rt.Buildings, trees:rt.Trees};
-  surface=await createGround(classes,groups,height);
+  if(__WL_STREAM__){
+    base.attach(groups);
+    surface=base.surface;
+  }else{
+    surface=await createGround(classes,groups,localGround());
+  }
+  // Start the actual upload before the final UI measurement. The remaining
+  // city section can continue transferring while the browser decodes WebP.
+  const surveyReady=survey.then(image=>{
+    const texture=surface.setSurvey(image);
+    if(!document.hidden)Qt.initTexture(texture);
+  });
+  surveyReady.catch(()=>{});
+  const fillCity=__WL_STREAM__?base.fillCity:prepareCity(classes,groups);
+  if(!__WL_STREAM__)warmMapLayer(ei);
   cn=surface.height; co=surface.inWater;
   un=surface.mesh;
   un.name='DSM_Terrain_1_8x';
@@ -127,10 +141,36 @@ async function jb() {
   ds.visible=false;
   be('#map-context-credits').hidden=false;
   Cl(66,'正在点亮湖畔');
-  const waterfront=await addShoreFeatures();
+  const waterfront=await addShoreFeatures(base?.waterfront);
+  // Time geometry only, after elevation is ready. Downloads never determine
+  // render density. Keep the exact same layer, texture and instance data.
+  if(performance.now()-meshStart+(base?.geometryTime||0)>380)wlLowBudget=true;
   simplifyMaterials(ei);
-  // Warm up the actual draw lists alongside route planning and sheet layout.
-  Qt.compileAsync?.(Bo,it).catch(()=>{});
+  warmMapLayer(ei);
+  // Upload finished terrain and bridge attributes while the street and
+  // tree instances are in flight. No draw or presentation takes place.
+  if(__WL_STREAM__&&!document.hidden)Qt.initMapBuffers?.(ei);
+  Qt.getContext().flush();
+  // Geometry depends on elevation and the verified city packet only.
+  const blocks=window.wlCity.then(instances=>{
+    if(!instances)throw Error('Missing buildings');
+    return fillCity(instances,surface);
+  });
+  // Link the landmark shader before the final texture upload as well.
+  const landmarks=window.wlSites.then(sites=>{
+    if(!sites)throw Error('Missing landmarks');
+    window.wlSites=null;
+    const temples=createSites(classes,rt.Landmarks,sites,surface);
+    const mesh=lo(temples,new Fo({
+      side:vi, vertexColors:true, uniforms:{night:kt.mobileNight},
+      ...landmarkShader
+    }),'Garden_and_Temple_Sites',rt.Landmarks);
+    warmMapLayer(mesh);
+    if(__WL_STREAM__&&!document.hidden)Qt.initMapBuffers?.(mesh);
+    return temples;
+  });
+  landmarks.catch(()=>{});
+  blocks.catch(()=>{});
   Qs=[]; Ro=true;
   ci();
   /* ATLAS_CAMERA */
@@ -140,44 +180,17 @@ async function jb() {
   document.body.setAttribute("data-map-warming","");
   document.body.removeAttribute("data-map-loading");
   Gp?.ready();O1?.ready();
-  // Db sizes the populated view once after the stylesheet and plan settle.
-  // Measuring here too forces a second synchronous layout of the whole UI.
+  // In the ordinary map view the initial camera and panel layout are
+  // settled. Prepare the full-size drawing buffer now. Db checks the live
+  // viewport again before drawing (including rotations during download).
+  if(__WL_STREAM__&&!At.initialPlan&&!R.has('trip')&&!document.hidden)sizeMapForEntry();
   Cl(74,'正在绘制街区');
-  const instances=await window.wlCity;
-  if(!instances)throw Error('Missing buildings');
-  district=createCity(classes,groups,instances,surface);
-  // Warm up the populated scene and DOM while the last resources are in
-  // flight. The loader covers both the GPU upload and the validation draws.
-  const canWarm=!At.active&&!R.has('trip')&&!R.has('focus');
-  if(canWarm){
-    let timer;
-    const waiting=new Promise(resolve=>{timer=setTimeout(()=>resolve(true),40)});
-    const warm=await Promise.race([survey.then(()=>false),waiting]).finally(()=>clearTimeout(timer));
-    if(warm&&!document.hidden&&!Qt.getContext().isContextLost()){
-      sizeMapForEntry();
-      Fu(performance.now());
-    }
-  }
+  district=await blocks;
   Cl(85,'正在绘制湖岸');
-  const texture=surface.setSurvey(await survey);
-  if(canWarm&&!document.hidden)Qt.initTexture(texture);
+  await surveyReady;
   Cl(93,'正在绘制地标');
-  const sites=await window.wlSites;
-  if(!sites)throw Error('Missing landmarks');
-  window.wlSites=null;
-  const temples=createSites(classes,rt.Landmarks,sites,surface);
-  lo(temples,new Fo({
-    side:vi, vertexColors:true, uniforms:{night:kt.mobileNight},
-    vertexShader:`
-      attribute float landmarkGlow;
-      varying vec3 pigment;
-      uniform float night;
-      void main(){
-        pigment=mix(color,color*.28+vec3(1.,.71,.34)*landmarkGlow,night);
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader:'varying vec3 pigment; void main(){gl_FragColor=vec4(pigment,1.);}'
-  }),'Garden_and_Temple_Sites',rt.Landmarks);
+  const temples=await landmarks;
+  base?.releasePrograms?.();
   window.wlCity=null;
   Object.assign(ei.userData,{bbox:y.bbox,treeCount:district.groveCrowns,
     buildingCount:district.buildings,roadSegments:surface.roads,waterfront});
@@ -190,6 +203,6 @@ async function jb() {
   await Promise.all([At.initialPlan, R.has('trip')?s1(R):null]);
   for(const g of Object.values(rt)) if(g instanceof Pu) g.finishPlacement();
   Pa=false; Rp=true;
-  ci();Ba(ua());
+  ci();
   await Db(true);
 }

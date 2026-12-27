@@ -128,20 +128,26 @@
   if(compact)window.wlLayoutQueue=new Set();
   // Warm the exact scene context while the client is still in flight.
   // Leave lower-density screens to the renderer's adaptive MSAA policy.
-  let graphicsReady=false;
+  let graphicsReady=false,graphicsSettling=0;
   function warmRenderer(){
     if(!graphicsReady||!window.wlThree||window.wlPreparedRenderer||window.wlModuleStarted)return;
     // The app reuses this very renderer, canvas and GL context.
     try{
       window.wlPreparedRenderer=new window.wlThree.Ja({
-        canvas:document.getElementById('scene'),antialias:false,alpha:false,powerPreference:'default'
+        canvas:window.wlBootCanvas||document.getElementById('scene'),antialias:false,alpha:false,powerPreference:'default'
       });
+      const renderer=window.wlPreparedRenderer;
+      renderer.wlBase=window.wlThree.prepareBase(renderer,heightReady);
+      renderer.wlBase.catch(()=>{});
     }catch{/* The normal renderer initialization handles a lost context. */}
   }
   if(compact&&devicePixelRatio>=1.5)window.wlPrepareGraphics=()=>{
     delete window.wlPrepareGraphics;
+    const began=performance.now();
     try{
-      const gl=document.getElementById('scene')?.getContext('webgl2',{
+      const canvas=document.getElementById('scene')||
+        (window.wlBootCanvas=document.createElement('canvas'));
+      const gl=canvas.getContext('webgl2',{
         alpha:true,antialias:false,powerPreference:'default'
       });
       if(!gl)return;
@@ -156,6 +162,10 @@
       graphicsReady=true;
       warmRenderer();
     }catch{/* Renderer creation remains the capability check. */}
+    finally{
+      const ended=performance.now();
+      if(ended-began>140)graphicsSettling=ended+425;
+    }
   };
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   if (!Array.prototype.at) Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?i+this.length:i]},configurable:true});
@@ -172,10 +182,12 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=10':'./app-YZ7OMR73.js?v=mobile-lake-12';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=11':'./app-YZ7OMR73.js?v=mobile-lake-12';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
-  window.wlImportMap=async()=>{
+  let moduleJob;
+  window.wlImportMap=()=>moduleJob??=startMap();
+  async function startMap(){
     await window.wlEndTransfer?.();
     if(compact&&window.wlModuleStarted)return;
     // Fall back to the original standalone module if the app packet failed.
@@ -250,6 +262,10 @@
     document.getElementById('wl-atlas-layout').after(link);
   }
 
+  // Desktop retains its separate client and requests the stylesheet
+  // while the much larger map layers are in flight.
+  if(!compact)window.wlPrepareDesktopStyle=ensureLayout;
+
   // The checksum is over the compressed bytes. Validate them before decoding
   // even if a WebView delivered a partial cached document as HTTP 200.
   const crcTable=Uint32Array.from({length:256},(_,n)=>{
@@ -265,7 +281,7 @@
   function unpack(bytes,length,image){
     if(image){
       if(bytes.length!==length)throw Error('Incomplete map image');
-      if(typeof bytes.toBase64==='function')return 'data:image/webp;base64,'+bytes.toBase64();
+      if(!window.createImageBitmap&&typeof bytes.toBase64==='function')return 'data:image/webp;base64,'+bytes.toBase64();
       return bytes.slice().buffer;
     }
     const out=window.wlDecoder(bytes);
@@ -298,7 +314,8 @@
       entry.remove();
       if(name==='engine'){
         if(!window.wlThree?.Ja)throw Error('Incomplete rendering engine');
-        warmRenderer();
+        if(!graphicsReady)window.wlPrepareGraphics?.();
+        else warmRenderer();
       }else{
         delete window.wlThree;
         delete window.wlPreparedRenderer;
@@ -331,30 +348,14 @@
     }
     received.add(name);
   }
-  // These sections use the original HTML connection.
-  // No sibling or DOM-position assumptions: controls can be injected at any time.
-  let intact=true;
-  window.wlInline=(name,payload,length,crc)=>{
-    if(!compact&&name!=='layout')return;
-    try{
-      let bytes;
-      if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(payload);
-      else{
-        const text=atob(payload);
-        bytes=new Uint8Array(text.length);
-        for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
-      }
-      verifyCRC(bytes,crc);
-      if(!received.has(name))applySection(name,unpack(bytes,length,false));
-    }catch{intact=false}
-  };
   let finalizing;
   window.wlEndTransfer=()=>finalizing??=finishTransfer();
   async function finishTransfer(){
     delivery?.finishDocument();
-    ensureLayout();
+    if(!compact)ensureLayout();
     await delivery?.finished;
-    packed=!!(intact&&ranLayout&&window.wlModuleStarted&&settledHeight&&settledCity&&settledSurface&&settledSites);
+    if(compact)ensureLayout();
+    packed=!!(ranLayout&&window.wlModuleStarted&&settledHeight&&settledCity&&settledSurface&&settledSites);
     if(compact&&window.wlModuleStarted){
       if(!settledHeight)sendHeight(load('mobile/ground-v1.bin',buffer=>{
         const view=new DataView(buffer);
@@ -372,7 +373,6 @@
       if(!settledCity)sendCity(repair.then(pair=>pair[0]));
       if(!settledSites)sendSites(repair.then(pair=>pair[1]));
     }
-    delete window.wlInline;
     delete window.wlEndTransfer;
     delete window.wlDecoder;
   };
@@ -388,6 +388,11 @@
     surfaceReady.catch(()=>{});
   }
   delivery=watchDelivery(__WL_GROUPS__);
+  // Mobile WebKit may spend its first compositor frame initializing
+  // graphics. Warm the actual map context in the same startup window,
+  // once both network requests are in flight, before mounting controls.
+  if(window.wlPrepareGraphics&&/iPhone|iPad|iPod/i.test(navigator.userAgent))
+    setTimeout(()=>window.wlPrepareGraphics?.(),0);
   const nearbyView=new URLSearchParams(window.wlInitialSearch??location.search).get('view')!=='map';
   const pending=new Map();
   async function load(name,decode,attempt=0){

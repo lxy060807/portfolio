@@ -1,5 +1,5 @@
-// Inline the loader, theme, elevation and landmarks. Deliver the mobile
-// renderer, city and surface in parallel. Retain separate recovery files.
+// Deliver the interface and 3D scene on independent streams. Start the
+// elevation before executing the app. Keep individual local repair files.
 // Build with Node >= 22.15 (zstdCompressSync) and Bun.
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
@@ -28,13 +28,19 @@ async function embed(html,source,height,library) {
     assert(html.includes(banner));
     html=html.replace(banner,decoderSlot+'</script>\n'+banner);
   }
-  const setup='(function(module,exports,define){\n'+codec+'\nwindow.wlDecoder=module.exports.decompress;\n})({exports:{}},{});';
+  const setup='(function(module,exports,define){\n'+codec+'\nwindow.wlDecoder=module.exports.decompress;window.wlCodecReady?.();\n})({exports:{}},{});';
   html=slot(html,decoderSlot,'</script>','\n'+setup+'\n');
   const warm='<script>window.wlPrepareGraphics?.();</script>';
   const canvas=/<canvas id="scene"[^>]*><\/canvas>/;
   assert(canvas.test(html),'Missing scene canvas');
   if(!html.includes(warm))html=html.replace(canvas,s=>s+'\n'+warm);
-  let stream=js('window.wlShellReady?.();');
+  let stream='';
+  const desktopStyle='<script>window.wlPrepareDesktopStyle?.();</script>';
+  if(!html.includes(desktopStyle)){
+    const style='<style id="wl-atlas-layout"></style>';
+    assert(html.includes(style));
+    html=html.replace(style,style+desktopStyle);
+  }
   const mask=file=>fs.readFileSync('mobile/'+file);
   const poster='data:image/webp;base64,'+mask('westlake-boot-map-mobile.webp').toString('base64');
   async function inlineScript(id,src){
@@ -54,11 +60,23 @@ async function embed(html,source,height,library) {
   const code='(function(){\n"use strict";try{\n'+compact.code.replaceAll('import.meta.url','document.baseURI')+
     '\n}catch(error){window.wlLoadFailed(error)}})();\n';
   function styles(filename){
-    const result=transform({filename,code:Buffer.from(read(filename)),
+    let css=read(filename);
+    if(filename==='checkin-layout-v1.css'){
+      // A [style] selector on a trail swatch also makes the browser
+      // recheck every moving pin's inline translate on every frame.
+      const swatch='button[style]::before';
+      assert(css.split(swatch).length===3);
+      css=css.replaceAll(swatch,'button.wl-trail-color::before');
+    }
+    const result=transform({filename,code:Buffer.from(css),
       minify:true,targets:{chrome:90<<16,safari:15<<16|4<<8,ios_saf:15<<16|4<<8}});
     assert(!result.warnings.length,'Unexpected CSS warnings: '+filename);
     return result.code;
   }
+  // Style the loading scene without waiting on the map controls. Their
+  // stylesheet is part of the controls template on both delivery paths.
+  html=slot(html,'<style id="wl-mobile-intro">','</style>',styles('mobile/intro.css').toString());
+  assert(html.indexOf('<style id="wl-mobile-lakeside">')>html.indexOf('<template id="wl-view-controls">'));
   html=slot(html,'<style id="wl-mobile-lakeside">','</style>',styles('mobile/interface.css').toString());
   const theme=styles('checkin-layout-v1.css');
   // Transpose the three Int16 columns for compression. Buildings keep
@@ -99,10 +117,9 @@ async function embed(html,source,height,library) {
     ['height',height],
     ['engine',Buffer.from(engine)],
     ['app',Buffer.from(code)],
-    // Put landmarks at the end of the HTML. The renderer can prepare
-    // the terrain and street buffers while this last section arrives.
-    ['city',planar.subarray(8,8+scenery.readUInt32LE(0))],
+    // Decode and upload the survey while the final instance data arrives.
     ['surface',mask('ground-v1.webp')],
+    ['city',planar.subarray(8,8+scenery.readUInt32LE(0))],
     ['sites',planar.subarray(8+scenery.readUInt32LE(0))]
   ].map(([name,data])=>{
     // WebP is already compressed. Store the original, unmodified bytes.
@@ -113,14 +130,14 @@ async function embed(html,source,height,library) {
   });
   // The decoder verifies and uses each section while the rest arrives.
   const crypto=require('node:crypto');
-  // The two mirrors can ignore HTTP Range. Keep the exact suffixes as
-  // immutable files so a late document never has to fetch its CSS again.
+  // The scene never waits for elevation at the end of an HTML transfer.
+  // Each verified section can be used while subsequent ones download.
   const groups=Object.entries({
-    map:['engine','app','city','surface'],land:['layout','height','sites'],
-    view:['intro','controls','layout','height','sites'],
-    terrain:['height','sites'],sites:['sites']
+    map:['engine','height','layout','app','sites','surface','city'],land:['layout'],
+    view:['intro','controls']
   }).map(([name,keys])=>{
-    const members=items.filter(item=>keys.includes(item.name));
+    const members=keys.map(key=>items.find(item=>item.name===key));
+    assert(members.every(Boolean),'Unknown mobile section');
     assert.equal(members.length,keys.length);
     const data=Buffer.concat(members.map(({compressed})=>compressed));
     const hash=crypto.createHash('sha256').update(data).digest();
@@ -130,12 +147,28 @@ async function embed(html,source,height,library) {
       name,compressed.length,bytes,crypto.createHash('sha256').update(compressed).digest('base64'),crc
     ])];
   });
+  // Balance the two embedded transfers. The app and renderer start on
+  // separate connections, leaving geometry and texture data at the tail
+  // so their transfer can overlap with initializing the map.
+  const split=[['engine','height','layout','sites','surface'],['app','city']];
+  assert.deepEqual(split.flat().sort(),groups[0][1].map(x=>x[0]).sort());
+  function publishPart(name,keys){
+    const data=Buffer.concat(keys.map(key=>items.find(x=>x.name===key).compressed));
+    const id=crypto.createHash('sha256').update(data).digest('hex').slice(0,16);
+    const file='wl-'+name+'-'+id+'.bin';
+    fs.writeFileSync('mobile/'+file,data);
+    return file;
+  }
+  const client=publishPart('core',split[0]),districts=publishPart('district',split[1]);
   // Only pin files already available at this exact revision.
   // A 160–230 ms first byte can still precede a 10+ second map transfer.
   // Keep the inline and parser-time mobile decisions in sync.
   const appRttMs='120';
-  const pinned='wl-map-24518024281002c5.bin|wl-land-8f84d7ead906e122.bin';
-  const revision=groups.slice(0,2).map(item=>item[0]).join('|')===pinned?'b5b3ea3a015025bd283eafd3b780cb27e1978aac':'';
+  // Keep the two requests available when a 1 Mbps link is rounded down.
+  // Lower estimates and explicit data saver still get the single stream.
+  const splitMbps='0.85';
+  const pinned='wl-map-eb9a415139fb624e.bin|wl-land-53d01b06265a8258.bin|wl-view-90116f51a7c94afd.bin|wl-core-f7db45f441b00c30.bin|wl-district-cf6f88e1f7d8ddb5.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'671bb1e4205b36fbf15fd3bba508c8dae37a7176':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';
@@ -143,24 +176,22 @@ async function embed(html,source,height,library) {
     html=html.replace(at,early+'</script>\n'+at);
   }
   await inlineScript('wl-early-map',read('mobile/early.js')
-    .replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision).replace('__WL_FILE__',groups[0][0]));
+    .replace('__WL_SPLIT_MBPS__',splitMbps)
+    .replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision).replace('__WL_FILE__',groups[0][0])
+    .replace('__WL_CLIENT__',client).replace('__WL_DISTRICTS__',districts));
   const points=mask('nearby-v3.bin');
   const digest=crypto.createHash('sha256').update(points).digest('base64');
   const pointsPin=digest==='rAX1VFjGVm0D5TraqtBBIQTuDrakMePcyD6TNTACA9U='?'2765d20a29cb9046d3792015182febccac514581':'';
-  const viewPin=groups[2][0]==='wl-view-f42f15a6ade25c37.bin'?'b5b3ea3a015025bd283eafd3b780cb27e1978aac':'';
-  const suffixPin=groups[3][0]==='wl-terrain-0699c13a62d3b8ab.bin'&&groups[4][0]==='wl-sites-d9b8d6cf04fb6717.bin'?'6e92d9fa532c698f5ffcfa84d7e061ff474ab908':'';
-  const relay=read('mobile/delivery.js').replace('__WL_SUFFIX_REVISION__',suffixPin)
-    .replace('__WL_VIEW_REVISION__',viewPin).replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision)
+  const relay=read('mobile/delivery.js')
+    .replace('__WL_SPLIT_MBPS__',splitMbps)
+    .replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision)
+    .replace('__WL_CLIENT__',client).replace('__WL_DISTRICTS__',districts)
+    .replace('__WL_SPLIT__',JSON.stringify(split))
     .replace('__WL_DIRECTORY__',JSON.stringify([pointsPin,points.length,digest]));
   const boot=read('mobile/boot.js')
     .replace('/* WL_DELIVERY */',()=>relay)
     .replace('__WL_GROUPS__',JSON.stringify(groups));
   await inlineScript('wl-map-assets',boot);
-  for(const {name,compressed,bytes,crc} of items){
-    if(name==='layout'||name==='height'||name==='sites'){
-      stream+=js('window.wlInline?.("'+name+'","'+compressed.toString('base64')+'",'+bytes+','+crc+');');
-    }
-  }
   stream+=js('window.wlEndTransfer?.();');
   console.log('Embedded',items.map(x=>x.name+' '+x.compressed.length).join(', '),'bytes');
   return slot(html,'<!-- wl-stream -->','<!-- /wl-stream -->','\n'+stream);

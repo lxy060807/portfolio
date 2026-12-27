@@ -477,7 +477,13 @@
         target = Math.min(98, message.value);
         stageAt = performance.now();
       }
-      if (message.finish) tail = {start:performance.now(),from:shownPct,ms:message.finish};
+      if (message.finish) {
+        // The worker may have kept drawing while the main thread was
+        // uploading geometry. Finish from the current arc, not its last
+        // (possibly delayed) progress notification.
+        const remaining = clamp((100 - shownPct) * 7, 32, 490);
+        tail = {start:performance.now(),from:shownPct,ms:Math.min(remaining,message.finish)};
+      }
       if (message.complete) {
         tail = null;
         target = shownPct = 100;

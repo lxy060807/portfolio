@@ -33,7 +33,10 @@
        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // Keep all four groups inside the 255 ms in-app map reveal so
     // the first drag has no lingering entrance animations.
-    const duration=window.wlEmbedded?205:320;
+    // Use the same timeline instant for every group. A busy first frame
+    // must not delay the start of this animation until after the reveal.
+    const start=document.timeline?.currentTime;
+    const duration=window.wlEmbedded?195:320;
     const stagger=window.wlEmbedded?14:34;
     const groups=[
       ['header .wl-location-tools, #westlake-utility', -4],
@@ -44,8 +47,9 @@
     groups.forEach(([selectors, y],i)=>{
       for(const node of document.querySelectorAll(selectors)){
         if(node.hidden)continue;
-        node.animate([{opacity:.18,translate:'0 '+y+'px'},{opacity:1,translate:'0 0'}],
+        const entry=node.animate([{opacity:.18,translate:'0 '+y+'px'},{opacity:1,translate:'0 0'}],
           {duration,delay:i*stagger,easing:'cubic-bezier(.23,.74,.32,1)',fill:'backwards'});
+        if(start!=null)entry.startTime=start;
       }
     });
   };
@@ -85,4 +89,20 @@
       requestAnimationFrame(()=>{ resetExploreScroll(); setTimeout(resetExploreScroll, 60); });
     }
   },true);
+})();
+
+// Keep the real controls, including the native focus and touch targets.
+(() => {
+  const scenes=document.getElementById('westlake-scenes');
+  if(!scenes)return;
+  const sky = {
+    day:'<circle cx="12" cy="12" r="4.6"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+    night:'<path d="M20.5 14A9 9 0 0 1 10 3.5a9 9 0 1 0 10.5 10.5ZM17 2v6m-3-3h6"/>',
+    rain:'<path d="M5 14a3.4 3.4 0 0 1 0-6.7A5.7 5.7 0 0 1 16 6a4.2 4.2 0 1 1 2 8M8.7 13l-2 4m6-2-3 6m7-8-2 4"/>',
+    snow:'<path d="M12 2v20m-9-5L21 7M3 7l18 10M9 4l3 2 3-2m-6 16 3-2 3 2M4 10l2.8-1.2L6.5 5M20 14l-2.8 1.2.3 3.8M4 14l2.8 1.2-.3 3.8M20 10l-2.8-1.2.3-3.8"/>'
+  };
+  for(const button of scenes.querySelectorAll('[data-westlake-scene]')){
+    const path=sky[button.dataset.westlakeScene];
+    if(path)button.insertAdjacentHTML('afterbegin','<svg class="wl-date-symbol wl-weather-symbol" aria-hidden="true" viewBox="0 0 24 24">'+path+'</svg>');
+  }
 })();

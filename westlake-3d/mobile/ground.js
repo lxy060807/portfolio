@@ -74,6 +74,17 @@ function axes(n,side,edge,lo,a,b,hi) {
     v<a ? side*(v-lo)/(a-lo) : v>b ? end+side*(v-b)/(hi-b) : side+(end-side)*(v-a)/(b-a)));
   return {axis,uv,index};
 }
+export function decodeElevation(bytes){
+  // Restore the lossless height residuals without a second allocation.
+  const n=new DataView(bytes.buffer).getFloat32(0,true);
+  for(let i=0;i<n*n;i++){
+    const p=52+i, a=i%n?bytes[p-1]:0, b=i>=n?bytes[p-n]:0, c=i%n&&i>=n?bytes[p-n-1]:0;
+    const predictor=Math.max(Math.min(a,b),Math.min(Math.max(a,b),a+b-c));
+    bytes[p]=predictor+((bytes[p]>>1)^-(bytes[p]&1));
+  }
+  return bytes.buffer;
+}
+
 export async function createGround(T,groups,data) {
   const header=new Float32Array(data,0,13);
   const [n,side,edge,c,x0,z0,x1,z1,left,top,right,bottom,roads]=header;
@@ -115,7 +126,7 @@ export async function createGround(T,groups,data) {
   const map = new T.Texture();
   map.flipY=false;
   function setSurvey(image) {
-    if(!image?.naturalWidth) throw Error('Missing terrain texture');
+    if(!(image?.naturalWidth??image?.width)) throw Error('Missing terrain texture');
     map.image=image;
     map.needsUpdate=true;
     return map;

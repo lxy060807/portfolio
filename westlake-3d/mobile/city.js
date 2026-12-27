@@ -1,54 +1,14 @@
 // Two instanced draws cover the entire skyline and the groves. No model
 // downloads, scene graph growth or deferred mesh replacement after entry.
-export function createCity(T, groups, data, ground) {
-  const header = new DataView(data);
-  const count = header.getUint32(0,true), maxTrees = header.getUint32(4,true);
-  const grid = header.getUint16(8,true), side = header.getUint16(10,true);
-  const local = header.getUint32(12,true);
-  if (!count || !grid || data.byteLength!==16+9*count+grid*grid) throw Error('西湖建筑数据不完整');
-  const coords = new Int16Array(data,16,count*3);
-  const dims = new Uint8Array(data,16+6*count);
-  const place = new Float32Array(count*4), shape = new Float32Array(count*4);
-  const span=v=>(v>190?190+(v-190)*4:v)*.0005;
-  let north=0;
-  for (let i=0;i<count;i++) {
-    north+=coords[count+i];
-    const x=coords[i]*.0005, z=north*.0005;
-    const w=span(dims[i]), d=span(dims[count+i]);
-    const angle=dims[count*2+i]*Math.PI/256;
-    const off=4*i;
-    place[off]=x;
-    place[off+1]=ground.height(x,z);
-    place[off+2]=z;
-    place[off+3]=coords[count*2+i]*.0005;
-    shape[off]=w;
-    shape[off+1]=d;
-    shape[off+2]=Math.cos(angle);
-    shape[off+3]=Math.sin(angle);
-  }
-  let trees=0;
-  const canopy = new Float32Array(maxTrees*4);
-  for (let i=0;i<grid*grid;i++) {
-    const sub=dims[count*3+i]-1;
-    if (sub<0) continue;
-    const x=(i%grid-grid*.5+((sub&3)+.5)*.25)*side*.001;
-    const z=(Math.floor(i/grid)-grid*.5+((sub>>2)+.5)*.25)*side*.001;
-    if (ground.inWater(x,z)) continue;
-    const off=4*trees++;
-    canopy[off]=x;
-    canopy[off+1]=ground.height(x,z);
-    canopy[off+2]=z;
-    canopy[off+3]=.006+(i*253%997)*.000006;
-  }
+// Start linking the real materials while the verified instance packet is in flight.
+export function prepareCity(T, groups) {
   const leaf=new Float32Array([.22,.43,.27]);
   const uniforms={night:{value:0},snow:{value:0},leaf:{value:leaf}};
-  function draw(group,name,vertices,indices,instances,n,vertex,extra) {
+  function draw(group,name,vertices,indices,vertex,extra=false) {
     const geometry=new T.InstancedBufferGeometry();
     geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(vertices),3));
-    geometry.setAttribute('place',new T.InstancedBufferAttribute(instances,4));
-    if (extra) geometry.setAttribute('shape',new T.InstancedBufferAttribute(extra,4));
     geometry.setIndex(indices);
-    geometry.instanceCount=n;
+    geometry.instanceCount=0;
     const material=new T.ShaderMaterial({
       uniforms,
       vertexShader:`
@@ -88,6 +48,7 @@ export function createCity(T, groups, data, ground) {
     mesh.name=name;
     mesh.frustumCulled=false;
     group.add(mesh);
+    return geometry;
   }
 
   // Facade codes 0..3, roof code 4, ridge code 5. The same model produces
@@ -101,7 +62,7 @@ export function createCity(T, groups, data, ground) {
   for (const [x,z] of corners) verts.push(x,8,z);
   verts.push(-.64,9,0,.64,9,0);
   indices.push(16,17,21,16,21,20,17,18,21,18,19,20,18,20,21,19,16,20);
-  draw(groups.buildings,'Westlake_City',verts,indices,place,count,`
+  const town=draw(groups.buildings,'Westlake_City',verts,indices,`
     float face=floor(position.y*.5);
     bool roof=face>3.5;
     float h=place.w;
@@ -121,7 +82,7 @@ export function createCity(T, groups, data, ground) {
       float span=mod(face,2.)<.5?local.x*shape.z+local.z*shape.w:local.z*shape.z-local.x*shape.w;
       wall=vec3(span*285.,(local.y-h)*303.,.01+.99*seed);
     }
-  `,shape);
+  `,true);
 
   const foliage=[0,1.83,0, 0,-.24,0], faces=[];
   for(let k=0;k<4;k++) {
@@ -129,19 +90,65 @@ export function createCity(T, groups, data, ground) {
     foliage.push(Math.cos(a),.55,Math.sin(a));
     faces.push(0,j,m,1,m,j);
   }
-  draw(groups.trees,'Westlake_Groves',foliage,faces,canopy,trees,`
+  const groves=draw(groups.trees,'Westlake_Groves',foliage,faces,`
     local=position*place.w;
     float tone=.73+.16*position.y-.092*position.x+.234*seed;
     vec3 tint=mix(leaf,vec3(.80,.87,.89),snow*step(.54,position.y)*.8);
     pigment=mix(tint,vec3(.064,.108,.112),night)*tone;
   `);
-  const colors={spring:[.326,.571,.446],summer:[.214,.461,.377],autumn:[.624,.446,.26],winter:[.329,.465,.435]};
-  return {
-    buildings:count, localBuildings:local, groveCrowns:trees,
-    update({night=0,season='summer',snow=0}){
-      uniforms.night.value=night;
-      uniforms.snow.value=snow;
-      leaf.set(colors[season]||colors.summer);
+  return function fillCity(data,ground){
+    const header = new DataView(data);
+    const count = header.getUint32(0,true), maxTrees = header.getUint32(4,true);
+    const grid = header.getUint16(8,true), side = header.getUint16(10,true);
+    const local = header.getUint32(12,true);
+    if (!count || !grid || data.byteLength!==16+9*count+grid*grid) throw Error('西湖建筑数据不完整');
+    const coords = new Int16Array(data,16,count*3);
+    const dims = new Uint8Array(data,16+6*count);
+    const place = new Float32Array(count*4), shape = new Float32Array(count*4);
+    const span=v=>(v>190?190+(v-190)*4:v)*.0005;
+    let north=0;
+    for (let i=0;i<count;i++) {
+      north+=coords[count+i];
+      const x=coords[i]*.0005, z=north*.0005;
+      const w=span(dims[i]), d=span(dims[count+i]);
+      const angle=dims[count*2+i]*Math.PI/256;
+      const off=4*i;
+      place[off]=x;
+      place[off+1]=ground.height(x,z);
+      place[off+2]=z;
+      place[off+3]=coords[count*2+i]*.0005;
+      shape[off]=w;
+      shape[off+1]=d;
+      shape[off+2]=Math.cos(angle);
+      shape[off+3]=Math.sin(angle);
     }
+    let trees=0;
+    const canopy = new Float32Array(maxTrees*4);
+    for (let i=0;i<grid*grid;i++) {
+      const sub=dims[count*3+i]-1;
+      if (sub<0) continue;
+      const x=(i%grid-grid*.5+((sub&3)+.5)*.25)*side*.001;
+      const z=(Math.floor(i/grid)-grid*.5+((sub>>2)+.5)*.25)*side*.001;
+      if (ground.inWater(x,z)) continue;
+      const off=4*trees++;
+      canopy[off]=x;
+      canopy[off+1]=ground.height(x,z);
+      canopy[off+2]=z;
+      canopy[off+3]=.006+(i*253%997)*.000006;
+    }
+    town.setAttribute('place',new T.InstancedBufferAttribute(place,4));
+    town.setAttribute('shape',new T.InstancedBufferAttribute(shape,4));
+    town.instanceCount=count;
+    groves.setAttribute('place',new T.InstancedBufferAttribute(canopy,4));
+    groves.instanceCount=trees;
+    const colors={spring:[.326,.571,.446],summer:[.214,.461,.377],autumn:[.624,.446,.26],winter:[.329,.465,.435]};
+    return {
+      buildings:count, localBuildings:local, groveCrowns:trees,
+      update({night=0,season='summer',snow=0}){
+        uniforms.night.value=night;
+        uniforms.snow.value=snow;
+        leaf.set(colors[season]||colors.summer);
+      }
+    };
   };
 }
