@@ -7,12 +7,12 @@
     "source5": "https://www.douyin.com/search/%E8%A5%BF%E6%B9%96%E6%98%A5%E6%99%AF?modal_id=7625265228864005541",
     "source6": "https://www.douyin.com/note/7622863747292474107",
     "source8": "https://www.douyin.com/note/7625595762504814586",
-    "source9": "https://www.douyin.com/search/%E8%A5%BF%E6%B9%96%20%E6%98%A5%E5%A4%A9%20%E6%A1%83%E8%8A%B1%20%E8%8B%8F%E5%A0%A4?modal_id=7625460194160176305",
-    "source10": "https://www.douyin.com/search/%E8%A5%BF%E6%B9%96%20%E6%98%A5%E5%A4%A9%20%E6%A1%83%E8%8A%B1%20%E8%8B%8F%E5%A0%A4?modal_id=7613454016547176383",
-    "source11": "https://www.douyin.com/search/%E6%9D%AD%E5%B7%9E%E8%A5%BF%E6%B9%96%E6%8B%8D%E7%85%A7%E6%9C%BA%E4%BD%8D?modal_id=7062642303155981582",
+    "source9": "https://www.douyin.com/video/7625460194160176305",
+    "source10": "https://www.douyin.com/video/7613454016547176383",
+    "source11": "https://www.douyin.com/note/7062642303155981582",
     "source12": "https://www.douyin.com/note/7637051186315261809",
     "source13": "https://hznews.hangzhou.com.cn/wghz/content/2025-03/27/content_8961272.htm",
-    "source14": "https://www.douyin.com/search/%E8%A5%BF%E6%B9%96%E6%98%A5%E6%99%AF?modal_id=7622302384680727909",
+    "source14": "https://www.douyin.com/note/7622302384680727909",
     "source17": "https://hznews.hangzhou.com.cn/wghz/content/2021-05/07/content_7959653_0.htm",
     "source18": "https://jrsh.hangzhou.com.cn/content/2025-03/28/content_8962465.html",
     "source19": "https://hznews.hangzhou.com.cn/wghz/content/2019-04/01/content_7170127.htm",
@@ -49,9 +49,9 @@
     "source92": "https://www.douyin.com/note/7720919507846134986",
     "source96": "https://www.douyin.com/search/%E8%A5%BF%E6%B9%96%E9%9B%AA%E6%99%AF%20%E6%9C%BA%E4%BD%8D%20%E5%AE%9E%E6%8B%8D?modal_id=7597400491982964154",
     "source97": "https://www.douyin.com/video/7720969570471906490",
-    "source98": "https://www.douyin.com/search/%E8%A5%BF%E6%B9%96%20%E5%86%AC%E5%A4%A9%20%E9%9B%AA%E6%99%AF%20%E6%9C%BA%E4%BD%8D?modal_id=7720990634484701809",
-    "source99": "https://www.douyin.com/search/%E8%A5%BF%E6%B9%96%E5%86%AC%E6%99%AF%20%E9%9B%AA?modal_id=7720962458181286322",
-    "source100": "https://www.douyin.com/search/%E8%A5%BF%E6%B9%96%20%E9%9B%AA%20%E8%8B%8F%E5%A0%A4?modal_id=7721232626769497354",
+    "source98": "https://www.douyin.com/note/7720990634484701809",
+    "source99": "https://www.douyin.com/video/7720962458181286322",
+    "source100": "https://www.douyin.com/video/7721232626769497354",
     "source101": "https://www.douyin.com/note/7721224219992190386",
     "source104": "https://zjnews.zjol.com.cn/yc/qmt/202601/t20260120_31463866.shtml",
     "source105": "https://www.zj.news.cn/20261220/5e0cc49b23054869ab322337b0e3d561/c.html",
@@ -92,27 +92,65 @@
     },
     {
       "id": null,
-      "title": "西湖湖畔",
-      "note": "原文未指明岸段或拍摄站位",
+      "title": "湖边草坪",
+      "note": "原帖没有写明草坪名称，临湖步道的位置仍待确认。",
       "photos": [
-        48,
-        49,
-        51,
-        53,
-        66,
-        85,
-        86,
-        103
-      ],
-      "aliases": [
-        "西湖岸边"
+        48
       ],
       "mode": "pending"
     },
     {
       "id": null,
-      "title": "西湖景区水岸亭桥",
-      "note": "具体桥名和拍摄站位待核",
+      "title": "西湖湖畔",
+      "note": "已找回原图。作者提过苏堤和断桥，未指明这棵柳树的位置。",
+      "photos": [
+        49,
+        51,
+        53,
+        86,
+        103
+      ],
+      "mode": "pending",
+      "aliases": [
+        "西湖岸边"
+      ]
+    },
+    {
+      "id": "guide-shuangtou-east",
+      "title": "长桥公园·双投桥东岸",
+      "note": "双投桥东侧树荫下，隔着曲桥望雷峰塔。地图标出取景岸段。",
+      "photos": [
+        66
+      ],
+      "aliases": [
+        "双投桥",
+        "双投桥望雷峰塔",
+        "长桥雷峰塔",
+        "长桥东岸"
+      ],
+      "mode": "area",
+      "point": [
+        120.150483,
+        30.235264
+      ],
+      "zone": "南山与玉皇山",
+      "ref": "w1465334694",
+      "link": "https://www.trip.com/travel-guide/attraction/hangzhou/shuangtou-bridge-100652/",
+      "linkLabel": "地标对照"
+    },
+    {
+      "id": null,
+      "title": "北山街·荷塘边",
+      "note": "可确认北山街沿湖步道，具体长椅待核。",
+      "photos": [
+        85
+      ],
+      "mode": "pending"
+    },
+    {
+      "id": null,
+      "title": "曲院风荷·玉带晴虹",
+      "note": "可辨认玉带桥，拍摄的岸段待核。",
       "photos": [
         50
       ],
@@ -121,23 +159,34 @@
     {
       "id": null,
       "title": "杭州水岸",
-      "note": "原帖带有西湖话题，画面是否摄于西湖待核",
+      "note": "原视频有多段花景和游船，这一处水道尚未确认。",
       "photos": [
         52
       ],
       "mode": "pending"
     },
     {
-      "id": null,
-      "title": "西湖湖面·远望桥堤",
-      "note": "原帖提及白堤、断桥，图中的桥名与站位待核",
+      "id": "guide-beishan-baidi",
+      "title": "北山街·隔湖望白堤",
+      "note": "从北山街临湖步道望向断桥和白堤。地图标出取景岸段。",
       "photos": [
         54
       ],
       "aliases": [
-        "西湖湖面，远望桥堤"
+        "白堤东端对岸",
+        "北山街望断桥",
+        "白堤桃花长曝",
+        "城隍阁与断桥"
       ],
-      "mode": "pending"
+      "mode": "area",
+      "point": [
+        120.145848,
+        30.261805
+      ],
+      "zone": "北山街与宝石山",
+      "ref": "w32078513",
+      "link": "https://www.openstreetmap.org/way/28538289",
+      "linkLabel": "断桥位置"
     },
     {
       "id": "fukui-friendship-garden",
@@ -154,13 +203,26 @@
       "mode": "area"
     },
     {
-      "id": null,
-      "title": "西湖景区水榭与樱花",
-      "note": "水榭名称和拍摄站位待核",
+      "id": "guide-qudu-view",
+      "title": "曲院风荷·曲渡清波",
+      "note": "在水榭西侧隔水取景，地图标出赏樱步道。",
       "photos": [
         56
       ],
-      "mode": "pending"
+      "aliases": [
+        "曲渡清波轩",
+        "九曲桥樱花",
+        "曲院风荷樱花"
+      ],
+      "mode": "area",
+      "point": [
+        120.128035,
+        30.252336
+      ],
+      "zone": "湖西与杨公堤",
+      "ref": "w51714395",
+      "link": "https://tidenews.com.cn/video_detail.html?id=2424589",
+      "linkLabel": "地标对照"
     },
     {
       "id": "guozhuang-garden",
@@ -279,8 +341,8 @@
     },
     {
       "id": null,
-      "title": "西湖湖面上空",
-      "note": "航拍画面，原文未给出地面机位",
+      "title": "西湖上空",
+      "note": "原图为航拍，未标出飞行位置，画面覆盖多个岸段。",
       "photos": [
         64
       ],
@@ -448,7 +510,7 @@
     {
       "id": null,
       "title": "西湖荷区",
-      "note": "原文未注明具体荷区",
+      "note": "特写中没有可辨认的岸线，暂不能确定是哪片荷塘。",
       "photos": [
         74
       ],
@@ -503,8 +565,8 @@
     },
     {
       "id": null,
-      "title": "西湖西侧水域",
-      "note": "原帖未标出具体水道",
+      "title": "浴鹄湾水道",
+      "note": "原帖能确认浴鹄湾，具体水道和岸边站位待核。",
       "photos": [
         79
       ],
@@ -524,18 +586,25 @@
       "mode": "area"
     },
     {
-      "id": null,
-      "title": "九溪风景区·洗心亭",
-      "note": "原帖写作九溪风景区，洗心亭的具体位置待核",
+      "id": "guide-yunqi-xixin",
+      "title": "云栖竹径·洗心亭",
+      "note": "洗心亭临洗心池，地图标在亭旁的池沿。",
       "photos": [
         13
       ],
       "aliases": [
-        "九溪风景区洗心亭",
-        "九溪洗心亭",
-        "洗心亭"
+        "洗心亭",
+        "洗心池",
+        "云栖洗心亭"
       ],
-      "mode": "pending"
+      "point": [
+        120.084894,
+        30.19251
+      ],
+      "zone": "龙井与西山",
+      "ref": "https://hznews.hangzhou.com.cn/chengshi/content/2013-07/03/content_4794379.htm",
+      "link": "https://hznews.hangzhou.com.cn/chengshi/content/2013-07/03/content_4794379.htm",
+      "linkLabel": "地标对照"
     },
     {
       "id": "wansong-academy",
@@ -828,14 +897,28 @@
       "scene": "gushan"
     },
     {
-      "id": null,
-      "title": "西湖周边园林",
-      "note": "原文未注明园林名称和具体位置",
+      "id": "guide-guozhuang-huan",
+      "title": "郭庄·浣池南侧回廊",
+      "note": "郭庄浣池南侧回廊，隔水望两宜轩和浣藻亭。",
       "photos": [
         96,
         97
       ],
-      "mode": "pending"
+      "aliases": [
+        "郭庄浣池",
+        "静必居",
+        "郭庄南池",
+        "浣池回廊"
+      ],
+      "mode": "area",
+      "point": [
+        120.127493,
+        30.245641
+      ],
+      "zone": "湖西与杨公堤",
+      "ref": "n4500306808",
+      "link": "https://zh.wikipedia.org/wiki/%E9%83%AD%E5%BA%84",
+      "linkLabel": "地标对照"
     },
     {
       "id": "sudi-yingbo",
@@ -929,15 +1012,22 @@
       "mode": "area"
     },
     {
-      "id": null,
-      "title": "西湖湖畔亭与桥",
-      "note": "原帖提及断桥，画面是否为云水光中水榭待核",
+      "id": "scenic-way-32078513-1583-12014694-3026189",
+      "title": "北山街·断桥荷塘",
+      "note": "从荷塘北侧步道看云水光中水榭和断桥。地图标出取景岸段。",
       "photos": [
         105
       ],
-      "link": "https://baike.baidu.com/item/%E4%BA%91%E6%B0%B4%E5%85%89%E4%B8%AD/1331178",
-      "linkLabel": "水榭参考",
-      "mode": "pending"
+      "aliases": [
+        "云水光中",
+        "断桥荷塘北岸",
+        "断桥残荷",
+        "断桥荷区"
+      ],
+      "mode": "area",
+      "landmark": "北山街·断桥荷塘",
+      "link": "https://www.sohu.com/a/511133035_121124604",
+      "linkLabel": "地标对照"
     },
     {
       "id": "yudai-bridge",
@@ -956,18 +1046,33 @@
       "mode": "area"
     },
     {
-      "id": null,
-      "title": "雪中曲廊与亭",
-      "note": "是否位于西湖及具体位置待核",
+      "id": "guide-jihong-aerial",
+      "title": "浴鹄湾·霁虹桥（航拍）",
+      "note": "航拍俯视。地图标出画面里的曲廊，桥面无法复刻这个视角。",
       "photos": [
         108
       ],
-      "mode": "pending"
+      "aliases": [
+        "飞虹廊雪景",
+        "霁虹桥航拍",
+        "浴鹄湾雪廊",
+        "霁虹桥雪景"
+      ],
+      "mode": "aerial",
+      "point": [
+        120.131401,
+        30.229138
+      ],
+      "zone": "湖西与杨公堤",
+      "ref": "w161451430",
+      "landmark": "霁虹桥西端廊桥（航拍地标）",
+      "link": "https://www.ourchinastory.com/cn/9175/%E4%B8%AD%E5%9B%BD%E6%97%85%E6%B8%B8%EF%BD%9C%E7%BB%9D%E7%BE%8E%E9%81%BF%E4%B8%96%E6%B5%B4%E9%B9%84%E6%B9%BE-%E8%A5%BF%E6%B9%96%E8%BE%B9%E7%9A%84%E5%86%B7%E9%97%A8%E6%9D%AD%E5%B7%9E%E6%99%AF%E7%82%B9--",
+      "linkLabel": "俯拍对照"
     },
     {
       "id": null,
-      "title": "西湖雪中湖上建筑",
-      "note": "疑似画舫，建筑名称和拍摄点待核",
+      "title": "西湖雪中画舫",
+      "note": "画舫在水中移动，视频未标出拍摄者的位置。",
       "photos": [
         109
       ],
@@ -976,7 +1081,7 @@
     {
       "id": null,
       "title": "西湖雪后航拍",
-      "note": "图中建筑、路段和拍摄位置待核",
+      "note": "画面可见临水楼阁和杉林，斜拍的空中位置仍待核。",
       "photos": [
         110
       ],
@@ -984,21 +1089,34 @@
     },
     {
       "id": null,
-      "title": "西湖湖畔雪中残荷",
-      "note": "原帖未说明具体路段和机位",
+      "title": "西湖残荷",
+      "note": "风雪遮住了对岸细节，无法区分具体荷区。",
       "photos": [
         111
       ],
       "mode": "pending"
     },
     {
-      "id": null,
-      "title": "西湖畔亭阁",
-      "note": "原文未标出具体亭阁",
+      "id": "guide-maojiabu-yujian",
+      "title": "茅家埠·玉涧桥",
+      "note": "在玉涧桥上望向黛色参天亭，桥面与亭檐高度相近。",
       "photos": [
         113
       ],
-      "mode": "pending"
+      "aliases": [
+        "玉涧桥",
+        "玉建桥",
+        "玉涧桥望黛色参天",
+        "黛色参天雪檐"
+      ],
+      "point": [
+        120.121987,
+        30.243075
+      ],
+      "zone": "湖西与杨公堤",
+      "ref": "w229406114",
+      "link": "https://www.meipian.cn/33mnfdaj",
+      "linkLabel": "地标对照"
     },
     {
       "id": "yue-temple",
@@ -1017,7 +1135,7 @@
     {
       "id": null,
       "title": "西湖手划船码头",
-      "note": "原文没有注明码头名称",
+      "note": "原图没有标出码头名，船列和远处的桥还不足以确定站位。",
       "photos": [
         115
       ],
@@ -1295,7 +1413,8 @@
       "height": 283,
       "inferred": true,
       "order": 47,
-      "season": "summer"
+      "season": "summer",
+      "tip": "沿池边看向石亭，让折角石阶和竹影一同入画。"
     },
     {
       "n": 14,
@@ -1699,9 +1818,8 @@
     {
       "n": 48,
       "name": "柳下草坪",
-      "author": "",
+      "author": "孑兒",
       "post": "source6",
-      "note": "原帖仅写西湖，未说明湖岸路段",
       "order": 6,
       "season": "spring",
       "why": "原文注明春季",
@@ -1711,14 +1829,14 @@
     {
       "n": 49,
       "name": "柳枝与湖心绿意",
-      "author": "行摄",
+      "author": "行远",
       "inferred": true,
       "why": "据新柳和原帖时节推测",
-      "note": "原帖提及苏堤与断桥，本图的具体机位待核",
       "order": 7,
       "season": "spring",
       "width": 917,
-      "height": 1149
+      "height": 1149,
+      "post": "source8"
     },
     {
       "n": 50,
@@ -1741,7 +1859,8 @@
       "order": 9,
       "season": "spring",
       "width": 2315,
-      "height": 1103
+      "height": 1103,
+      "note": "双色桃花沿湖多处可见，船只也会移动，拍摄岸段待核。"
     },
     {
       "n": 52,
@@ -1765,7 +1884,8 @@
       "order": 11,
       "season": "spring",
       "width": 984,
-      "height": 1227
+      "height": 1227,
+      "note": "原帖提到苏堤的长椅，没有标出这张照片的具体位置。"
     },
     {
       "n": 54,
@@ -1777,7 +1897,8 @@
       "why": "原文注明春季",
       "width": 1190,
       "height": 441,
-      "rotated": true
+      "rotated": true,
+      "tip": "向左右挪几步，等城隍阁落在桥与柳堤相接处，再把水面留在前景。"
     },
     {
       "n": 55,
@@ -1802,7 +1923,8 @@
       "season": "spring",
       "why": "原文注明春季",
       "width": 824,
-      "height": 1139
+      "height": 1139,
+      "tip": "让水榭留在画面左边，右侧留给伸向湖面的樱花和倒影。"
     },
     {
       "n": 57,
@@ -2211,7 +2333,8 @@
       "season": "summer",
       "why": "原文注明夏季",
       "width": 930,
-      "height": 651
+      "height": 651,
+      "note": "远山和塔影能够辨认，近处没有能定位的岸线。"
     },
     {
       "n": 87,
@@ -2354,7 +2477,15 @@
       "order": 79,
       "season": "autumn",
       "width": 926,
-      "height": 613
+      "height": 613,
+      "tip": "让彩叶压住画面下缘，前景亭尖和后方屋脊错开少许。",
+      "keywords": [
+        "浣藻亭",
+        "浣池望亭",
+        "景苏阁秋色"
+      ],
+      "place": "郭庄·浣池望亭",
+      "note": "从浣池南侧望向浣藻亭，后方可见景苏阁。地图标出回廊一带。"
     },
     {
       "n": 97,
@@ -2366,7 +2497,17 @@
       "order": 80,
       "season": "autumn",
       "width": 589,
-      "height": 568
+      "height": 568,
+      "tip": "把镜头移到圆洞正中，等木窗和回纹栏杆在水平方向对齐。",
+      "keywords": [
+        "郭庄月洞门",
+        "浣池月洞门",
+        "两宜轩框景"
+      ],
+      "place": "郭庄·浣池月洞门",
+      "note": "从浣池南侧的圆洞望向两宜轩。地图标出回廊一带。",
+      "reference": "https://www.trip.com/moments/detail/hangzhou-14-131042445/",
+      "refLabel": "回廊对照"
     },
     {
       "n": 98,
@@ -2451,7 +2592,8 @@
       "season": "winter",
       "why": "原文注明冬季",
       "width": 800,
-      "height": 533
+      "height": 533,
+      "note": "可以确认远处的雷峰塔，拍摄者所在岸段待核。"
     },
     {
       "n": 104,
@@ -2480,7 +2622,8 @@
       "season": "winter",
       "why": "原文注明冬季",
       "width": 1835,
-      "height": 1149
+      "height": 1149,
+      "tip": "把水榭放在左侧，让断桥从右侧延伸，前景留给残荷。"
     },
     {
       "n": 106,
@@ -2510,7 +2653,7 @@
     {
       "n": 108,
       "name": "曲廊雪线",
-      "author": "",
+      "author": "猪肝面",
       "post": "source98",
       "weather": "雪景",
       "order": 98,
@@ -2522,7 +2665,7 @@
     {
       "n": 109,
       "name": "雪落楼船",
-      "author": "",
+      "author": "轩 辕.",
       "post": "source99",
       "weather": "雪景",
       "order": 99,
@@ -2580,7 +2723,8 @@
       "order": 103,
       "season": "winter",
       "width": 926,
-      "height": 613
+      "height": 613,
+      "tip": "让写着“黛色参天”的匾额留在左侧，把右边的水面留给小船。"
     },
     {
       "n": 114,

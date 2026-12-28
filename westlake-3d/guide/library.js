@@ -33,7 +33,7 @@
     // Two previously published photographs were turned upright in the new document.
     const version=row.rotated&&n<=43?'?v=2':'';
     return {n,order:row.order,bucket,guide:true,key:'wl-guide-'+n,alt:location+'，'+name,caption,location,name,
-      note:row.note||place.note,area:row.area||place.mode==='area',author,source,license,licenseUrl:source,
+      note:row.note||place.note,area:row.area||place.mode==='area',aerial:place.mode==='aerial',author,source,license,licenseUrl:source,
       credit,reference:row.reference||place.link,refLabel:row.refLabel||place.linkLabel||(row.reference?'位置参考':'门店位置'),
       tip:row.tip,access:row.access,accessLabel:row.accessLabel,keywords:row.keywords||[],
       imageType:'B',seasons,seasonText,seasonTag:labels[season]?season:'',
@@ -68,8 +68,8 @@
         const site=mapURL(p.ref);
         f={id,type:'Feature',geometry:{type:'Point',coordinates:p.point.slice()},properties:{
           name:p.title,area:p.zone,zone:p.zone,category:'景点实拍',subjects:p.items.map(item=>item.name),
-          aliases:[],featured:false,arrivalMode:'walk',catalogueOnly:true,mapOnly:true,
-          positionSource:{kind:'site_reference',url:site},contextSources:[site],notes:p.note
+          aliases:[],featured:false,arrivalMode:p.mode==='aerial'?'view_only':'walk',catalogueOnly:true,mapOnly:true,
+          positionSource:{kind:p.mode==='aerial'?'aerial_subject':'site_reference',url:site},contextSources:[site],notes:p.note
         }};
         dataset.features.push(f);
       }
@@ -78,6 +78,13 @@
       a.aliases=[...new Set([...(a.aliases||[]),a.name,'西湖实拍','打卡图鉴',...groups.flatMap(g=>g.words)])];
       // Replace the automatically numbered path label only. Keep all established landmarks.
       if(id==='scenic-way-32078513-1735-12014819-3026156')a.name=p.title;
+      // When an existing path marker represents the shore, retain its original
+      // coordinates and open the point for reference without starting a route.
+      if(p.landmark&&!p.point){
+        a.name=p.title;
+        a.guideRef=p.landmark;
+        a.notes=p.note;
+      }
       a.guideNames=[...new Set(groups.flatMap(g=>[g.title,...g.items.map(x=>x.location)]))];
       if(p.point&&p.id.startsWith('guide-')){
         const refs={

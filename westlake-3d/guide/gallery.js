@@ -198,7 +198,7 @@
     action.append(up);
     if(p.id){
       const locate=make('button','wg-locate');
-      locate.innerHTML=pin+'<span>'+(item.area?'查看参照点':'在地图查看')+'</span>';
+      locate.innerHTML=pin+'<span>'+(item.aerial?'查看航拍地标':item.area?'查看参照点':'在地图查看')+'</span>';
       locate.addEventListener('click',()=>openMap(p,item,locate));
       action.append(locate);
     }else if(p.mode==='external'){

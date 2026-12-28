@@ -35,6 +35,8 @@ module.exports=function validate({posts,places,photos},base){
   }
   for(const g of places){
     assert(g.photos.length>0&&g.title&&g.note);
+    if(g.mode==='aerial')assert(g.id&&g.point&&g.landmark&&g.title.includes('航拍'),'Label the subject of an aerial photo');
+    if(g.mode==='pending')assert(!g.id&&!g.point&&!g.landmark&&!g.scene,'Do not pin an unconfirmed viewpoint');
     if(g.link)assert(new URL(g.link).protocol==='https:');
     for(const i of g.photos){
       assert(seen.has(i)&&!linked.has(i),'Photo linkage '+i);
@@ -63,7 +65,16 @@ module.exports=function validate({posts,places,photos},base){
   assert.equal(base.features.length,ids.size,'Reopening a map duplicated a place');
   const previous={key:'original'};
   for(const group of book.places){
+    if(group.id){
+      const marker=base.features.find(f=>f.id===group.id);
+      if(group.landmark)assert.equal(marker.properties.guideRef,group.landmark);
+      if(group.mode==='aerial'){
+        assert(marker.properties.mapOnly&&marker.properties.catalogueOnly);
+        assert.equal(marker.properties.arrivalMode,'view_only','An aerial photograph is not a walking destination');
+      }
+    }
     for(const photo of group.items){
+      assert.equal(photo.aerial,group.mode==='aerial');
       assert(!photo.timeSlot&&!photo.capturedAt&&photo.location,'Unexpected photo metadata');
       assert(['spring','summer','autumn','winter','unknown'].includes(photo.bucket));
       if(photo.inferred)assert(photo.seasonText.includes('推测'),'Inference must be labelled');
