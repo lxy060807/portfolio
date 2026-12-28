@@ -62,6 +62,13 @@ async function embed(html,source,height,library,preflight) {
     '\n}catch(error){window.wlLoadFailed(error)}})();\n';
   function styles(filename){
     let css=read(filename);
+    if(filename==='mobile/interface.css'){
+      for(const [file,mime] of [['silk/mist.webp','image/webp'],['silk/title.woff2','font/woff2']]){
+        const url='url("'+file+'")';
+        assert(css.split(url).length===2,'Missing mobile artwork: '+file);
+        css=css.replace(url,'url("data:'+mime+';base64,'+mask(file).toString('base64')+'")');
+      }
+    }
     if(filename==='mobile/controls.css'){
       const ripples=read('mobile/lake-ripples.svg').trim();
       assert(css.includes('url("lake-ripples.svg")') && !/<(?:script|image|foreignObject)\b/i.test(ripples));
@@ -91,9 +98,21 @@ async function embed(html,source,height,library,preflight) {
   // direct paths get the same dial without a separate image request.
   const painting=read('mobile/scene-panorama.svg').trim().replace(/>\s+</g,'><');
   const dialSource=read('mobile/scene-panel.js');
+  // Inline each local painting once, shared by the sheet, tool menu and postcards.
+  // Use the same content-addressed view for the initial and repair paths.
+  const prints = {};
+  for(const name of ['now','sunrise','noon','sunset','spring','summer','autumn','winter',
+      'day','night','rain','snow','perspective','top','sky','baoshi','shore']){
+    const data=mask('silk/'+name+'.webp');
+    assert(data.toString('ascii',8,12)==='WEBP','Invalid miniature: '+name);
+    prints[name]='data:image/webp;base64,'+data.toString('base64');
+  }
+  const ink=read('mobile/scene-windows.js');
+  const colors='/* WL_SILK */';
+  assert(ink.split(colors).length===2,'Missing silk paintings');
   const windows='/* WL_WINDOWS */';
   assert(dialSource.split(windows).length===2,'Missing illustrated scene controls');
-  const dial=dialSource.replace(windows,()=>read('mobile/scene-windows.js'));
+  const dial=dialSource.replace(windows,()=>ink.replace(colors,()=>JSON.stringify(prints)));
   const marker='/* WL_PANORAMA */';
   assert(dial.split(marker).length===2&&!/[`$]/.test(painting),'Invalid scene illustration');
   const drawings=JSON.parse(read('mobile/control-symbols.json'));
@@ -190,8 +209,8 @@ async function embed(html,source,height,library,preflight) {
   // Keep the two requests available when a 1 Mbps link is rounded down.
   // Lower estimates and explicit data saver still get the single stream.
   const splitMbps='0.85';
-  const pinned='wl-map-54f6a345cca40603.bin|wl-land-53d01b06265a8258.bin|wl-view-85e6805cbd73e2f6.bin|wl-core-f7db45f441b00c30.bin|wl-district-79e02ef6837c8abd.bin';
-  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'804d9b517ec53a2f1cdfd2a0df7be971d266ae49':'';
+  const pinned='wl-map-54f6a345cca40603.bin|wl-land-53d01b06265a8258.bin|wl-view-1866eca9360b554d.bin|wl-core-f7db45f441b00c30.bin|wl-district-79e02ef6837c8abd.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'7a37f8ae1265e3c97296c4b84af7df80b009384d':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';

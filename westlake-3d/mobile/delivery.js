@@ -249,7 +249,7 @@ function watchDelivery([stream,land,view]) {
     const input=source.reader;
     const segment=source.limit||size;
     const start=performance.now(),initial=position();
-    let helper,stop,done=false;
+    let helper,stop,done=false,drainUntil=0;
     function cover(from){
       progress.covered=true;
       const ctl=new AbortController();
@@ -276,11 +276,16 @@ function watchDelivery([stream,land,view]) {
         if(progress.covered||left<16384||left>143360||elapsed<650)return task;
         const rate=(at-initial)/elapsed;
         const now=performance.now();
-        if(rate>=38||now<4600||now+left/Math.max(rate,1)<8100){
-          // Cover a previously fast connection only if it has gone quiet.
+        const behind=rate<38&&now>=4600&&now+left/Math.max(rate,1)>=8100;
+        // Let already buffered reads drain after a busy compositor frame.
+        // Share one short grace period across all chunks in a slow range.
+        if(!behind)drainUntil=0;
+        else if(!drainUntil)drainUntil=now+190;
+        const budget=behind?drainUntil-now:Math.max(1150,5150-now);
+        if(budget>0){
           let id;
           try{
-            const chunk=await Promise.race([task,new Promise(r=>{id=networkTimer(r,Math.max(1150,5150-now))})]);
+            const chunk=await Promise.race([task,new Promise(r=>{id=networkTimer(r,budget)})]);
             if(chunk)return chunk;
           }finally{id?.()}
         }
@@ -330,7 +335,7 @@ function watchDelivery([stream,land,view]) {
         return extra.read();
       };
       const began=performance.now();
-      let surfaceError,repaired=false;
+      let surfaceError,repaired=false,slowAt=0,slowBytes=0;
       for(const part of parts){
         const end=offset+part[1];
         if(end<=resume){offset=end;continue}
@@ -343,7 +348,18 @@ function watchDelivery([stream,land,view]) {
           used+=value.length;
           const elapsed=performance.now()-began;
           if(group===stream&&!cached&&published&&!source.host&&routes.length&&used<110000&&
-             elapsed>1150&&used<elapsed*43)throw Error('Map connection too slow');
+             elapsed>1150&&used<elapsed*43){
+            // A WebView can pause reads to initialize its first frame. Do
+            // not discard the transfer on the first callback afterwards:
+            // check how fast the queued bytes are actually arriving.
+            if(!slowAt){
+              slowAt=elapsed;
+              slowBytes=used;
+            }else if(elapsed-slowAt>=240){
+              if(used-slowBytes<(elapsed-slowAt)*43)throw Error('Map connection too slow');
+              slowAt=0;
+            }
+          }else slowAt=0;
           if((group===stream||group===core||group===districts)&&used-previous>=16384){
             previous=used;
             if(group===core)coreBytes=Math.max(used,coreBytes);
@@ -501,7 +517,13 @@ function watchDelivery([stream,land,view]) {
     const delayed=behind&&!navigator.connection?.saveData;
     const due=delayed?890:lateBody?1300:navigator.connection?.saveData?3660:2100;
     const active=!lateBody&&milestone&&now-milestone<(delayed?380:690)&&now<4190;
-    if(active||elapsed<due){
+    // The illustrated controls arrive as two large, self-contained tags.
+    // On split connections the HTML and both map sections share bandwidth.
+    // Avoid requesting a second copy while those tags are still streaming.
+    // A stopped body, an early stall or a finished map uses normal recovery.
+    const receivingArt=controls&&!lateBody&&!delayed&&coreBytes&&districtBytes&&
+      coreBytes+districtBytes<total*.8&&now<6250&&now-milestone<2650;
+    if(active||receivingArt||elapsed<due){
       viewTimer=networkTimer(rescueView,180);
       return;
     }

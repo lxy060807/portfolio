@@ -23,6 +23,25 @@ async function verify(page,short) {
     await panel.locator('.hl-clock').waitFor({state:'visible'});
     await page.waitForTimeout(260);
   };
+  // A successful click isn't enough if the inline painting failed to decode.
+  // Exercise both graphics engines without depending on system fonts or CDNs.
+  const verifyPaint=async()=>{
+    const images=await panel.evaluate(async el=>{
+      const fonts=await document.fonts.load('600 16px "Lake Print"','西湖光景春夏秋冬');
+      const read=async url=>{
+        if(!url?.startsWith('data:image/webp;base64,'))return false;
+        const img=new Image();
+        img.src=url;
+        await img.decode();
+        return img.naturalWidth>=120 && img.naturalHeight>=80;
+      };
+      const picked=el.querySelectorAll('[role=tabpanel]:not([hidden]) .hl-print image');
+      const view=getComputedStyle(el).getPropertyValue('--hl-shore').match(/data:image\/webp;base64,[\w+/=]+/)?.[0];
+      const ok=await Promise.all([read(view),...[...picked].map(tag=>read(tag.getAttribute('href')))]);
+      return {font:fonts.length,missing:ok.filter(x=>!x).length,count:picked.length};
+    });
+    assert(images.count>=3 && images.font>0 && !images.missing,'missing local art '+JSON.stringify(images));
+  };
   const check=async(topic,description)=>{
     const state=await panel.evaluate(el=>{
       const issues=[],q=s=>el.querySelector(s),rect=e=>e.getBoundingClientRect();
@@ -55,6 +74,9 @@ async function verify(page,short) {
       }
       const input=q('input[type=range]'),n=+input.value;
       const slider=rect(input.closest('.wl-elastic-slider')),close=rect(q('#westlake-scenes-close'));
+      const sun=rect(q('.hl-orb'));
+      if(sun.width>0&&Math.abs(sun.height-sun.width)>.25)issues.push('distorted sun');
+      if(['day','dawn','dusk','night'].includes(el.dataset.hlSky)&&(!sun.width||sun.top<area.top||sun.right>=close.left))issues.push('hidden sun or moon');
       if(close.bottom>slider.top)issues.push('boat overlaps close target');
       if(getComputedStyle(q('.wl-elastic-thumb'),'::before').backgroundImage==='none')issues.push('missing boat');
       if(q('.hl-ticks').offsetHeight){
@@ -81,6 +103,7 @@ async function verify(page,short) {
   };
   const choose=async tab=>{
     await tap(sheet+' [data-wl-tab="'+tab+'"]');
+    await verifyPaint();
     return check(tab,'switch '+tab);
   };
   const select=async (key,value,topic)=>{
@@ -93,6 +116,7 @@ async function verify(page,short) {
   if(short){await tap('[data-westlake-nav=explore]');await page.waitForTimeout(675)}
   await open();
   const first=await check('hour','open');
+  await verifyPaint();
   assert.equal(first.text,'15:00');
   assert.equal(first.seal,'申时');
   for(const [id,result,sky] of [['sunrise','05:45','dawn'],['noon','12:03','day'],['sunset','18:20','dusk'],['now','15:00','day']]){

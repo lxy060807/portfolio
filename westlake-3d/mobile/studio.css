@@ -38,7 +38,7 @@
    background:var(--lake-wash) !important;box-shadow:var(--wl-edge);color:var(--lake-ink) !important;
  }
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-stepper button[aria-current=step] {color:var(--lake-ink) !important}
- #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-stepper button[aria-current=step] i {color:#fffdf3 !important;background:#b3462d !important;box-shadow:inset 0 0 0 2px #fff5c84d}
+ #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-stepper button[aria-current=step] i {color:#fffdf3 !important;background:#a7432c !important;box-shadow:none}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-stepper .wl-step-line {flex:1 1 12px !important;height:1px;background:var(--wl-goldline) !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-body {padding:3px var(--folio-pad) 14px !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-step:not([hidden]) {display:flex !important;flex-direction:column;gap:9px !important}
@@ -51,7 +51,7 @@
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio :is(#wl-spot-photo-clear,#wl-spot-photo-placeholder,.wl-studio-step,.wl-studio-mine,.wl-studio-composer)[hidden] {display:none !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-step :is(input[type=text],textarea) {
     box-sizing:border-box;min-height:44px;box-shadow:var(--wl-edge) !important;background:var(--lake-wash) !important;
-    border:0 !important;padding:10px 12px !important;border-radius:14px 6px !important;color:var(--lake-ink) !important;font:400 16px/1.45 system-ui !important;
+    border:0 !important;padding:10px 12px !important;border-radius:12px !important;color:var(--lake-ink) !important;font:400 16px/1.45 system-ui !important;
  }
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-step :is(input[type=text],textarea)::placeholder {color:var(--lake-secondary);font-size:14px}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-step :is(input[type=text],textarea):focus-visible {outline:2px solid var(--lake-accent);outline-offset:1px}
@@ -83,14 +83,14 @@
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio [data-time=afternoon] {--scene:var(--wl-day)}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-step :is(.wl-theme-btn,.wl-season-card,.wl-time-card,.wl-pill-chip) {
    position:relative;overflow:hidden;box-sizing:border-box;transform:none !important;border:1px solid var(--lake-rule) !important;color:var(--lake-ink) !important;
-   border-radius:14px 6px !important;background:var(--lake-wash) !important;box-shadow:none !important;margin:0 !important;
+   border-radius:12px !important;background:var(--lake-wash) !important;box-shadow:none !important;margin:0 !important;
  }
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-step :is(.wl-theme-btn,.wl-season-card) {
    display:flex !important;flex-direction:column;justify-content:start;align-items:center;gap:0 !important;
    padding:0 0 5px !important;font:600 13px/20px var(--lake-type) !important;
  }
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-step :is(.wl-theme-btn,.wl-season-card,.wl-time-card,.wl-pill-chip):is([aria-pressed=true],[aria-checked=true]) {
-   background:var(--lake-nav-bg) !important;color:#fff8e7 !important;border-color:var(--lake-leaf) !important;box-shadow:inset 0 0 0 1px #ffd18b63 !important;
+   background:var(--lake-nav-bg) !important;color:#fff8e7 !important;border-color:var(--lake-leaf) !important;box-shadow:var(--wl-rim) !important;
  }
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-step :is(.wl-theme-btn,.wl-season-card)[aria-pressed=true]::after {
    display:grid !important;place-items:center;content:"✓" !important;position:absolute;left:auto !important;top:4px !important;right:4px !important;padding:0 !important;
@@ -123,7 +123,7 @@
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-studio-crowd .wl-pill-chip {padding:0 4px !important;white-space:nowrap;justify-content:center;text-align:center}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-spot-advice {min-height:94px}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-postcard-label {color:var(--lake-ink) !important;font:700 15px/24px var(--lake-type) !important}
- #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-studio-postcard {min-height:178px !important;height:auto !important;box-sizing:border-box;box-shadow:var(--wl-edge) !important;border:0 !important;border-radius:20px 7px !important}
+ #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-studio-postcard {min-height:178px !important;height:auto !important;box-sizing:border-box;box-shadow:var(--wl-edge) !important;border:0 !important;border-radius:15px !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-postcard-scrim {background:linear-gradient(0deg,#061613ee,#06161388 56%,transparent 95%) !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-postcard-content {position:relative !important;inset:auto !important;display:flex;flex-direction:column;justify-content:end;min-height:175px;padding:28px 15px 14px !important;gap:5px !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-postcard-badges {display:none !important}
@@ -136,13 +136,13 @@
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-footer {padding:11px var(--folio-pad) 12px !important;box-shadow:none !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-studio-mine .wl-mine-note {font:400 13px/1.7 system-ui !important;color:var(--lake-secondary) !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio .wl-studio-footer button.wl-studio-btn,#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-mine-empty-cta {
-   font:600 16px/22px var(--lake-type) !important;letter-spacing:.04em;min-height:46px !important;border-radius:var(--wl-leaf-cut) !important;
+   font:600 16px/22px var(--lake-display) !important;letter-spacing:.04em;min-height:46px !important;border-radius:var(--wl-leaf-cut) !important;
  }
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-studio-next,#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-mine-empty-cta,#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase #wl-cd-goto-spot {
-   background:linear-gradient(98deg,transparent 1%,var(--lake-leaf) 34%,var(--lake-leaf) 67%,transparent 98%),var(--wl-silk),var(--lake-nav-bg) !important;
+   background:var(--wl-emboss) !important;
    color:#fffcee !important;border:0 !important;box-shadow:var(--wl-rim) !important;
  }
- #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-studio-submit {background:linear-gradient(105deg,#ad432c,#a73421) !important;color:#fffdf0 !important;border:0 !important;box-shadow:inset 0 0 0 3px #b5432b,inset 0 0 0 4px #ffd79c94 !important}
+ #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-studio-submit {background:linear-gradient(105deg,#ab4734,#9c3829) !important;color:#fffdf0 !important;border:0 !important;box-shadow:var(--wl-rim) !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-spot-studio #wl-mine-empty-cta {min-width:144px}
 }
 @media(max-width:365px) {
@@ -201,15 +201,15 @@
  }
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase .wl-cd-body {min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;gap:8px !important;padding:0 var(--folio-pad) 13px !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase .wl-cd-body>* {flex-shrink:0}
- #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase #wl-cd-stage {border-radius:17px 6px !important;box-shadow:var(--wl-edge) !important;aspect-ratio:1.4 !important}
+ #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase #wl-cd-stage {border-radius:16px !important;box-shadow:var(--wl-edge) !important;aspect-ratio:1.4 !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase .wl-curtain-knob {width:42px !important;height:42px !important;background:#0b3e38dc !important;border:1px solid #fff7e5 !important;box-shadow:0 0 0 3px #fafeef62,0 2px 6px #1837354a !important}
- #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase .wl-curtain-tag {height:34px !important;background:#0c2625cf !important;border:1px solid #fff3ce73 !important;border-radius:14px 6px !important;font:500 12px/16px system-ui !important;padding:0 8px !important}
+ #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase .wl-curtain-tag {height:34px !important;background:#0c2625cf !important;border:1px solid #fff3ce73 !important;border-radius:12px !important;font:500 12px/16px system-ui !important;padding:0 8px !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase .wl-curtain-tag-hint {font-size:15px !important;color:#ffdf9d !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase .wl-curtain-bottom-tip {padding:5px 11px !important;border-radius:13px 5px !important;font-size:12px !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase #wl-cd-pairs:not([hidden]) {gap:6px !important;padding-block:0 !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase #wl-cd-pairs[hidden] {display:none !important}
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase #wl-cd-pairs .wl-cd-pair-btn {
-    font:600 13px/20px var(--lake-type) !important;height:39px !important;border:0 !important;border-radius:14px 6px !important;box-shadow:var(--wl-edge) !important;
+    font:600 13px/20px var(--lake-type) !important;height:39px !important;border:0 !important;border-radius:12px !important;box-shadow:var(--wl-edge) !important;
     color:var(--lake-ink) !important;background:var(--lake-wash) !important;padding-inline:11px !important;
  }
  #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-contrast-showcase #wl-cd-pairs .wl-cd-pair-btn[aria-pressed=true] {color:#fff8e2 !important;background:var(--lake-nav-bg) !important}

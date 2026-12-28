@@ -93,7 +93,7 @@
     art=document.createElement('div');
     art.className='hl-paint';
     art.setAttribute('aria-hidden','true');
-    art.innerHTML=`/* WL_PANORAMA */
+    art.innerHTML=`<div class="hl-sky">/* WL_PANORAMA */<i class="hl-orb"></i></div>
       <div class="hl-line"><span class="hl-clock"></span><span class="hl-seal"></span></div>
       <span class="hl-date"></span><div class="hl-ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>`;
     sheet.prepend(art);
@@ -167,9 +167,10 @@
     // Track the arc only across the open sky between the bridge and the pagoda.
     const p=night?(minute>set?minute-set:1440-set+minute)/(1440-set+rise):(minute-rise)/(set-rise);
     const position=Math.max(0,Math.min(1,p));
-    const x=+(182+position*58).toFixed(1);
-    const y=+(54-31*Math.sin(position*Math.PI)).toFixed(1);
-    orb.setAttribute('transform','translate('+x+' '+y+')');
+    const x=+(168+position*88).toFixed(1);
+    const y=+(43-27*Math.sin(position*Math.PI)).toFixed(1);
+    orb.style.left=(x/3.6).toFixed(3)+'%';
+    orb.style.top=(y/1.2).toFixed(3)+'%';
     reflection.setAttribute('transform','translate('+x+' 0)');
   }
   const tracker=new MutationObserver(sync);

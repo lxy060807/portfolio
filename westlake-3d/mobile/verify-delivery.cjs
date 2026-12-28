@@ -66,6 +66,35 @@ async function check(browser,mode,qq){
       Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',downlink:mode==='split-narrow' ? .7 : mode==='split-estimate' ? .92 : 1.5,saveData:mode==='save-data'}});
       if(mode==='no-digest')Object.defineProperty(window.crypto,'subtle',{value:null});
       if(noStream)Object.defineProperty(Response.prototype,'body',{get:()=>null});
+      // A busy WebView can deliver several seconds of data in a burst.
+      // Preserve that response, but still replace sustained slow delivery.
+      if(mode==='map-buffered'||mode==='map-trickle'){
+        const request=window.fetch;
+        let first=true;
+        window.fetch=async(url,init)=>{
+          const response=await request(url,init);
+          if(!first||!String(url).includes('wl-map-'))return response;
+          first=false;
+          const bytes=new Uint8Array(await response.arrayBuffer());
+          return new Response(new ReadableStream({start(controller){
+            controller.enqueue(bytes.subarray(0,12288));
+            let at=12288;
+            function next(){
+              if(init.signal.aborted)return;
+              if(mode==='map-buffered'&&at>12288){
+                controller.enqueue(bytes.subarray(at));
+                controller.close();
+                return;
+              }
+              controller.enqueue(bytes.subarray(at,at+8192));
+              at+=8192;
+              if(at>=bytes.length)controller.close();
+              else setTimeout(next,mode==='map-buffered'?55:320);
+            }
+            setTimeout(next,1290);
+          }}));
+        };
+      }
       if(mode==='points-leave'||mode==='points-restore'){
         // Some WebViews cancel a request one event loop turn before the
         // pagehide notification. Only a restorable page may try again.
@@ -345,7 +374,8 @@ async function check(browser,mode,qq){
     }else{
       assert.equal(calls.core.length+calls.district.length,0);
       assert.equal(calls.map[0]===main,!narrow);
-      assert.equal(calls.map.length,['timeout','last-cut','late-app','tail-height','tail-sites'].includes(mode)?2:1);
+      assert.equal(calls.map.length,['timeout','last-cut','late-app','tail-height','tail-sites','map-trickle'].includes(mode)?2:1);
+      if(mode==='map-trickle')assert(m.ms<4700,'Slow stream was not replaced promptly');
     }
     if(mode==='held-no-mirror'){
       assert.deepEqual(calls.land,['gcore.jsdelivr.net','testingcf.jsdelivr.net',main]);
@@ -433,7 +463,7 @@ async function check(browser,mode,qq){
       'split-city-first','split-stall','split-local','split-cut','split-corrupt','split-app','split-header','split-idle','split-silent',
       'split-range-full','split-range-resume','split-range-stalled','split-range-position','split-range-cut','split-range-corrupt','split-range-layout','split-range-steady',
       'split-range-lag','split-range-lag-whole','split-range-lag-late','split-busy','split-queued',
-      'points-leave','points-restore'].entries())
+      'points-leave','points-restore','map-buffered','map-trickle'].entries())
       await check(browser,mode,i%2===1);
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

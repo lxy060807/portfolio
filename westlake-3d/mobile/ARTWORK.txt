@@ -2,6 +2,16 @@ Interface artwork and third-party notices — West Lake / 西湖光景
 
 These drawings are bundled locally. The controls use original lake illustrations as well as the following open source material.
 
+The mobile silk series
+Original illustrations created with OpenAI image generation for this project. Two scrolls depict the misty lake and a view towards Leifeng Pagoda. The other sixteen miniatures cover the four times of day, four seasons, four kinds of weather, three map views and Baoshi Hill. Fan frames, window tracery, the heading ornament and the moving celestial elements are drawn in the interface. Locally packed WebP artwork is shared by the buttons, menus and postcards. No image service is required at runtime.
+
+Noto Serif SC • SemiBold (600) • SIL Open Font License 1.1
+https://fonts.google.com/specimen/Noto+Serif+SC
+Copyright 2012 Google Inc. All Rights Reserved.
+(c) 2017-2024 Adobe (http://www.adobe.com/).
+The unmodified small WOFF2 returned by Google Fonts for the display labels
+is in silk/title.woff2. See ../fonts/noto-serif-sc-OFL.txt for the license.
+
 ----------------------------------------
 Shuimo UI / 水墨 UI • MIT
 https://github.com/shuimo-design/shuimo-ui/blob/2f45f1b6d66dd3a844ac6c649eaf0925b7173084/lib/components/base/button/assets/button-mask.svg

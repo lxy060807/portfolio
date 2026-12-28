@@ -164,6 +164,19 @@ async function verify(browser, screen) {
       const framed=await page.locator('#westlake-more-dialog .wl-more-actions [data-wl-more]').evaluateAll(btns=>
         btns.map(el=>getComputedStyle(el).getPropertyValue('--wl-paint').includes('data:image/svg+xml')));
       assert.deepEqual(framed,[true,true,true,true]);
+      const paintings=await page.locator('#westlake-more-dialog .wl-more-actions [data-wl-more]').evaluateAll(async cards=>{
+        const urls=cards.map(el=>getComputedStyle(el).getPropertyValue('--wl-paint').match(/data:image\/svg\+xml,[^"'\s)]+/)?.[0]);
+        for(const url of urls){
+          const embedded=decodeURIComponent(url||'').match(/data:image\/webp;base64,[\w+/=]+/)?.[0];
+          if(!embedded)return 0;
+          const img=new Image();
+          img.src=embedded;
+          await img.decode();
+          if(img.naturalWidth<180)return 0;
+        }
+        return new Set(urls).size;
+      });
+      assert.equal(paintings,4,'independent paintings for the four lake tools');
       await tap('#westlake-more-dialog .wl-more-close');
       // Opening a place reparents the fold button. After saving, the
       // highlight must fit the segment and the pin must clear its name.
