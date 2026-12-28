@@ -14,6 +14,7 @@ function lakeWindows(){
     noon:['#7fbcc8','#f6f7d6','#8bbcb0','#247a82','#214753'],
     sunset:['#806278','#f7bc83','#b96051','#964050','#422839'],
     night:['#111b49','#406999','#10405e','#172d5a','#07192e'],
+    mist:['#658b91','#eef3e5','#9fb9b5','#527b78','#153e45'],
     rain:['#668c9a','#e8efe5','#72a1a7','#53808a','#213f50'],
     snow:['#82a8cc','#eef7ff','#accbdb','#5786a9','#25455c'],
     spring:['#f1b6b4','#fff1d8','#e6aca4','#b05155','#542d39'],
@@ -138,6 +139,9 @@ function lakeWindows(){
     switch(key){
       case 'now':
         return result+willow(0,0,.89,ink)+birds(44,21,ink,.63)+skiff(59,60,.84,ink,'#dd9650');
+      case 'mist':
+        return result+tower(89,49,.45,ink)+tint('M0 32Q39 49 121 33V52Q38 60 0 45Z','#f8fbef',.48)+
+          willow(0,0,.72,ink)+birds(47,27,ink,.6)+skiff(60,61,.92,ink,'#bf754e');
       case 'sunrise':
         return result+birds(71,23,ink,.74)+tint('M0 38Q23 39 35 50L45 53H0Z',ink)+
           tint('M51 60L82 57 78 62H60ZM71 56L72 31 75 56Z',ink)+tint('M70 56H55Q65 47 70 32Z',paper);
@@ -167,6 +171,51 @@ function lakeWindows(){
     }
     return result;
   }
+  const paints = new Map();
+  const src = (key, box = '0 0 120 81') => {
+    const id = key + box;
+    if (!paints.has(id)) {
+      const view = paint(scene(key, 'now', 1), box).replace('xMidYMid meet', 'xMidYMid slice');
+      paints.set(id, 'data:image/svg+xml,' + encodeURIComponent(view));
+    }
+    return paints.get(id);
+  };
+  const image = (key, box) => 'url("' + src(key, box) + '")';
+  // Only the six built-in scene names can become image URLs. Personal fields
+  // are rendered as text, separately from the illustration.
+  const covers = new Map([
+    ['mist-ink','mist'],['sunset-amber','sunset'],['autumn-maple','autumn'],
+    ['winter-snow','winter'],['blue-hour','night'],['spring-jade','spring']
+  ]);
+  window.wlLakeCover = theme => src(covers.get(theme) || 'mist');
+  // The small frames and the fan panel share one set of drawings.
+  for (const item of document.querySelectorAll('#westlake-season-dock [data-wl-season-quick]')) {
+    item.style.setProperty('--wl-paint', image(item.dataset.wlSeasonQuick, '10 1 100 70'));
+  }
+  // Only prepare the larger images the first time a sheet opens.
+  function onOpen(id, draw) {
+    const dialog = document.getElementById(id);
+    if (!dialog) return;
+    const observer = new MutationObserver(() => {
+      if (dialog.open) {
+        observer.disconnect();
+        draw(dialog);
+      }
+    });
+    observer.observe(dialog, {attributes:true, attributeFilter:['open']});
+  }
+  onOpen('westlake-more-dialog', menu => {
+    const prints = {trip:'now', 'baoshi-trails':'sunset', directory:'noon', immersive:'night'};
+    for (const [id, key] of Object.entries(prints)) {
+      menu.querySelector('[data-wl-more="'+id+'"]')?.style.setProperty('--wl-paint', image(key));
+    }
+  });
+  onOpen('wl-spot-studio', studio => {
+    for (const key of ['spring','summer','autumn','winter','sunrise','noon','day','sunset','night','mist']) {
+      studio.style.setProperty('--wl-' + key, image(key));
+    }
+  });
+
   // One illustration per button. Frames use local coordinates so the art and
   // its rim stay together at narrow widths and when switching orientation.
   const frame=(key,box,edge,art,detail,back='')=>paint(back+

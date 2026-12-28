@@ -17,6 +17,43 @@ async function build(){
     assert(app.includes(from),'Missing hook '+from.slice(0,70));
     app=app.replace(from,()=>to);
   };
+  // Short phone labels. Match the escaped string literals in the upstream
+  // bundle so studio edits and tab changes keep the same captions as HTML.
+  const escaped=text=>text.replace(/[^\x00-\x7f]/gu,ch=>{
+    const point=ch.codePointAt(0),hex=point.toString(16).toUpperCase();
+    if(point>65535)return '\\u{'+hex+'}';
+    return point>255?'\\u'+hex.padStart(4,'0'):'\\x'+hex;
+  });
+  for(const [from,to] of [
+    ['全图点位目录','全湖寻景'],['起雾绝美','晨雾'],
+    ['🔖 「${te.name}」已钤印入图！现在可在附近打卡查看并分享给好友','已收藏「${te.name}」'],
+    ['✅ 已更新私藏机位「${te.name}」','已更新「${te.name}」'],
+    [' · 拖动地图或轻点确认',' 拖动地图选点'],
+    ['先给这个宝藏机位起个名字吧（或点右上角「换个灵感示例」试试）','请填写机位名称，或点“换个示例”。'],
+    ['下一步：择时选季 →','下一步 · 选时节'],['下一步：写给后来人 →','下一步 · 写拍法'],
+    ['🔖 钤印收录 · 加入地图','保存到地图'],['🔖 保存修改 · 更新机位','保存修改'],
+    ['烟雨有味','烟雨'],['下雪必冲','雪景'],['蓝调亮灯','华灯初上'],
+    ['工作日几乎包场','工作日人少'],['下雨天独占机位','雨天人少'],
+    ['8点前人很少','八点前人少'],['建议2x以上长焦','两倍以上长焦'],
+    ['低机位贴水面拍','贴近水面拍'],['湖边风大注意保暖','风大需保暖']
+  ])replace(escaped(from),to);
+  for(let i=0;i<3;i++)replace('T.textContent="'+escaped('藏一处私藏机位')+'"','T.textContent="收藏机位"');
+  // The artwork on each control carries the pictogram. Keep text-only
+  // names in its accessibility label, cover preview and saved list.
+  replace('<strong>${G.icon} ${G.label}</strong><small>${G.range}', '<strong>${G.label}</strong><small>${G.range}');
+  for(let i=0;i<2;i++){
+    replace('te.textContent=`${G.icon} ${G.label}`,te.addEventListener','te.textContent=G.label,te.addEventListener');
+    replace('.map(t=>`${t.icon} ${t.label}`)}','.map(t=>t.label)}');
+  }
+  replace('${te.icon} ${te.label} \\xB7 ${G.author}', '${te.label} \\xB7 ${G.author}');
+  replace('${nt.icon} ${nt.label} (${nt.range})', '${nt.label} (${nt.range})');
+  // The studio preview, saved list and map card all use the same original illustration.
+  // An uploaded photograph still takes precedence. Keep the original canvas fallback.
+  replace('function rl(e){let t=nl.find','function rl(e){if(window.wlLakeCover)return window.wlLakeCover(e.coverTheme);let t=nl.find');
+  replace('<span>${G.icon}</span><strong>${G.label}</strong><small>${G.hint}', '<span aria-hidden="true"></span><strong>${G.label}</strong><small>${G.hint}');
+  // Measure on each open instead of assuming a fixed amount of room above the trigger.
+  replace('Ge=innerHeight-Te.bottom<Math.min(310,Te.top);V.dataset.openUp=String(Ge)',
+    'Ge=innerHeight-Te.bottom<Math.min(340,Te.top);V.style.setProperty("--wl-origin-room",Math.max(50,(Ge?Te.top:innerHeight-Te.bottom)-16)+"px"),V.dataset.openUp=String(Ge)');
   // The initial "now" readout needs the same solar setting as tapping it.
   // Apply before the first render without emitting a departure or camera event.
   const initialClock='Ee(ct,{announce:!1}),Se("now",ct),we(me.date,me.minute,';
@@ -214,6 +251,48 @@ async function build(){
     replace(',be("#labels").'+attach+';',';');
   }
   replace('be("#labels").appendChild(i);','');
+  replace('r.className="map-label trip-pin",',
+    'r.className=o.length===1&&o[0]==="✓"?"map-label trip-pin wl-picked":"map-label trip-pin",');
+  // A route entry (e.g. the south end of Su Causeway) may be far from
+  // the site's name. Fit the 22px stamp against the same cached rectangles
+  // as the labels. Don't measure DOM geometry on a moving frame.
+  replace('}xu.length=v}function Kb(e,t,n)', '}visibleLabels=R;xu.length=v}function Kb(e,t,n)');
+  replace('function Mb(){if(!rr.length)return;', `
+    let visibleLabels=0;
+    function stampLift(x,y){
+      next: for (const lift of [15,45,69,-32]) {
+        const bottom=y-lift, top=bottom-22;
+        if (top<6 || bottom>Np-4) continue;
+        for (let k=0;k<nr;k++) {
+          const box=E1[k];
+          if (x+Op.left+14>box.left && x+Op.left-14<box.right &&
+              bottom+Op.top+3>box.top && top+Op.top-3<box.bottom) continue next;
+        }
+        for (let k=0;k<visibleLabels;k++) {
+          const tag=$0[k];
+          if (Math.abs(x-tag.x)<tag.clearance+13 &&
+              bottom+2>tag.y-30 && top-2<tag.y) continue next;
+        }
+        return lift;
+      }
+      return 45;
+    }
+    function Mb(){if(!rr.length)return;`);
+  replace('n.style.left=r+"px",n.style.top=(mt?c-15:c)+"px"}}function Hn(',
+    `n.style.left=r+"px";
+      let lift=mt?15:0;
+      if (mt && !n.hidden && n.classList.contains('wl-picked')) {
+        lift=stampLift(r,c);
+        if (lift!==n._lift) {
+          n._lift=lift;
+          n.style.setProperty('--wl-stem',Math.max(0,lift-43)+'px');
+          n.classList.toggle('wl-pin-near',lift===15);
+          n.classList.toggle('wl-pin-down',lift<0);
+        }
+      }
+      n.style.top=(c-lift)+"px";
+    }}function Hn(`);
+
   replace('function Xs(e,t){e._hidden!==t&&(',
     'function Xs(e,t){if(!t&&e._hidden!==false){const pin=e.anchor||e.el;if(!pin.parentNode)quRoot.appendChild(pin)}e._hidden!==t&&(');
   replace('qu=ts(be("#labels"))','quRoot=be("#labels"),qu=ts(quRoot)');
@@ -236,14 +315,32 @@ async function build(){
     L.addEventListener("pointerdown",Me=>{if(Me.button&&Me.button!==0)return;let tt=Me.target.closest(Y)`);
   replace('requestAnimationFrame(()=>Wt({instant:tt}))','queueThumb(tt)');
   replace('Ke||requestAnimationFrame(()=>Wt({instant:!0}))}).observe(s,','Ke||queueThumb(true)}).observe(s,');
-  replace('new ResizeObserver(()=>{Ke||Wt({instant:!0})}).observe(L),requestAnimationFrame(()=>Wt({instant:!0}))',
-    'new ResizeObserver(()=>{resetThumb=true;measureThumb()}).observe(L),queueThumb(true)');
+  // The fold handle moves between the nav and open sheets. Its return
+  // changes each segment's width without resizing the nav itself.
+  replace(',new ResizeObserver(()=>{Ke||Wt({instant:!0})}).observe(L),requestAnimationFrame(()=>Wt({instant:!0}))',
+    `;const segmentSize=new ResizeObserver(()=>{resetThumb=true;measureThumb()});
+      segmentSize.observe(L);
+      if(Z==="nav")for(const button of L.querySelectorAll(Y))segmentSize.observe(button);
+      queueThumb(true)`);
+  // A segmented control may change or hide its own hit area on pointerup.
+  // Cancel the matching touchend so its compatibility click cannot land on
+  // an unrelated button which just appeared at the same screen coordinates.
+  replace('L.addEventListener("pointerup",dn),L.addEventListener("pointercancel",dn),',
+    `let handledTouch = false;
+    L.addEventListener('touchstart',()=>{handledTouch=false},{passive:true});
+    L.addEventListener('touchend',event=>{
+      if(handledTouch && event.cancelable && !event.touches.length)event.preventDefault();
+      handledTouch=false;
+    },{passive:false});
+    L.addEventListener("pointerup",dn),L.addEventListener("pointercancel",dn),`);
+  replace('tt?(ge=performance.now()+260,Wt({instant:!1})):Me?.type==="pointerup"&&Me.pointerType==="touch"&&(Me.preventDefault(),',
+    'tt?(handledTouch=Me?.pointerType==="touch",ge=performance.now()+260,Wt({instant:!1})):Me?.type==="pointerup"&&Me.pointerType==="touch"&&(handledTouch=true,Me.preventDefault(),');
   // A changed dialog or sheet triggers both observers. Avoid measuring its
-  // intermediate layout in a mutation microtask before the camera updates.
+  // intermediate layout or moving the fold handle inside a resize notification.
   replace('let j=new ResizeObserver(R),S=new MutationObserver(R);',
     'let tabFrame;const measureTab=()=>{if(tabFrame)cancelAnimationFrame(tabFrame);tabFrame=0;R()};'+
     'const queueTab=()=>{if(!tabFrame)tabFrame=requestAnimationFrame(()=>{tabFrame=requestAnimationFrame(measureTab)})};'+
-    'let j=new ResizeObserver(measureTab),S=new MutationObserver(queueTab);');
+    'let j=new ResizeObserver(queueTab),S=new MutationObserver(queueTab);');
   // A result click changes button styles. Read the saved directory scroll
   // position from the native scrolling event, before the sheet changes.
   replace('let Qe=!1;m.addEventListener("scroll",()=>{Qe||',
@@ -260,6 +357,15 @@ async function build(){
     'L.classList.add("is-wl-reacting")');
   replace('Y.classList.remove("wl-btn-pop"),Y.offsetWidth,Y.classList.add("wl-btn-pop")',
     'Y.classList.add("wl-btn-pop")');
+  // Both framing and point focus use this unobstructed rectangle. Detect a
+  // right hand detail sheet from layout, so rotation or folding restores it.
+  replace('function ih(e,t,n){if(!mt||!us||!Ot.matches||e.hidden',
+    `function ih(e,t,n){
+      if (mt && Ot.matches && !e.hidden && ot.contains(e) &&
+          (e.dataset.mode==="place" || e.dataset.mode==="route") && e.offsetLeft>t*.36) {
+        return {left:18,right:e.offsetLeft-18,top:94,bottom:n-14};
+      }
+      if(!mt||!us||!Ot.matches||e.hidden`);
   // Portrait framing has a constant 50% / 34% target. Reuse the size from
   // the stage ResizeObserver while the directory is closing. If the visual
   // viewport changes (keyboard, rotation, dock), zl will size it again before

@@ -129,7 +129,6 @@
     });
 
     enableHourTicks();
-    illustrate=lakeWindows();
     captions={};
     const label=enter.textContent;
     enter.innerHTML='<span class="hl-old"></span><span class="hl-enter">沉浸湖畔<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></span>';
@@ -176,6 +175,7 @@
   const tracker=new MutationObserver(sync);
   function refresh() {
     const mobile=media.matches;
+    if (mobile && !illustrate) illustrate=lakeWindows();
     sheet.closest('#stage')?.toggleAttribute('data-wl-light-open',mobile&&!sheet.hidden);
     if(!mobile||sheet.hidden){
       tracker.disconnect();

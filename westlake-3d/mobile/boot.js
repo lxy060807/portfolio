@@ -62,7 +62,7 @@
         css.rel='stylesheet';css.href='./westlake-contrast.css?v=7';
         document.head.appendChild(css);
         const js=document.createElement('script');
-        js.defer=true;js.src='./westlake-contrast.js?v=3';
+        js.defer=true;js.src='./westlake-contrast.js?v=4';
         document.head.appendChild(js);
       };
       window.wlLoadContrast=loadContrast;
@@ -182,7 +182,7 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=13':'./app-YZ7OMR73.js?v=mobile-lake-12';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=14':'./app-YZ7OMR73.js?v=mobile-lake-12';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
   let moduleJob;

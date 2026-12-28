@@ -383,7 +383,7 @@
 
     const tip = document.createElement('span');
     tip.className = 'wl-curtain-bottom-tip';
-    tip.textContent = '◂ 左右拖动拉幕对比 ▸';
+    tip.textContent = '左右拖动对照';
 
     root.append(imgAfter, imgBefore, divider, knob, leftTag, rightTag, tip);
     container.replaceChildren(root);
@@ -496,9 +496,9 @@
       const cycleHint = canCycle ? '<span class="wl-curtain-tag-hint"> ↻</span>' : '';
       const lYear = leftPhoto.year ? ` ${leftPhoto.year}` : '';
       const rYear = rightPhoto.year ? ` ${rightPhoto.year}` : '';
-      leftTag.innerHTML = `<span>${lb.icon} ${lb.label}${lYear}</span>${cycleHint}`;
+      leftTag.innerHTML = `<span>${lb.label}${lYear}</span>${cycleHint}`;
       leftTag.title = canCycle ? '点击切换左侧对比实拍' : leftPhoto.caption || '';
-      rightTag.innerHTML = `<span>${rb.icon} ${rb.label}${rYear}</span>${cycleHint}`;
+      rightTag.innerHTML = `<span>${rb.label}${rYear}</span>${cycleHint}`;
       rightTag.title = canCycle ? '点击切换右侧对比实拍' : rightPhoto.caption || '';
     }
 
@@ -561,7 +561,7 @@
       entryBtn.setAttribute('aria-controls', 'wl-contrast-showcase');
       entryBtn.innerHTML = `
         <span class="wl-contrast-entry-left">
-          <span class="wl-contrast-seal">⇄ 反差墙</span>
+          <span class="wl-contrast-seal">四季对照</span>
           <span class="wl-contrast-entry-copy"></span>
         </span>
         <span class="wl-contrast-entry-meta"></span>
@@ -633,7 +633,7 @@
         const altBadge = partnerIdx > 0 ? photoBadge(photos[partnerIdx]) : null;
 
         if (splitPreviewMode && altBadge) {
-          badge.textContent = `◧ ${curBadge.icon}${curBadge.short} ⇄ ${altBadge.icon}${altBadge.short}`;
+          badge.textContent = `${curBadge.label} · ${altBadge.label}`;
           if (!splitLayer) {
             splitLayer = document.createElement('i');
             splitLayer.className = 'wl-hero-split-layer';
@@ -645,7 +645,7 @@
           splitLayer.innerHTML = `<img src="${leftSrc}" alt="" decoding="async" style="object-position:${photos[0].position || 'center'}"><img src="${rightSrc}" alt="" decoding="async" style="object-position:${photos[partnerIdx].position || 'center'}">`;
           feature.setAttribute('data-wl-split-hero', '1');
         } else {
-          badge.textContent = `⇄ ${summary.count}景候 · ${summary.iconText}`;
+          badge.textContent = `${summary.count} 种光景`;
           splitLayer?.remove();
           feature.removeAttribute('data-wl-split-hero');
         }
@@ -678,8 +678,8 @@
         const tag = oldTag || document.createElement('span');
         tag.className = 'wl-opt-contrast-tag';
         tag.textContent = splitPreviewMode && altB
-          ? `◧ ${curB.icon}${curB.label} ⇄ ${altB.icon}${altB.label}`
-          : `⇄ ${summary.count}景候 · ${summary.shortText}`;
+          ? `${curB.label} · ${altB.label}`
+          : `${summary.count} 景 · ${summary.shortText}`;
         if (!oldTag) copy.append(tag);
 
         if (splitPreviewMode && altB && singleThumb) {
@@ -801,7 +801,7 @@
       inlineActions.innerHTML = '';
       const hint = document.createElement('span');
       hint.className = 'wl-inline-pair-hint';
-      hint.textContent = `对比：${lb.icon}${lb.label} ⇄ ${rb.icon}${rb.label}（点顶角可换图）`;
+      hint.textContent = `${lb.label} 与 ${rb.label} · 点上方标签换图`;
       const wallBtn = document.createElement('button');
       wallBtn.type = 'button';
       wallBtn.className = 'wl-inline-wall-btn';
@@ -823,12 +823,12 @@
 
     const head = document.createElement('div');
     head.className = 'wl-matrix-head';
-    head.innerHTML = `<span class="wl-matrix-title">同机位 · 季候风貌对照 <span class="wl-matrix-count">${tiles.length}种实拍</span></span>`;
+    head.innerHTML = `<span class="wl-matrix-title">同机位实拍 <span class="wl-matrix-count">${tiles.length} 景</span></span>`;
 
     const cta = document.createElement('button');
     cta.type = 'button';
     cta.className = 'wl-matrix-cta';
-    cta.textContent = inlineState.comparing ? '已开启拉幕对比' : '⇄ 对比最反差';
+    cta.textContent = inlineState.comparing ? '对照中' : '一键对照';
     cta.addEventListener('click', () => {
       const curated = CURATED_STORIES.find(c => c.id === inlineState.spotId);
       const [l, r] = pickStarkestPair(inlineState.photos, curated?.preferredLeft, curated?.preferredRight);
@@ -855,7 +855,7 @@
       btn.innerHTML = `
         <div class="wl-matrix-thumb">
           <img src="${photo.thumb || photo.src}" alt="" loading="eager" decoding="async" style="object-position:${photo.position || 'center'}">
-          <span class="wl-matrix-chip">${badge.icon} ${badge.short}${yr}</span>
+          <span class="wl-matrix-chip">${badge.short}${yr}</span>
         </div>
         <div class="wl-matrix-copy">
           <strong>${badge.label}</strong>
@@ -900,7 +900,7 @@
       tile.setAttribute('aria-pressed', String(on));
     }
     const cta = spotMatrixEl.querySelector('.wl-matrix-cta');
-    if (cta) cta.textContent = inlineState.comparing ? '已开启拉幕对比' : '⇄ 对比最反差';
+    if (cta) cta.textContent = inlineState.comparing ? '对照中' : '一键对照';
   }
 
   function renderInlineMomentBar() {
@@ -931,7 +931,7 @@
       pill.dataset.photoIndex = String(idx);
       const isSelected = !inlineState.comparing && idx === inlineState.activeIndex;
       pill.setAttribute('aria-pressed', String(isSelected));
-      pill.textContent = `${b.icon} ${b.label}`;
+      pill.textContent = b.label;
       pill.title = photo.caption || '';
       pill.addEventListener('click', () => {
         inlineState.comparing = false;
@@ -949,7 +949,7 @@
     toggle.id = 'wl-inline-curtain-toggle';
     toggle.className = 'wl-curtain-toggle';
     toggle.setAttribute('aria-pressed', String(inlineState.comparing));
-    toggle.textContent = inlineState.comparing ? '退出对比' : '⇄ 拉幕对比';
+    toggle.textContent = inlineState.comparing ? '退出对比' : '滑动对照';
     toggle.addEventListener('click', () => {
       if (!inlineState.comparing) {
         const curated = CURATED_STORIES.find(c => c.id === inlineState.spotId);
@@ -981,7 +981,7 @@
     const toggle = inlineBar.querySelector('.wl-curtain-toggle');
     if (toggle) {
       toggle.setAttribute('aria-pressed', String(inlineState.comparing));
-      toggle.textContent = inlineState.comparing ? '退出对比' : '⇄ 拉幕对比';
+      toggle.textContent = inlineState.comparing ? '退出对比' : '滑动对照';
     }
   }
 
@@ -1002,8 +1002,8 @@
     const summary = summarizeSpotContrast(detail.photos);
     const small = win.querySelector('small');
     if (!small || !summary) return;
-    const base = (small.textContent || '').replace(/\s*·\s*⇄\s*\d+景候.*$/, '');
-    small.textContent = `${base} · ⇄ ${summary.count}景候可对比`;
+    const base = (small.textContent || '').replace(/\s*·\s*\d+\s*景可对照$/, '');
+    small.textContent = `${base} · ${summary.count} 景可对照`;
   }
 
   // ===== 3. Full「西湖同机位 · 四季气象反差墙」Dialog =====
@@ -1034,7 +1034,6 @@
         zone: info.zone,
         badge: curated.badge,
         story: curated.story,
-        categories: curated.categories,
         photos: info.photos,
         defaultLeft: l,
         defaultRight: r
@@ -1046,21 +1045,12 @@
       const summary = summarizeSpotContrast(extra.photos);
       if (!summary) continue;
       const [l, r] = pickStarkestPair(extra.photos);
-      const cats = [];
-      for (const p of extra.photos) {
-        if (p.moodTag === 'snow' || p.seasonTag === 'winter') cats.push('snow');
-        if (p.moodTag === 'fog' || p.timeSlot === 'dawn') cats.push('fog');
-        if (p.moodTag === 'sunset' || p.timeSlot === 'sunset') cats.push('sunset');
-        if (p.moodTag === 'night' || p.timeSlot === 'night') cats.push('night');
-      }
-      if (!cats.length) cats.push('season');
       out.push({
         id: extra.id,
         name: extra.name,
         zone: extra.zone,
         badge: summary.shortText,
-        story: `同一机位呈现 ${summary.count} 种不同季节与气象实拍风貌，拖动拉幕直观感受光影反差。`,
-        categories: [...new Set(cats)],
+        story: `这里收录了 ${summary.count} 种光景，轻点照片上方标签可换图。`,
         photos: extra.photos,
         defaultLeft: l,
         defaultRight: r
@@ -1079,20 +1069,20 @@
       <div class="wl-cd-shell">
         <div class="wl-cd-header">
           <div class="wl-cd-title-wrap">
-            <span class="wl-contrast-seal">景候反差</span>
-            <h2 id="wl-cd-title">西湖同机位 · 四季气象实拍对比</h2>
+            <span class="wl-contrast-seal">西湖</span>
+            <h2 id="wl-cd-title">同机位光景对照</h2>
           </div>
           <button type="button" class="wl-cd-close" aria-label="关闭景候对比墙">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
         </div>
         <div class="wl-cd-filters" role="group" aria-label="按气象和季节筛选反差机位">
-          <button type="button" class="wl-cd-filter-btn" data-cd-cat="all" aria-pressed="true">✨ 全部精选</button>
-          <button type="button" class="wl-cd-filter-btn" data-cd-cat="snow" aria-pressed="false">❄ 雪景反差</button>
-          <button type="button" class="wl-cd-filter-btn" data-cd-cat="fog" aria-pressed="false">🌫 晨雾水墨</button>
-          <button type="button" class="wl-cd-filter-btn" data-cd-cat="sunset" aria-pressed="false">🌅 日落晚霞</button>
-          <button type="button" class="wl-cd-filter-btn" data-cd-cat="night" aria-pressed="false">🌙 蓝调夜色</button>
-          <button type="button" class="wl-cd-filter-btn" data-cd-cat="season" aria-pressed="false">🌸 四季花叶</button>
+          <button type="button" class="wl-cd-filter-btn" data-cd-cat="all" aria-pressed="true">精选</button>
+          <button type="button" class="wl-cd-filter-btn" data-cd-cat="snow" aria-pressed="false">雪景</button>
+          <button type="button" class="wl-cd-filter-btn" data-cd-cat="fog" aria-pressed="false">晨雾</button>
+          <button type="button" class="wl-cd-filter-btn" data-cd-cat="sunset" aria-pressed="false">落霞</button>
+          <button type="button" class="wl-cd-filter-btn" data-cd-cat="night" aria-pressed="false">夜景</button>
+          <button type="button" class="wl-cd-filter-btn" data-cd-cat="season" aria-pressed="false">四季</button>
         </div>
         <div class="wl-cd-body">
           <div class="wl-cd-stage-wrap" id="wl-cd-stage"></div>
@@ -1107,13 +1097,20 @@
             </div>
             <div class="wl-cd-actions">
               <button type="button" class="wl-cd-btn" id="wl-cd-sync-scene">同步地图季候</button>
-              <button type="button" class="wl-cd-btn wl-cd-btn--primary" id="wl-cd-goto-spot">📍 去地图看机位 →</button>
+              <button type="button" class="wl-cd-btn wl-cd-btn--primary" id="wl-cd-goto-spot">查看机位</button>
             </div>
           </div>
           <div class="wl-cd-strip" id="wl-cd-strip" role="group" aria-label="选择反差地标"></div>
         </div>
       </div>
     `;
+    if (typeof window.wlLakeCover === 'function') {
+      const tiles = { all:'autumn-maple', snow:'winter-snow', fog:'mist-ink', sunset:'sunset-amber', night:'blue-hour', season:'spring-jade' };
+      for (const filter of dialogEl.querySelectorAll('[data-cd-cat]')) {
+        const url = window.wlLakeCover(tiles[filter.dataset.cdCat]);
+        filter.style.setProperty('--wl-medallion', 'url("' + url + '")');
+      }
+    }
     document.body.append(dialogEl);
 
     dialogCurtain = createSplitCurtain(dialogEl.querySelector('#wl-cd-stage'), {
@@ -1172,6 +1169,37 @@
     renderActiveDialogItem(false);
   }
 
+  // The left photo powers “预览” on the map. A filter must choose that
+  // photo too, even if the first picture of a matching place is unrelated.
+  function photoPairs(photos, category) {
+    const matches = photo => {
+      if (category === 'all') return true;
+      if (category === 'season') return !!SEASON_META[photo.seasonTag];
+      return photo.moodTag === category || photo.timeSlot === category;
+    };
+    const pairs = [];
+    for (let i = 0; i < photos.length; i++) {
+      for (let j = i + 1; j < photos.length; j++) {
+        const a = photos[i], b = photos[j];
+        const left = matches(a), right = matches(b);
+        if (!left && !right) continue;
+        if (category === 'season' && (!left || !right || a.seasonTag === b.seasonTag)) continue;
+        const score = contrastScore(a, b);
+        if (score >= 0) pairs.push({ i:left ? i : j, j:left ? j : i, score });
+      }
+    }
+    return pairs.sort((a, b) => b.score - a.score);
+  }
+
+  function forCategory(item) {
+    if (dialogState.category === 'all') return item;
+    const pair = photoPairs(item.photos, dialogState.category)[0];
+    if (!pair) return null;
+    const a = photoBadge(item.photos[pair.i]), b = photoBadge(item.photos[pair.j]);
+    const label = x => dialogState.category === 'season' ? SEASON_META[x.season].short : x.short;
+    return { ...item, defaultLeft:pair.i, defaultRight:pair.j, badge:label(a) + ' · ' + label(b) };
+  }
+
   function renderActiveDialogItem(playSweep) {
     const item = dialogState.items.find(x => x.id === dialogState.currentId);
     if (!item || !dialogEl) return;
@@ -1182,33 +1210,33 @@
     if (playSweep) dialogCurtain.playIntroSweep();
 
     dialogEl.querySelector('#wl-cd-spot-name').textContent = item.name;
-    dialogEl.querySelector('#wl-cd-spot-zone').textContent = `${item.zone} · 共 ${item.photos.length} 张不同景候实拍`;
+    dialogEl.querySelector('#wl-cd-spot-zone').textContent = `${item.zone} · ${item.photos.length} 张实拍`;
     dialogEl.querySelector('#wl-cd-story').textContent = item.story;
 
     const lb = photoBadge(leftPhoto);
     const syncBtn = dialogEl.querySelector('#wl-cd-sync-scene');
-    syncBtn.textContent = `切换地图为「${lb.icon}${lb.label}」`;
+    syncBtn.textContent = `预览${lb.label}`;
 
     const pairsHost = dialogEl.querySelector('#wl-cd-pairs');
+    const pairFocused = pairsHost.contains(document.activeElement);
     pairsHost.innerHTML = '';
     if (item.photos.length >= 3) {
-      const pairs = [];
-      for (let i = 0; i < item.photos.length; i++) {
-        for (let j = i + 1; j < item.photos.length; j++) {
-          pairs.push({ i, j, score: contrastScore(item.photos[i], item.photos[j]) });
-        }
-      }
-      pairs.sort((a, b) => b.score - a.score);
+      const pairs = photoPairs(item.photos, dialogState.category);
+      // Keep the visible pair in the strip, including the default and user-chosen pairs.
+      const matches = p => (dialogState.leftIdx === p.i && dialogState.rightIdx === p.j) ||
+        (dialogState.leftIdx === p.j && dialogState.rightIdx === p.i);
       const topPairs = pairs.slice(0, 5);
+      const active = pairs.find(matches);
+      if (active && !topPairs.includes(active)) topPairs.unshift(active);
       for (const p of topPairs) {
         const a = photoBadge(item.photos[p.i]);
         const b = photoBadge(item.photos[p.j]);
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'wl-cd-pair-btn';
-        const isCur = (dialogState.leftIdx === p.i && dialogState.rightIdx === p.j) || (dialogState.leftIdx === p.j && dialogState.rightIdx === p.i);
+        const isCur = matches(p);
         btn.setAttribute('aria-pressed', String(isCur));
-        btn.textContent = `${a.icon}${a.label} ⇄ ${b.icon}${b.label}`;
+        btn.textContent = `${a.label} · ${b.label}`;
         btn.addEventListener('click', () => {
           dialogState.leftIdx = p.i;
           dialogState.rightIdx = p.j;
@@ -1217,6 +1245,7 @@
         pairsHost.append(btn);
       }
       pairsHost.hidden = false;
+      if (pairFocused) pairsHost.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
     } else {
       pairsHost.hidden = true;
     }
@@ -1224,8 +1253,19 @@
     for (const card of dialogEl.querySelectorAll('.wl-cd-card')) {
       const on = card.dataset.spotId === item.id;
       card.setAttribute('aria-pressed', String(on));
-      if (on) card.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
     }
+    // Keep each selected tile visible without scrolling the photo off a short screen.
+    requestAnimationFrame(() => {
+      if (!dialogEl.open) return;
+      for (const row of [pairsHost, dialogEl.querySelector('#wl-cd-strip')]) {
+        const current = row.querySelector('[aria-pressed="true"]');
+        if (row.hidden || !current) continue;
+        const box = row.getBoundingClientRect(), item = current.getBoundingClientRect();
+        if (item.left < box.left || item.right > box.right) {
+          row.scrollLeft += (item.right + item.left - box.left - box.right) / 2;
+        }
+      }
+    });
   }
 
   function renderDialogContent(resetIfFiltered) {
@@ -1234,10 +1274,7 @@
       btn.setAttribute('aria-pressed', String(btn.dataset.cdCat === dialogState.category));
     }
 
-    const filtered = dialogState.category === 'all'
-      ? dialogState.items
-      : dialogState.items.filter(x => x.categories.includes(dialogState.category));
-    const list = filtered.length ? filtered : dialogState.items;
+    const list = dialogState.items.map(forCategory).filter(Boolean);
 
     if (resetIfFiltered || !list.some(x => x.id === dialogState.currentId)) {
       const first = list[0];
@@ -1250,10 +1287,11 @@
 
     const strip = dialogEl.querySelector('#wl-cd-strip');
     strip.innerHTML = '';
+    strip.scrollLeft = 0;
     list.forEach((item, idx) => {
       const lp = item.photos[item.defaultLeft] || item.photos[0];
       const rp = item.photos[item.defaultRight] || item.photos[1];
-      const eager = idx < 8;
+      const eager = idx < 3;
       const loadAttr = eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
       const card = document.createElement('button');
       card.type = 'button';
@@ -1302,6 +1340,7 @@
     dialogState.rightIdx = target.defaultRight;
     renderDialogContent(false);
     if (!dialogEl.open) dialogEl.showModal();
+    dialogEl.querySelector('.wl-cd-body').scrollTop = 0;
   }
 
   // ===== 4. Live 3D Sidebar Edition Cover Season × Day/Night Sync + Eager Directory Thumbs (v50) =====

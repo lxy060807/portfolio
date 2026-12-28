@@ -65,15 +65,6 @@
       target.prepend(icon);
     }
   }
-  const symbols={
-    explore:'<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3M6 16l4.8-5.6L16 16m-3.2-3.4 1.9-1.8 3.4 4M7.5 17.6h8.8"/><circle cx="14.8" cy="7.5" r="1.6" stroke="none" fill="currentColor"/>',
-    map:'<path d="M12 1.8V4M6.9 7Q10.1 6.4 12 4q1.9 2.4 5.1 3M8.6 7.1h6.8M9 7.4v2m6-2v2M5.4 11q4.6-1.1 6.6-2.6 2 1.5 6.6 2.6M7.8 11h8.4M8.3 11.4v2.5m7.4-2.5v2.5M4.2 15.5c3.1-.7 5.9-1.8 7.8-3.1 1.9 1.3 4.7 2.4 7.8 3.1M6.8 15.5h10.4M7.7 15.8V19m8.6-3.2V19M3.2 19h17.6M6.8 21.7h5.4m2.8 0h2.2"/>'
-  };
-  for(const [key,icon] of Object.entries(symbols)){
-    const target=document.querySelector('#westlake-nav [data-westlake-nav="'+key+'"]');
-    target?.querySelector('svg')?.insertAdjacentHTML('afterend','<svg class="wl-nav-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+icon+'</svg>');
-  }
-
   // Keep the featured check-in card cleanly aligned at top after switching
   // season, time-of-day, mood or filter on mobile so it is never half-clipped.
   const dock=byId('lightscape-dock'), explore=byId('lightscape-explore'), resultsScroll=byId('checkin-results-scroll');

@@ -305,12 +305,16 @@
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    gap:6px;
-    height:18px;
-    padding:0 2px 0 12px;
-    font:600 14px/1 var(--lake-type);
+    gap:4px;
+    height:30px;
+    padding:0 8px 0 10px;
+    font:600 13px/1 var(--lake-type);
     letter-spacing:.04em;
-    border-left:1px solid var(--lake-rule);
+    border:1px solid #bd995667;
+    border-radius:3px 14px;
+    box-shadow:inset 0 0 0 2px #fff1c122;
+    background:#14574d;
+    color:#fff9ec;
   }
   #wl-atlas #stage #westlake-scenes .hl-enter svg {
     stroke:currentColor;
@@ -320,7 +324,7 @@
     display:inline-block !important;
     width:13px !important;
     height:13px !important;
-    color:var(--lake-seal);
+    color:#ffce83;
   }
   #wl-atlas body.westlake-v3 #stage #westlake-scenes.hl-active [role=tabpanel]:not([hidden]){
     grid-area:4/1/5/-1 !important;
@@ -443,7 +447,7 @@
     }
     .hl-line{top:8px;left:15px;gap:6px}.hl-clock{font-size:35px}
     .hl-date{top:45px;left:15px;font-size:12px}
-    .hl-enter{font-size:12px;padding:0 0 0 8px;gap:3px}
+    .hl-enter{font-size:12px;padding:0 5px 0 6px;letter-spacing:0}
     #wl-atlas body.westlake-v3 #stage #westlake-scenes .hl-tabs button {font-size:14px !important}
     #wl-atlas body.westlake-v3 #stage #westlake-scenes .hl-tabs button[aria-selected=true] {font-size:15px !important}
     .hl-name{font-size:14px;line-height:17px;padding-inline:5px}

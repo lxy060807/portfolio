@@ -62,6 +62,11 @@ async function embed(html,source,height,library,preflight) {
     '\n}catch(error){window.wlLoadFailed(error)}})();\n';
   function styles(filename){
     let css=read(filename);
+    if(filename==='mobile/controls.css'){
+      const ripples=read('mobile/lake-ripples.svg').trim();
+      assert(css.includes('url("lake-ripples.svg")') && !/<(?:script|image|foreignObject)\b/i.test(ripples));
+      css=css.replace('url("lake-ripples.svg")','url("data:image/svg+xml,'+encodeURIComponent(ripples)+'")');
+    }
     if(filename==='checkin-layout-v1.css'){
       // A [style] selector on a trail swatch also makes the browser
       // recheck every moving pin's inline translate on every frame.
@@ -78,7 +83,9 @@ async function embed(html,source,height,library,preflight) {
   // stylesheet is part of the controls template on both delivery paths.
   html=slot(html,'<style id="wl-mobile-intro">','</style>',styles('mobile/intro.css').toString());
   assert(html.indexOf('<style id="wl-mobile-lakeside">')>html.indexOf('<template id="wl-view-controls">'));
-  const controlsStyle=Buffer.concat([styles('mobile/interface.css'),styles('mobile/scene-panel.css')]);
+  const controlsStyle=Buffer.concat([
+    'interface','scene-panel','controls','sheets','studio'
+  ].map(name=>styles('mobile/'+name+'.css')));
   html=slot(html,'<style id="wl-mobile-lakeside">','</style>',controlsStyle.toString());
   // Bundle the small illustration into the controls. Both repair and
   // direct paths get the same dial without a separate image request.
@@ -89,7 +96,11 @@ async function embed(html,source,height,library,preflight) {
   const dial=dialSource.replace(windows,()=>read('mobile/scene-windows.js'));
   const marker='/* WL_PANORAMA */';
   assert(dial.split(marker).length===2&&!/[`$]/.test(painting),'Invalid scene illustration');
-  await inlineScript('wl-mobile-lakeside-actions',read('mobile/interface.js')+'\n'+dial.replace(marker,()=>painting));
+  const drawings=JSON.parse(read('mobile/control-symbols.json'));
+  assert(Object.values(drawings).every(svg=>svg.startsWith('<svg ')&&!/<(?:script|image|foreignObject)\b|\bhref=|\bon\w+=/i.test(svg)));
+  const controlArt=read('mobile/control-art.js').replace('/* WL_SYMBOLS */',()=>JSON.stringify(drawings));
+  await inlineScript('wl-mobile-lakeside-actions',[read('mobile/interface.js'),controlArt,
+    dial.replace(marker,()=>painting)].join('\n'));
   const theme=styles('checkin-layout-v1.css');
   // Transpose the three Int16 columns for compression. Buildings keep
   // their exact positions, dimensions, and order. The fallback is untouched.
@@ -179,8 +190,8 @@ async function embed(html,source,height,library,preflight) {
   // Keep the two requests available when a 1 Mbps link is rounded down.
   // Lower estimates and explicit data saver still get the single stream.
   const splitMbps='0.85';
-  const pinned='wl-map-9c88171df6ff83c4.bin|wl-land-53d01b06265a8258.bin|wl-view-12bf4e0f7cbe5537.bin|wl-core-f7db45f441b00c30.bin|wl-district-b8fec9122d83722d.bin';
-  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'14f69da385d76dbba85b27e7e7c348cee9b90fa2':'';
+  const pinned='wl-map-5410f4b2f79cf666.bin|wl-land-53d01b06265a8258.bin|wl-view-4704c1752c59a36d.bin|wl-core-f7db45f441b00c30.bin|wl-district-2cf5c1f82d82257d.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'24b73cec3750b1c3e0e0cc9d40868b4b91385990':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';
