@@ -534,12 +534,16 @@ function watchDelivery([stream,land,view]) {
       }catch{cache?.delete(url).catch(()=>{})}
       const primary=connected||cdn[0];
       const routes=[primary,...cdn.filter(host=>host!==primary)];
-      while(routes.length){
+      while(routes.length&&!discarded){
         try{
           const buffer=await pull(points,routes);
           if(cache)cache.put(url,new Response(buffer,{headers:{'Content-Type':'application/octet-stream'}})).catch(()=>{});
           return buffer;
-        }catch{/* Keep the same-origin directory available as a last resort. */}
+        }catch{
+          // Let an in-flight navigation retire this page before a failed
+          // request starts a second CDN or a same-origin fallback.
+          await wait(75);
+        }
       }
     },
     finishDocument(){

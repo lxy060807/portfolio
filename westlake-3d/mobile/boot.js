@@ -170,6 +170,11 @@
   if (!Object.hasOwn) Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   if (!Array.prototype.at) Object.defineProperty(Array.prototype,'at',{value(i){return this[i<0?i+this.length:i]},configurable:true});
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  // A cancelled fetch can reject before WebKit sends pagehide. Do not
+  // restart it from a discarded document. A page in the back/forward
+  // cache can still resume normally.
+  let discarded=false;
+  if(compact)addEventListener('pagehide',event=>{if(!event.persisted)discarded=true});
   async function reconnect(){
     if(navigator.onLine!==false)return wait(280);
     await new Promise(resolve=>{
@@ -396,6 +401,7 @@
   const nearbyView=new URLSearchParams(window.wlInitialSearch??location.search).get('view')!=='map';
   const pending=new Map();
   async function load(name,decode,attempt=0){
+    if(discarded)throw new DOMException('Page closed','AbortError');
     const ctl=new AbortController();
     // Bound idle time, not the duration of a transfer that is progressing.
     let timer, retry=compact&&!attempt;

@@ -66,6 +66,23 @@ async function check(browser,mode,qq){
       Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',downlink:mode==='split-narrow' ? .7 : mode==='split-estimate' ? .92 : 1.5,saveData:mode==='save-data'}});
       if(mode==='no-digest')Object.defineProperty(window.crypto,'subtle',{value:null});
       if(noStream)Object.defineProperty(Response.prototype,'body',{get:()=>null});
+      if(mode==='points-leave'||mode==='points-restore'){
+        // Some WebViews cancel a request one event loop turn before the
+        // pagehide notification. Only a restorable page may try again.
+        const request=window.fetch;
+        window.fetch=(input,options)=>{
+          if(String(input).endsWith('/nearby-v3.bin')&&!window.cancelledLookup){
+            window.cancelledLookup=true;
+            const persisted=mode==='points-restore';
+            setTimeout(()=>{
+              window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted}));
+              if(persisted)window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted}));
+            },0);
+            return Promise.reject(new TypeError('Load request cancelled'));
+          }
+          return request(input,options);
+        };
+      }
       // Reproduce a successful connection which stops immediately after a
       // tiny header, and one which sends a full record before stalling.
       if(mode==='split-header'||mode==='split-idle'){
@@ -358,14 +375,20 @@ async function check(browser,mode,qq){
         document.querySelectorAll('template[id^="wl-view-"]').length
       ]),[true,1,1,1,'雷峰塔',0],'A late response replaced the map or the query');
     }
-    if(directory){
+    if(mode==='points-leave'){
+      await p.evaluate(()=>window.wlPrepareNearby?.());
+      await p.waitForFunction(()=>window.cancelledLookup);
+      await sleep(500);
+      assert.equal(calls.directory.length,0,'Retried a cancelled directory on a discarded page');
+    }else if(directory){
       const find=async()=>{
         await p.locator('#westlake-search-pill').tap();
         await p.locator('#checkin-directory-query').fill('雷峰塔');
         await p.locator('#checkin-directory-results button').filter({hasText:'雷峰塔'}).first().waitFor({timeout:4000});
       };
       await find();
-      assert.equal(calls.directory.length,mode==='points-local'?3:mode==='points-cache'?1:2);
+      if(mode==='points-restore')assert(await p.evaluate(()=>window.cancelledLookup));
+      assert.equal(calls.directory.length,mode==='points-local'?3:['points-cache','points-restore'].includes(mode)?1:2);
       assert.equal(calls.directory.includes(main),mode==='points-local');
       if(mode==='points-cache'){
         await p.reload({waitUntil:'commit'});
@@ -409,7 +432,8 @@ async function check(browser,mode,qq){
       'tail-height','tail-sites','tail-bad','tail-block','split-narrow','split-estimate','split-code-first',
       'split-city-first','split-stall','split-local','split-cut','split-corrupt','split-app','split-header','split-idle','split-silent',
       'split-range-full','split-range-resume','split-range-stalled','split-range-position','split-range-cut','split-range-corrupt','split-range-layout','split-range-steady',
-      'split-range-lag','split-range-lag-whole','split-range-lag-late','split-busy','split-queued'].entries())
+      'split-range-lag','split-range-lag-whole','split-range-lag-late','split-busy','split-queued',
+      'points-leave','points-restore'].entries())
       await check(browser,mode,i%2===1);
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
