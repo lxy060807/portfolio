@@ -21,7 +21,21 @@
   const link=(a,to)=>{if(to){a.href=to;a.target='_blank';a.rel='noopener noreferrer'}else a.removeAttribute('href')};
   const matches=(p,q)=>q.split(/\s+/).every(part=>p.index.includes(book.normalize(part)));
   let sheet,grid,detail,filter='all',field,searchRow,searchBtn,returnTo,sequence=[],current=-1,lastCard,fromMenu,heading,trail,seasonNav;
-  let observer,revision=0;
+  let observer,loadingFull,revision=0;
+  // Detached images keep downloading in some WebViews. Release pending
+  // requests when a season is replaced or the user moves to another photo.
+  function stopPhotos(container){
+    for(const img of container.querySelectorAll('img[src]')){
+      if(!img.complete)img.removeAttribute('src');
+    }
+  }
+  function stopDetail(){
+    if(loadingFull){
+      loadingFull.onload=loadingFull.onerror=null;
+      loadingFull.removeAttribute('src');loadingFull=null;
+    }
+    stopPhotos(detail);detail.replaceChildren();
+  }
   const chapters={...book.labels,unknown:'未明'};
   const pages=book.places.flatMap(p=>p.items.map(item=>({p,item}))).sort((a,b)=>a.item.order-b.item.order);
   function card(cover,first,chapter){
@@ -30,14 +44,18 @@
     const img=make('img');
     img.alt=cover.alt;img.width=cover.width;img.height=cover.height;
     img.decoding='async';img.draggable=false;
+    img.fetchPriority=first?'high':'low';img.dataset.path=cover.preview;
     img.addEventListener('error',()=>{
-      if(img.getAttribute('src')!==cover.src)img.src=cover.src;
+      const src=img.getAttribute('src');
+      if(!src)return;
+      if(src===cover.preview)img.src=cover.thumb;
+      else if(src!==cover.src)img.src=cover.src;
       else {img.hidden=true;frame.prepend(make('small','wg-unavailable','照片未载入'))}
     });
     frame.append(img);
     // Only the first viewport gets thumbnails. Opening the reader loads one full photo.
-    if(first||!observer)img.src=cover.thumb;
-    else {img.dataset.path=cover.thumb;observer.observe(img)}
+    if(observer)observer.observe(img);
+    else {img.loading=first?'eager':'lazy';img.src=cover.preview}
     if(chapter&&!field.value.trim()){
       frame.append(make('span','wg-chapter',chapters[cover.bucket]));
     }
@@ -49,7 +67,7 @@
     return b;
   }
   function render(){
-    observer?.disconnect();
+    observer?.disconnect();stopPhotos(grid);
     const q=field.value.trim();
     sequence=pages.filter(({item})=>(filter==='all'||item.bucket===filter)&&(!q||matches(item,q)));
     if(q){
@@ -77,6 +95,7 @@
   }
   function unzoom(){
     const viewed=sequence[current]?.item;
+    stopDetail();
     current=-1;revision++;
     sheet.removeAttribute('data-reading');
     grid.hidden=false;detail.hidden=true;seasonNav.hidden=false;searchBtn.hidden=false;
@@ -86,13 +105,17 @@
     if(viewed){
       lastCard=grid.querySelector('[data-wg-photo="'+viewed.n+'"]');
       lastCard?.scrollIntoView({block:'nearest'});
+      for(const img of grid.querySelectorAll('img[data-path]:not([src])')){
+        if(observer)observer.observe(img);else img.src=img.dataset.path;
+      }
     }
     lastCard?.focus({preventScroll:true});
   }
   const back=()=>current>=0?unzoom():sheet.close();
   function show(index){
     if(index<0||index>=sequence.length)return;
-    current=index;
+    if(current<0){observer?.disconnect();stopPhotos(grid)}
+    stopDetail();current=index;
     const pass=++revision;
     const {item,p}=sequence[index];
     sheet.setAttribute('data-reading','');
@@ -100,18 +123,22 @@
     heading.textContent='实拍图鉴';
     trail.textContent=(index+1)+' / '+sequence.length;
     const frame=make('div','wg-frame');
-    frame.style.setProperty('--wg-bg','url("'+item.thumb+'")');
+    frame.style.setProperty('--wg-bg','url("'+item.preview+'")');
     const original=make('a','wg-original');
     original.setAttribute('aria-label','查看完整尺寸图片');
     link(original,item.src);
     const shot=make('img');
     shot.alt=item.alt;shot.width=item.width;shot.height=item.height;shot.draggable=false;
     shot.decoding='async';
-    shot.src=item.thumb;
+    shot.fetchPriority='high';shot.src=item.preview;
+    shot.onerror=()=>{if(shot.getAttribute('src')===item.preview)shot.src=item.thumb};
     original.append(shot);
-    const zoom=new Image();
-    zoom.onload=()=>{if(revision===pass)shot.src=item.src};
-    zoom.onerror=()=>{if(revision===pass)frame.append(make('span','wg-unavailable','原图未载入，轻点重试'))};
+    const zoom=loadingFull=new Image();
+    zoom.fetchPriority='high';
+    zoom.onload=()=>{if(revision===pass){loadingFull=null;shot.src=item.src}};
+    zoom.onerror=()=>{if(revision===pass){
+      loadingFull=null;frame.append(make('span','wg-unavailable','原图未载入，轻点重试'));
+    }};
     zoom.src=item.src;
     frame.append(original);
     for(const dir of [-1,1]){
@@ -189,7 +216,8 @@
         preview.setAttribute('aria-label',photo.caption);
         preview.onclick=()=>show(i);
         const img=make('img');
-        img.alt='';img.src=photo.thumb;img.draggable=false;
+        img.alt='';img.fetchPriority='low';img.src=photo.preview;img.draggable=false;
+        img.onerror=()=>{if(img.getAttribute('src')===photo.preview)img.src=photo.thumb};
         preview.append(img);strip.append(preview);
       }
     }
@@ -205,7 +233,11 @@
       const displayed=await bridge.openGuide(p.id,item.n);
       if(revision!==pass)return;
       if(!displayed||bridge.getActiveSpot()?.id!==p.id)throw Error('Unavailable spot');
-      if(returnTo?.open)returnTo.close();
+      if(returnTo?.open){
+        // Rows can be reused on the next search. Restore their lazy sources
+        // after closing the underlying dialog so no detached row stays blank.
+        returnTo.close();resumeDirectory();
+      }
       sheet.close();
     }catch{
       book.focus(null);
@@ -242,6 +274,7 @@
     grid=make('div','wg-grid');
     detail=make('section','wg-detail');detail.tabIndex=-1;detail.hidden=true;
     if('IntersectionObserver' in window)observer=new IntersectionObserver(entries=>{
+      if(grid.hidden||!sheet.open)return;
       for(const {target,isIntersecting} of entries)if(isIntersecting&&target.isConnected){
         observer.unobserve(target);target.src=target.dataset.path;
       }
@@ -258,16 +291,34 @@
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)back();
     });
     sheet.addEventListener('close',()=>{
-      revision++;observer?.disconnect();grid.replaceChildren();detail.replaceChildren();
-      if(returnTo?.open&&fromMenu?.isConnected)fromMenu.focus({preventScroll:true});
+      revision++;observer?.disconnect();stopPhotos(grid);grid.replaceChildren();stopDetail();
+      if(returnTo?.open&&fromMenu?.isConnected){
+        resumeDirectory();fromMenu.focus({preventScroll:true});
+      }
       returnTo=fromMenu=null;
     });
     document.body.append(sheet);
+  }
+  // The map search dialog remains underneath the gallery. Stop just the
+  // unfinished row images while it is covered and restore them on return.
+  function resumeDirectory(){
+    for(const img of returnTo?.querySelectorAll('img.checkin-list-cover[data-wg-paused]')||[]){
+      if(!img.hasAttribute('src'))img.src=img.dataset.thumb||img.dataset.wgPaused;
+      delete img.dataset.wgPaused;
+    }
   }
   function open(trigger,query=''){
     if(!sheet)build();
     if(sheet.open)return;
     lastCard=null;fromMenu=trigger;returnTo=trigger?.closest('dialog');
+    if(returnTo?.id==='checkin-directory'){
+      for(const img of returnTo.querySelectorAll('img.checkin-list-cover[src]')){
+        if(!img.complete){
+          img.dataset.wgPaused=img.getAttribute('src');
+          img.removeAttribute('src');
+        }
+      }
+    }
     field.value=query;searchBtn.setAttribute('aria-expanded',String(!!query));
     unzoom();sheet.showModal();heading.focus({preventScroll:true});choose('all');
   }
@@ -284,7 +335,8 @@
         if(!match)continue;
         const row=make('li','wg-found'),b=make('button'),image=make('img','checkin-list-cover');
         b.dataset.wgMatch=String(match.n);
-        image.alt='';image.src=match.thumb;image.width=62;image.height=46;
+        image.alt='';image.loading='lazy';image.fetchPriority='low';
+        image.src=match.preview;image.width=62;image.height=46;
         const caption=g.mode==='external'?'周边延伸 · 查看实拍':'位置待核 · 查看实拍';
         b.append(image,make('strong','',g.title),make('small','',caption),make('span'));
         b.onclick=()=>{
@@ -345,6 +397,13 @@
     // Public links keep the photo identity even when the reading order changes.
     const direct=/^photo-(\d{1,3})$/.exec(param||'');
     if(param==='1'||direct){
+      // Warm only the requested view during the remaining 3D draw. Ordinary
+      // map visits do not download any guide photographs.
+      const lead=direct?pages.find(x=>x.item.n===Number(direct[1])):pages[0];
+      if(lead){
+        const pre=make('link');pre.as='image';pre.rel='preload';pre.href=lead.item.preview;
+        pre.fetchPriority='low';document.head.append(pre);
+      }
       const loader=get('loader');
       const ready=()=>{
         if(!window.__wlContrastBridge||!window.__ready||(loader&&!loader.hidden))return;

@@ -39,7 +39,7 @@
       imageType:'B',seasons,seasonText,seasonTag:labels[season]?season:'',
       contextTag:weather||seasonText||'景点实拍',inferred:!!inferred,why:row.why,
       alternate:row.alternate,weather:weather||'',moodTag:weather==='雪景'?'snow':'',
-      thumb:prefix+'-t.webp'+version,src:prefix+'.webp'+version,position:'center',width,height};
+      preview:prefix+'-p.webp',thumb:prefix+'-t.webp'+version,src:prefix+'.webp'+version,position:'center',width,height};
   }
   for(const p of places){
     p.items=p.photos.map(i=>photo(byNumber.get(i),p));
@@ -135,7 +135,9 @@
       items.find(x=>x.index.includes(q))))||items[0];
     if(q)preferredByQuery.set(id,pick.n);
     else preferredByQuery.delete(id);
-    return pick;
+    // Directory rows occupy 62 × 46 CSS pixels. Keep the higher quality
+    // thumbnail for map cards and expose only the compact preview here.
+    return {n:pick.n,thumb:pick.preview,position:pick.position};
   }
   window.wlPhotoGuide={places,labels,normalize,mapURL,attach,gallery,names,cover,
     pick(id){const n=preferredByQuery.get(id);focus=n?{id,n}:null},

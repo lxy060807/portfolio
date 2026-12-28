@@ -27,9 +27,10 @@ module.exports=function validate({posts,places,photos},base){
     assert(!photo.season||['spring','summer','autumn','winter','plum'].includes(photo.season));
     assert(!('timeSlot' in photo||'capturedAt' in photo||'year' in photo),'Do not infer dates or times');
     if(photo.alternate)assert(photos.some(p=>p.n===photo.alternate));
-    for(const size of ['','-t']){
+    for(const size of ['','-t','-p']){
       const file='photos/guide-v1/'+String(photo.n).padStart(2,'0')+size+'.webp';
-      assert(fs.statSync(file).size>1000,file);
+      assert(fs.statSync(file).size>300,file);
+      if(size==='-p')assert(fs.statSync(file).size<=fs.statSync(file.replace('-p.webp','-t.webp')).size,file);
     }
   }
   for(const g of places){
