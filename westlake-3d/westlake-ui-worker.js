@@ -1,8 +1,8 @@
 // Only keep same-origin public map assets. Never cache location queries,
 // submitted places, search results, third-party requests, or partial files.
 const scope=new URL(self.registration.scope);
-const prefix='westlake-ui-';
-const cacheName=prefix+'map-19';
+// The mobile HTML build reads this name for its verified map archive too.
+const cacheName='westlake-ui-map-19';
 const entry='app-mobile-v3.js?v=17';
 const layout='checkin-layout-v1.css?v=17';
 const recovery=[entry,layout,'mobile/scenery-v3.bin','mobile/westlake-boot-map-mobile.webp'];

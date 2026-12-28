@@ -205,7 +205,12 @@ async function embed(html,source,height,library,preflight) {
   const points=mask('nearby-v3.bin');
   const digest=crypto.createHash('sha256').update(points).digest('base64');
   const pointsPin=digest==='rAX1VFjGVm0D5TraqtBBIQTuDrakMePcyD6TNTACA9U='?'2765d20a29cb9046d3792015182febccac514581':'';
+  // Activation removes older caches. The archive must land in the same
+  // cache as the offline HTML, even when a previous worker is still active.
+  const cacheName=read('westlake-ui-worker.js').match(/const cacheName='(westlake-ui-map-\d+)'/)?.[1];
+  assert(cacheName,'Missing West Lake cache name');
   const relay=read('mobile/delivery.js')
+    .replace('__WL_CACHE_NAME__',cacheName)
     .replace('__WL_SPLIT_MBPS__',splitMbps)
     .replace('__WL_APP_RTT__',appRttMs).replace('__WL_REVISION__',revision)
     .replace('__WL_CLIENT__',client).replace('__WL_DISTRICTS__',districts)
@@ -215,6 +220,7 @@ async function embed(html,source,height,library,preflight) {
     .replace('/* WL_DELIVERY */',()=>relay)
     .replace('__WL_GROUPS__',JSON.stringify(groups));
   await inlineScript('wl-map-assets',boot);
+  assert(html.includes(cacheName)&&!html.includes('__WL_CACHE_NAME__'),'Offline map cache mismatch');
   stream+=js('window.wlEndTransfer?.();');
   console.log('Embedded',items.map(x=>x.name+' '+x.compressed.length).join(', '),'bytes');
   return slot(html,'<!-- wl-stream -->','<!-- /wl-stream -->','\n'+stream);
