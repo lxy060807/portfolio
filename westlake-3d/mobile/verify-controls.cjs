@@ -199,6 +199,17 @@ async function verify(browser, screen) {
       assert.deepEqual(pins,{label:true,fit:true});
       await open();
       await tap('#westlake-origin-pill',410);
+      // Compact first, with live feedback on range and mode, including
+      // devices where entrance animation is disabled.
+      await checkTargets(['#wl-scope','#lightscape-search-submit','#lightscape-origin-pick','#lightscape-locate','#lightscape-origin-search-open']);
+      await wait('#lightscape-distance','hidden');
+      await tap('#wl-scope');
+      await wait('#lightscape-distance');
+      await tap('#westlake-modes [data-mode=walk]');
+      assert.match(await select('#wl-scope').textContent(),/步行/);
+      await tap('#westlake-modes [data-mode=auto]');
+      await tap('#wl-scope');
+      await wait('#lightscape-more','hidden');
       await tap('.wl-origin-preview-trigger');
       const menu=select('.wl-origin-preview-menu:visible');
       const rect=await menu.boundingBox();
@@ -208,13 +219,29 @@ async function verify(browser, screen) {
       await open();
     }
     await nearby();
+    await checkTargets(['#wl-choose-view','#lightscape-explore-list','#westlake-feature']);
+    await wait('#westlake-mood-chips','hidden');
+    await tap('#wl-choose-view');
+    await wait('#westlake-quick-chips');
+    await wait('#westlake-mood-chips');
+    await wait('#lightscape-map-range');
+    await tap('#wl-choose-view');
+    await wait('#westlake-quick-chips','hidden');
     await tap('#westlake-feature',950);
+    await wait('#wl-choose-view','hidden');
     await tap('#lightscape-route',570);
     await wait('#lightscape-route-navigate');
+    await wait('#wl-way-name');
+    await wait('#lightscape-route-note','hidden');
+    await wait('#lightscape-continue','hidden');
+    assert.equal(await select('#westlake-route-min').getAttribute('aria-expanded'),'false');
+    await checkTargets(['#lightscape-route-navigate','#westlake-route-min','#lightscape-route']);
+    await tap('#westlake-route-min');
+    assert.equal(await select('#westlake-route-min').getAttribute('aria-expanded'),'true');
+    await wait('#lightscape-route-note');
     if (height>470) await checkTargets(['#lightscape-route-navigate','#lightscape-continue','#westlake-route-min']);
     await tap('#westlake-route-min');
     assert.equal(await select('#westlake-route-min').getAttribute('aria-expanded'),'false');
-    await tap('#westlake-route-min');
     await tap('#lightscape-route-navigate');
     await wait('#lightscape-navigation-dialog[open]');
     await tap('#lightscape-navigation-dialog input[value=bike] + span');
@@ -248,10 +275,19 @@ async function verify(browser, screen) {
     await select('#wl-spot-name').fill('西湖 · 暮色试笺');
     await tap('.wl-theme-btn[data-theme=sunset-amber]');
     await tap('#wl-studio-next');
+    await wait('#wl-studio-vibes','hidden');
+    await tap('#wl-studio-vibes-toggle');
+    await wait('#wl-studio-vibes button');
+    await tap('#wl-studio-vibes-toggle');
     await tap('#wl-studio-times [data-time=sunset]');
     assert.equal(await select('#wl-studio-times [aria-checked=true]').getAttribute('data-time'),'sunset');
     await tap('#wl-studio-next',350);
+    await wait('#wl-studio-crowd','hidden');
+    await tap('#wl-studio-crowd-toggle');
+    await wait('#wl-studio-crowd button');
     assert.equal(await page.locator('#wl-studio-crowd svg.wl-cut').count(),8);
+    await tap('#wl-studio-crowd-toggle');
+    await wait('#wl-studio-crowd','hidden');
     const cover=await select('#wl-postcard-img').evaluate(async image=>{await image.decode();return image.src});
     assert(cover.startsWith('data:image/svg+xml,'));
     // Check the first frame, not just the eventual result. A delayed

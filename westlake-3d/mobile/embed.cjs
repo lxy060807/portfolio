@@ -91,7 +91,7 @@ async function embed(html,source,height,library,preflight) {
   html=slot(html,'<style id="wl-mobile-intro">','</style>',styles('mobile/intro.css').toString());
   assert(html.indexOf('<style id="wl-mobile-lakeside">')>html.indexOf('<template id="wl-view-controls">'));
   const controlsStyle=Buffer.concat([
-    'interface','scene-panel','controls','sheets','studio'
+    'interface','scene-panel','controls','sheets','studio','journey'
   ].map(name=>styles('mobile/'+name+'.css')));
   html=slot(html,'<style id="wl-mobile-lakeside">','</style>',controlsStyle.toString());
   // Bundle the small illustration into the controls. Both repair and
@@ -119,7 +119,7 @@ async function embed(html,source,height,library,preflight) {
   assert(Object.values(drawings).every(svg=>svg.startsWith('<svg ')&&!/<(?:script|image|foreignObject)\b|\bhref=|\bon\w+=/i.test(svg)));
   const controlArt=read('mobile/control-art.js').replace('/* WL_SYMBOLS */',()=>JSON.stringify(drawings));
   await inlineScript('wl-mobile-lakeside-actions',[read('mobile/interface.js'),controlArt,
-    dial.replace(marker,()=>painting)].join('\n'));
+    dial.replace(marker,()=>painting),read('mobile/journey.js')].join('\n'));
   const theme=styles('checkin-layout-v1.css');
   // Transpose the three Int16 columns for compression. Buildings keep
   // their exact positions, dimensions, and order. The fallback is untouched.
@@ -209,8 +209,8 @@ async function embed(html,source,height,library,preflight) {
   // Keep the two requests available when a 1 Mbps link is rounded down.
   // Lower estimates and explicit data saver still get the single stream.
   const splitMbps='0.85';
-  const pinned='wl-map-54f6a345cca40603.bin|wl-land-53d01b06265a8258.bin|wl-view-1866eca9360b554d.bin|wl-core-f7db45f441b00c30.bin|wl-district-79e02ef6837c8abd.bin';
-  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'7a37f8ae1265e3c97296c4b84af7df80b009384d':'';
+  const pinned='wl-map-54f6a345cca40603.bin|wl-land-53d01b06265a8258.bin|wl-view-7123c320d26bd740.bin|wl-core-f7db45f441b00c30.bin|wl-district-79e02ef6837c8abd.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'081e8673dd4636d7ea5e5810c84848fd634d0b71':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';
