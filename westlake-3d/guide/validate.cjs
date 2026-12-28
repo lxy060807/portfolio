@@ -1,11 +1,28 @@
 // Run as part of mobile/compile.cjs. A typo must not strand a photo or add a false map pin.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 module.exports=function validate({posts,places,photos},base){
-  const seen=new Set(), linked=new Set(), ids=new Set(base.features.map(f=>f.id));
+  const sources=new Set(['www.douyin.com','www.news.cn','hznews.hangzhou.com.cn',
+    'jrsh.hangzhou.com.cn','www.chinanews.com.cn','zjnews.zjol.com.cn','www.sohu.com',
+    'zj.cnr.cn','m.thepaper.cn','pic.hangzhou.com.cn','hzdaily.hangzhou.com.cn',
+    'ori.hangzhou.com.cn','www.chinanews.com','www.zj.news.cn']);
+  for(const value of Object.values(posts)){
+    const u=new URL(value);
+    assert(u.protocol==='https:'&&sources.has(u.host)&&!u.username&&!u.password,'Invalid source');
+    assert(!u.searchParams.has('aid')&&!u.pathname.includes('/user/self'),'Personal rather than public URL');
+    if(u.hostname==='www.douyin.com')assert(/^\/(note|video)\/\d+$/.test(u.pathname)||
+      (u.pathname.startsWith('/search/')&&/^\d+$/.test(u.searchParams.get('modal_id'))),'Douyin permalink');
+  }
+  const order=new Set(),seen=new Set(), linked=new Set(), ids=new Set(base.features.map(f=>f.id));
   for(const photo of photos){
-    assert(Number.isInteger(photo.n)&&!seen.has(photo.n),'Photo identity '+photo.n);
+    assert(Number.isInteger(photo.n)&&photo.n>0&&photo.n<=photos.length&&!seen.has(photo.n),'Photo identity '+photo.n);
     seen.add(photo.n);
-    assert(!photo.post||/^https:\/\/www\.douyin\.com\/note\/\d+$/.test(posts[photo.post]),'Invalid post');
+    assert(Number.isInteger(photo.order)&&photo.order>0&&photo.order<=photos.length&&!order.has(photo.order),'Photo order '+photo.n);
+    order.add(photo.order);
+    assert(!photo.post||Object.hasOwn(posts,photo.post),'Unknown source');
+    if(photo.publisher)assert(photo.post&&(photo.author||photo.byline),'Missing attribution '+photo.n);
+    if(photo.reference)assert(new URL(photo.reference).protocol==='https:');
+    if(photo.access)assert(photo.accessLabel&&!photo.tip,'Location note needs its own control');
+    if(photo.tip)assert(!/\d[:：]\d|\d点/.test(photo.tip),'Clock time in tip');
     assert(photo.width>0&&photo.height>0&&photo.name&&photo.why);
     assert(!photo.season||['spring','summer','autumn','winter','plum'].includes(photo.season));
     assert(!('timeSlot' in photo||'capturedAt' in photo||'year' in photo),'Do not infer dates or times');
@@ -17,6 +34,7 @@ module.exports=function validate({posts,places,photos},base){
   }
   for(const g of places){
     assert(g.photos.length>0&&g.title&&g.note);
+    if(g.link)assert(new URL(g.link).protocol==='https:');
     for(const i of g.photos){
       assert(seen.has(i)&&!linked.has(i),'Photo linkage '+i);
       linked.add(i);
@@ -46,9 +64,14 @@ module.exports=function validate({posts,places,photos},base){
   for(const group of book.places){
     for(const photo of group.items){
       assert(!photo.timeSlot&&!photo.capturedAt&&photo.location,'Unexpected photo metadata');
+      assert(['spring','summer','autumn','winter','unknown'].includes(photo.bucket));
       if(photo.inferred)assert(photo.seasonText.includes('推测'),'Inference must be labelled');
       if(!group.id)continue;
       assert(group.photos.includes(book.cover(group.id,group.title).n),'Wrong directory cover '+group.title);
+      for(const q of photo.keywords){
+        assert.equal(book.cover(group.id,q).n,photo.n,'Misplaced viewpoint '+q);
+        assert.equal(group.items.filter(x=>x.index.includes(book.normalize(q))).length,1,'Ambiguous detail '+q);
+      }
       book.focus(group.id,photo.n);
       const gallery=book.gallery(group.id,[previous],{wantSeason:'winter',wantMood:'snow'});
       assert.equal(gallery[0].n,photo.n,'Map and selected photo are out of sync');

@@ -66,7 +66,7 @@
 #wl-atlas #wl-field-guide .wg-exit{background:var(--wg-pale)}
 #wl-atlas #wl-field-guide .wg-seasons{
  flex:none;margin:0 var(--wg-gap) 14px;border-bottom:1px solid var(--wg-rule);
- display:grid;grid-template-columns:repeat(5,1fr);
+ display:grid;grid-template-columns:repeat(6,1fr);
 }
 #wl-atlas #wl-field-guide .wg-seasons button{
  position:relative;height:46px;color:var(--wg-muted);font:500 16px/1 var(--wg-serif);letter-spacing:.08em;
@@ -98,9 +98,15 @@
 #wl-atlas #wl-field-guide .wg-paper img{
  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
 }
-#wl-atlas #wl-field-guide .wg-count{
- position:absolute;right:6px;bottom:6px;background:#102b28b5;color:white;border-radius:4px;
- font:500 11px/18px system-ui,sans-serif;letter-spacing:.025em;padding:1px 6px;
+#wl-atlas #wl-field-guide .wg-chapter{
+ position:absolute;top:13px;right:14px;z-index:1;
+ display:grid;place-items:center;min-width:28px;height:30px;padding:0 4px 2px;
+ color:#fff7dc;background:#a9482be8;border:1px solid #ffe6c28c;border-radius:5px 3px 5px 3px;
+ font:600 16px/1 var(--wg-serif);box-shadow:0 1px 5px #35180018;
+}
+#wl-atlas #wl-field-guide .wg-place{
+ display:block;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ font:400 12px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--wg-muted)
 }
 #wl-atlas #wl-field-guide .wg-print-name{
  display:block;color:var(--wg-ink);padding-top:7px;font:600 16px/1.44 var(--wg-serif);
@@ -119,7 +125,7 @@
 #wl-atlas #wl-field-guide .wg-main .wg-lead{
  position:absolute;left:22px;bottom:14px;color:#fff7e3;font:500 13px/1.35 system-ui,sans-serif;letter-spacing:.13em
 }
-#wl-atlas #wl-field-guide .wg-main .wg-count{right:14px;bottom:14px;z-index:1}
+#wl-atlas #wl-field-guide .wg-print:not(.wg-main) .wg-print-name{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #wl-atlas #wl-field-guide .wg-empty{grid-column:1/-1;display:grid;place-items:center;gap:14px;padding:18% 8px;text-align:center;color:var(--wg-muted)}
 #wl-atlas #wl-field-guide .wg-clear{height:42px;padding:0 16px;border:1px solid var(--wg-rule);border-radius:14px 4px;color:var(--wg-ink)}
 #wl-atlas #wl-field-guide .wg-detail{
@@ -154,6 +160,20 @@
 #wl-atlas #wl-field-guide .wg-meta{font-size:13px}
 #wl-atlas #wl-field-guide .wg-tag{color:var(--wg-accent);font-weight:600}
 #wl-atlas #wl-field-guide .wg-source{min-height:34px;font-size:13px;color:var(--wg-ink)}
+#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open] button.wg-advice{
+ display:flex;gap:8px;min-height:38px;padding:0 3px!important;
+ font-size:13px;font-weight:600;color:var(--wg-ink)!important;
+ background:transparent!important;box-shadow:none!important;border:none!important;
+}
+#wl-atlas #wl-field-guide .wg-advice::after{
+ content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+ transform:translateY(-2px) rotate(45deg)
+}
+#wl-atlas #wl-field-guide .wg-advice[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#wl-atlas #wl-field-guide .wg-info p.wg-hint{
+ padding:8px 13px 9px;margin:2px 0 4px;background:var(--wg-pale);
+ border-left:2px solid var(--wg-accent);font-size:14px;line-height:1.65;color:var(--wg-ink)
+}
 #wl-atlas #wl-field-guide .wg-action{
  display:flex;flex-wrap:wrap;align-items:center;gap:12px;flex:none;
  padding:12px var(--wg-gap) calc(18px + env(safe-area-inset-bottom,0px));
@@ -178,6 +198,12 @@
  #wl-atlas #wl-field-guide .wg-main .wg-lead{left:16px;bottom:11px}
  #wl-atlas #wl-field-guide .wg-print-name{font-size:15px}
  #wl-atlas #wl-field-guide .wg-step{width:38px;}
+}
+@media(max-height:715px) and (max-width:640px){
+ #wl-atlas #wl-field-guide .wg-frame{min-height:150px;flex-basis:158px}
+ #wl-atlas #wl-field-guide .wg-info{padding-top:7px}
+ #wl-atlas #wl-field-guide .wg-caption{row-gap:0}
+ #wl-atlas #wl-field-guide .wg-info .wg-note{margin:5px 0 2px}
 }
 @media(max-width:370px){
  #wl-atlas #wl-field-guide #wg-title{font-size:20px}

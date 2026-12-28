@@ -214,8 +214,8 @@ async function embed(html,source,height,library,preflight) {
   // Keep the two requests available when a 1 Mbps link is rounded down.
   // Lower estimates and explicit data saver still get the single stream.
   const splitMbps='0.85';
-  const pinned='wl-map-df6f99797d9ed502.bin|wl-land-53d01b06265a8258.bin|wl-view-34db1b6fee2f8863.bin|wl-core-f7db45f441b00c30.bin|wl-district-a285580546e916a1.bin';
-  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'657fcd139f93786bc7f024bb3053e84f2db88bc1':'';
+  const pinned='wl-map-df6f99797d9ed502.bin|wl-land-53d01b06265a8258.bin|wl-view-9b9720c6cc247ee1.bin|wl-core-f7db45f441b00c30.bin|wl-district-a285580546e916a1.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'3de39fd655ad5e2d11f2642f476004dbbee61613':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';

@@ -18,26 +18,37 @@
     const {n,season,inferred,name,weather,width,height}=row;
     const location=row.place||place.title;
     const seasons=season==='plum'?['winter','spring']:season?[season]:[];
-    const seasonText=season==='plum'?(n===22?'红梅花期':'梅花期'):labels[season]?labels[season]+'季'+(inferred?'（推测）':''):'';
+    // Follow the guide's chapter order. The plum blossom pages are in winter
+    // and still qualify for spring recommendations on the live map.
+    const bucket=season==='plum'?'winter':season||'unknown';
+    const phase=row.phase||(labels[season]?labels[season]+'季':'');
+    const seasonText=phase?phase+(inferred?'（推测）':''):'';
     const caption=[location,name,seasonText].filter(Boolean).join(' · ');
     const prefix='./photos/guide-v1/'+String(n).padStart(2,'0');
-    const author=row.author?'@'+row.author:'未署名';
+    const author=row.author?(row.publisher?row.author:'@'+row.author):'未署名';
     const source=posts[row.post]||'';
-    return {n,guide:true,key:'wl-guide-'+n,alt:location+'，'+name,caption,location,name,
-      note:place.note,author,source,license:source?'抖音原帖':'抖音收藏',licenseUrl:source,
+    const license=row.publisher||(source?'抖音原帖':'抖音收藏');
+    const credit=row.publisher?[row.publisher,row.author||row.byline].filter(Boolean).join(' · '):
+      author==='未署名'?license:author;
+    // Two previously published photographs were turned upright in the new document.
+    const version=row.rotated&&n<=43?'?v=2':'';
+    return {n,order:row.order,bucket,guide:true,key:'wl-guide-'+n,alt:location+'，'+name,caption,location,name,
+      note:row.note||place.note,area:row.area||place.mode==='area',author,source,license,licenseUrl:source,
+      credit,reference:row.reference||place.link,refLabel:row.refLabel||place.linkLabel||(row.reference?'位置参考':'门店位置'),
+      tip:row.tip,access:row.access,accessLabel:row.accessLabel,keywords:row.keywords||[],
       imageType:'B',seasons,seasonText,seasonTag:labels[season]?season:'',
       contextTag:weather||seasonText||'景点实拍',inferred:!!inferred,why:row.why,
       alternate:row.alternate,weather:weather||'',moodTag:weather==='雪景'?'snow':'',
-      thumb:prefix+'-t.webp',src:prefix+'.webp',position:'center',width,height};
+      thumb:prefix+'-t.webp'+version,src:prefix+'.webp'+version,position:'center',width,height};
   }
   for(const p of places){
     p.items=p.photos.map(i=>photo(byNumber.get(i),p));
     const common=[p.title,...p.aliases||[]];
-    p.words=[...common,...p.items.flatMap(x=>{
-      const words=[x.name,x.location,x.weather,x.author,...x.seasons.map(key=>labels[key]+'季')].filter(Boolean);
+    p.words=[...new Set([...common,...p.items.flatMap(x=>{
+      const words=[x.name,x.location,x.weather,x.author,x.credit,x.seasonText,...x.keywords,...x.seasons.map(key=>labels[key]+'季')].filter(Boolean);
       x.index=normalize([...common,...words].join(' '));
       return words;
-    })];
+    })])];
     p.index=normalize(p.words.join(' '));
     append(byId,p.id,p);
     append(byScene,p.scene,p);
@@ -67,7 +78,7 @@
       a.aliases=[...new Set([...(a.aliases||[]),a.name,'西湖实拍','打卡图鉴',...groups.flatMap(g=>g.words)])];
       // Replace the automatically numbered path label only. Keep all established landmarks.
       if(id==='scenic-way-32078513-1735-12014819-3026156')a.name=p.title;
-      a.guideNames=groups.map(g=>g.title);
+      a.guideNames=[...new Set(groups.flatMap(g=>[g.title,...g.items.map(x=>x.location)]))];
       if(p.point&&p.id.startsWith('guide-')){
         const refs={
           'guide-cui-guang':'御码头翠光亭附近','guide-hangfan':'杭饭码头乘船点',
@@ -76,7 +87,7 @@
           'guide-quyuan':'曲院风荷园区','guide-duanqiao-coffee':'星巴克杭州断桥店',
           'guide-bamboo-steps':'杭州植物园北门','guide-xiaxia':'十五奎巷与晓霞弄交会处'
         };
-        a.guideRef=refs[id]||p.title;
+        a.guideRef=p.landmark||refs[id]||p.title;
       }
     }
     return dataset;
@@ -112,9 +123,16 @@
     const list=byId.get(id);
     if(!list)return;
     const q=normalize(query);
-    const matching=q&&list.find(group=>group.index.includes(q));
+    // Several viewpoints can share one park marker. Prefer a named viewpoint
+    // to a partial match in the first park picture's description.
+    const exact=text=>normalize(text)===q;
+    const matching=q&&(list.find(g=>exact(g.title))||
+      list.find(g=>g.items.some(x=>exact(x.location)||exact(x.name)||x.keywords.some(exact)))||
+      list.find(g=>g.aliases?.some(exact))||list.find(g=>g.index.includes(q)));
     const items=(matching||list[0]).items;
-    const pick=(q&&items.find(x=>normalize([x.name,x.location,x.author,x.seasonText,x.weather].join(' ')).includes(q)))||items[0];
+    const pick=(q&&(items.find(x=>exact(x.location)||exact(x.name)||x.keywords.some(exact))||
+      items.find(x=>normalize([x.name,x.location,x.credit,x.seasonText,x.weather].join(' ')).includes(q))||
+      items.find(x=>x.index.includes(q))))||items[0];
     if(q)preferredByQuery.set(id,pick.n);
     else preferredByQuery.delete(id);
     return pick;
