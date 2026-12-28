@@ -1,0 +1,236 @@
+/* The catalogue and tools keep their existing layout. */
+#wl-atlas body.westlake-v3.atlas-checkin :is(#checkin-directory,#westlake-more-dialog) button.wg-entry{
+ display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;gap:5px;
+ color:var(--lake-ink,#15483e)!important;background:var(--lake-wash,#eaf2ee)!important;
+ border:1px solid var(--lake-rule,#cddad1)!important;box-shadow:none!important;
+ border-radius:14px 5px!important;font:600 13px/1.3 system-ui,sans-serif!important;
+ padding:0 11px!important;height:38px!important;width:auto!important;min-height:38px!important;
+ margin:0 4px!important;white-space:nowrap;cursor:pointer;
+}
+#wl-atlas body :is(#checkin-directory,#westlake-more-dialog) button.wg-entry svg{width:17px!important;height:17px!important;stroke:currentColor;fill:none}
+#wl-atlas body.westlake-v3.atlas-checkin #lightscape-spot-body[data-wg-photo] :is(#lightscape-condition,#lightscape-later,#westlake-spot-description,#lightscape-weather,#lightscape-evidence){display:none!important}
+#wl-atlas body.westlake-v3.atlas-checkin #lightscape-spot-body .wg-location:not([hidden]){
+ display:block;font:500 13px/1.45 system-ui,sans-serif;color:var(--lake-ink,inherit);
+ margin:3px 0;letter-spacing:.02em
+}
+#wl-atlas body #wl-field-guide:not([open]),#wl-atlas body #wl-field-guide [hidden]{display:none!important}
+#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open]{
+ --wg-ink:#133f37;--wg-type:#192f2b;--wg-muted:#546d64;--wg-rule:#12392e25;--wg-pale:#edf1eb;
+ --wg-page:#fcfaf4;--wg-accent:#ae482c;--wg-gap:20px;
+ --wg-serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+ color-scheme:light;box-sizing:border-box;position:fixed!important;inset:0!important;margin:auto!important;
+ width:min(790px,94vw)!important;height:min(886px,91vh)!important;height:min(886px,91dvh)!important;
+ max-width:100%!important;max-height:100%!important;min-width:0!important;
+ display:flex!important;flex-direction:column;gap:0!important;overflow:hidden!important;
+ padding:0!important;background:var(--wg-page)!important;color:var(--wg-type)!important;
+ border:0!important;border-radius:24px!important;
+ box-shadow:0 18px 70px #032b2370!important;transform:none!important;filter:none!important;
+ font:normal 400 15px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ text-align:left!important;touch-action:auto;isolation:isolate;
+}
+#wl-atlas body.westlake-v3.atlas-checkin[data-ui-theme=dark] dialog#wl-field-guide[open]{
+ --wg-ink:#deeee0;--wg-type:#eef4ea;--wg-muted:#b5c9bc;--wg-rule:#bac9b52f;--wg-pale:#213c34;--wg-page:#132925;--wg-accent:#f1ab78;color-scheme:dark;
+}
+#wl-atlas body dialog#wl-field-guide::backdrop{background:#09291f70}
+#wl-atlas body dialog#wl-field-guide[open]::before,#wl-atlas body dialog#wl-field-guide[open]::after{display:none!important}
+#wl-atlas #wl-field-guide *{box-sizing:border-box;min-width:0;letter-spacing:normal}
+#wl-atlas #wl-field-guide :is(button,a){
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ appearance:none;border:0;font:inherit;color:inherit;text-decoration:none;
+ outline-offset:-3px;text-align:center;cursor:pointer;
+ padding:0;margin:0;box-shadow:none;border-radius:0;background:transparent;
+ min-height:0;text-transform:none;white-space:normal;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#wl-atlas #wl-field-guide :is(a,button,input):focus-visible{outline:2px solid var(--wg-accent);outline-offset:-3px}
+#wl-atlas #wl-field-guide button:active:not(:disabled){opacity:.76}
+#wl-atlas #wl-field-guide .wg-head{
+ flex:none;display:flex;align-items:center;gap:2px;height:70px;
+ padding:8px calc(var(--wg-gap) - 6px) 0 var(--wg-gap);
+ background:var(--wl-hills,none) right 104px bottom 2px/122px auto no-repeat;
+}
+#wl-atlas #wl-field-guide :is(h2,h3,p){display:block;background:none;padding:0;margin:0;text-align:left;white-space:normal;line-height:1.4;color:var(--wg-type)}
+#wl-atlas #wl-field-guide #wg-title{
+ flex:none;font:600 23px/1.35 var(--wg-serif);letter-spacing:.055em;color:var(--wg-ink);
+}
+#wl-atlas #wl-field-guide #wg-title::before{
+ display:inline-block;content:"";width:6px;height:6px;background:var(--wg-accent);border-radius:50%;margin:0 9px 5px 0;
+}
+#wl-atlas #wl-field-guide .wg-total{
+ white-space:nowrap;font:500 12px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ color:var(--wg-muted);margin:0 auto 0 10px;
+}
+#wl-atlas #wl-field-guide .wg-tool{
+ flex:none;display:grid;place-items:center;width:42px;height:42px;color:var(--wg-ink);border-radius:50%;
+}
+#wl-atlas #wl-field-guide svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65}
+#wl-atlas #wl-field-guide .wg-exit{background:var(--wg-pale)}
+#wl-atlas #wl-field-guide .wg-seasons{
+ flex:none;margin:0 var(--wg-gap) 14px;border-bottom:1px solid var(--wg-rule);
+ display:grid;grid-template-columns:repeat(5,1fr);
+}
+#wl-atlas #wl-field-guide .wg-seasons button{
+ position:relative;height:46px;color:var(--wg-muted);font:500 16px/1 var(--wg-serif);letter-spacing:.08em;
+}
+#wl-atlas #wl-field-guide .wg-seasons button[aria-pressed=true]{color:var(--wg-ink);font-weight:700}
+#wl-atlas #wl-field-guide .wg-seasons button[aria-pressed=true]::after{
+ content:'';width:26px;height:2px;position:absolute;bottom:-1px;left:calc(50% - 13px);
+ background:var(--wg-accent);border-radius:100%;
+}
+#wl-atlas #wl-field-guide .wg-search{padding:0 var(--wg-gap) 14px;flex:none}
+#wl-atlas #wl-field-guide .wg-search input{
+ display:block;background:var(--wg-pale);color:var(--wg-type);padding:8px 14px;
+ border:1px solid var(--wg-rule);border-radius:9px;width:100%;height:44px;font:400 16px/1.3 system-ui,sans-serif;
+ font-size:16px;user-select:text;-webkit-user-select:text;touch-action:auto
+}
+#wl-atlas #wl-field-guide .wg-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:18px 14px;align-content:start;
+ flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+ padding:0 var(--wg-gap) calc(22px + env(safe-area-inset-bottom,0px));scrollbar-width:thin;touch-action:pan-y;
+}
+#wl-atlas #wl-field-guide .wg-print{
+ display:block!important;align-self:start;height:auto!important;min-height:min-content!important;
+ text-align:left;gap:7px;position:relative;touch-action:pan-y;
+}
+#wl-atlas #wl-field-guide .wg-paper{
+ width:100%;position:relative;aspect-ratio:1.46;display:block;
+ border-radius:5px;overflow:hidden;background:#284641;
+}
+#wl-atlas #wl-field-guide .wg-paper img{
+ display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
+}
+#wl-atlas #wl-field-guide .wg-count{
+ position:absolute;right:6px;bottom:6px;background:#102b28b5;color:white;border-radius:4px;
+ font:500 11px/18px system-ui,sans-serif;letter-spacing:.025em;padding:1px 6px;
+}
+#wl-atlas #wl-field-guide .wg-print-name{
+ display:block;color:var(--wg-ink);padding-top:7px;font:600 16px/1.44 var(--wg-serif);
+ letter-spacing:.028em;overflow-wrap:anywhere;text-wrap:pretty;
+}
+#wl-atlas #wl-field-guide .wg-main{grid-column:1/-1;position:relative;color:white;width:100%;overflow:hidden;border-radius:16px 5px;}
+#wl-atlas #wl-field-guide .wg-main .wg-paper{
+ aspect-ratio:2.72;border-radius:0;
+}
+#wl-atlas #wl-field-guide .wg-main .wg-paper::after{
+ content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,28,29,.88),rgba(6,25,21,.27) 33%,transparent 66%);pointer-events:none;
+}
+#wl-atlas #wl-field-guide .wg-main .wg-print-name{
+ position:absolute;padding:0;color:#fffcf2;left:22px;bottom:38px;right:12px;font-size:26px;letter-spacing:.06em;text-shadow:0 2px 8px #00191152;
+}
+#wl-atlas #wl-field-guide .wg-main .wg-lead{
+ position:absolute;left:22px;bottom:14px;color:#fff7e3;font:500 13px/1.35 system-ui,sans-serif;letter-spacing:.13em
+}
+#wl-atlas #wl-field-guide .wg-main .wg-count{right:14px;bottom:14px;z-index:1}
+#wl-atlas #wl-field-guide .wg-empty{grid-column:1/-1;display:grid;place-items:center;gap:14px;padding:18% 8px;text-align:center;color:var(--wg-muted)}
+#wl-atlas #wl-field-guide .wg-clear{height:42px;padding:0 16px;border:1px solid var(--wg-rule);border-radius:14px 4px;color:var(--wg-ink)}
+#wl-atlas #wl-field-guide .wg-detail{
+ display:flex;flex-direction:column;flex:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;outline:0;
+}
+#wl-atlas #wl-field-guide .wg-frame{
+ position:relative;background:#0b1a1a;isolation:isolate;min-height:180px;flex:1 0 212px;
+ margin:6px var(--wg-gap) 0;border-radius:6px;overflow:hidden;
+}
+#wl-atlas #wl-field-guide .wg-original{
+ position:absolute;inset:0;display:block;height:100%;width:100%;touch-action:pan-y pinch-zoom;
+}
+#wl-atlas #wl-field-guide .wg-original img{
+ display:block;width:100%;height:100%;object-fit:contain;object-position:center;
+}
+#wl-atlas #wl-field-guide .wg-unavailable{
+ position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:12px;color:white;pointer-events:none
+}
+#wl-atlas #wl-field-guide .wg-step{
+ width:42px;height:48px;position:absolute;top:50%;transform:translateY(-50%);
+ background:#0a212152;color:white;border-radius:0 16px 16px 0;left:0;
+}
+#wl-atlas #wl-field-guide .wg-step[data-step="1"]{left:auto;right:0;border-radius:16px 0 0 16px}
+#wl-atlas #wl-field-guide .wg-step:disabled{visibility:hidden}
+#wl-atlas #wl-field-guide .wg-info{padding:13px var(--wg-gap) 0;flex:none;}
+#wl-atlas #wl-field-guide .wg-caption,#wl-atlas #wl-field-guide .wg-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;flex-wrap:wrap;}
+#wl-atlas #wl-field-guide .wg-take{font-size:14px;color:var(--wg-muted);letter-spacing:.035em}
+#wl-atlas #wl-field-guide .wg-by{font-size:13px;color:var(--wg-muted);min-height:32px}
+#wl-atlas #wl-field-guide .wg-by:not([href]){cursor:text;pointer-events:none}
+#wl-atlas #wl-field-guide .wg-info h3{margin-top:4px;font:600 24px/1.36 var(--wg-serif);letter-spacing:.045em;color:var(--wg-ink)}
+#wl-atlas #wl-field-guide .wg-info .wg-note{margin:8px 0 6px;font-size:14px;line-height:1.55;color:var(--wg-muted)}
+#wl-atlas #wl-field-guide .wg-meta{font-size:13px}
+#wl-atlas #wl-field-guide .wg-tag{color:var(--wg-accent);font-weight:600}
+#wl-atlas #wl-field-guide .wg-source{min-height:34px;font-size:13px;color:var(--wg-ink)}
+#wl-atlas #wl-field-guide .wg-action{
+ display:flex;flex-wrap:wrap;align-items:center;gap:12px;flex:none;
+ padding:12px var(--wg-gap) calc(18px + env(safe-area-inset-bottom,0px));
+}
+#wl-atlas #wl-field-guide .wg-locate,#wl-atlas #wl-field-guide .wg-back,#wl-atlas #wl-field-guide .wg-pending{
+ font-weight:600;height:48px;border-radius:16px 5px;letter-spacing:.06em;
+}
+#wl-atlas #wl-field-guide .wg-locate{
+ color:#fffdf0;background:linear-gradient(110deg,#1d604e,#0b483f);flex:1.6;border:1px solid #c6a3533a;
+}
+#wl-atlas #wl-field-guide .wg-pending{flex:1;display:grid;place-items:center;font-size:14px;color:var(--wg-muted)}
+#wl-atlas #wl-field-guide .wg-back{flex:1;box-shadow:inset 0 0 0 1px var(--wg-rule);color:var(--wg-ink)}
+@media(max-width:640px){
+ #wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open]{
+   --wg-gap:16px;inset:auto 0 0!important;width:100%!important;height:91vh!important;
+   height:min(93dvh,calc(100dvh - 14px - env(safe-area-inset-top,0px)))!important;border-radius:24px 24px 0 0!important;
+ }
+ #wl-atlas #wl-field-guide .wg-head{height:62px;background-size:84px auto;}
+ #wl-atlas #wl-field-guide .wg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px}
+ #wl-atlas #wl-field-guide .wg-main .wg-paper{aspect-ratio:1.95}
+ #wl-atlas #wl-field-guide .wg-main .wg-print-name{left:16px;bottom:32px;font-size:22px}
+ #wl-atlas #wl-field-guide .wg-main .wg-lead{left:16px;bottom:11px}
+ #wl-atlas #wl-field-guide .wg-print-name{font-size:15px}
+ #wl-atlas #wl-field-guide .wg-step{width:38px;}
+}
+@media(max-width:370px){
+ #wl-atlas #wl-field-guide #wg-title{font-size:20px}
+ #wl-atlas #wl-field-guide .wg-head{background:none}
+ #wl-atlas #wl-field-guide .wg-total{margin-left:5px;font-size:11px}
+ #wl-atlas #wl-field-guide .wg-print-name{font-size:14px}
+ #wl-atlas #wl-field-guide .wg-info h3{font-size:21px}
+ #wl-atlas body.westlake-v3.atlas-checkin :is(#checkin-directory,#westlake-more-dialog) button.wg-entry{font-size:12px!important;gap:3px;padding:0 7px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #wl-atlas body dialog#wl-field-guide[open]{animation:wl-guide-in .24s ease-out both!important}
+ @keyframes wl-guide-in{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+}
+
+#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open] button:is(.wg-print,.wg-seasons button,.wg-tool:not(.wg-exit)){
+ background:none!important;box-shadow:none!important;border:none!important;color:var(--wg-ink)!important;
+}
+#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open] .wg-step{background:#0a21216b!important;color:#fff!important}
+#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open] .wg-locate{color:#fffdee!important;background:linear-gradient(116deg,#21674f,#09483f)!important}
+#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open] .wg-back{color:var(--wg-ink)!important;background:var(--wg-pale)!important}
+#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open] .wg-exit{color:var(--wg-ink)!important;background:var(--wg-pale)!important}
+#wl-atlas body.westlake-v3.atlas-checkin dialog#wl-field-guide[open] .wg-tool:focus:not(:focus-visible){outline:none!important}
+
+#wl-atlas #wl-field-guide #wg-title:focus{outline:none!important}
+#wl-atlas #wl-field-guide .wg-frame::before{
+ content:"";position:absolute;inset:-18px;background:var(--wg-bg) center/cover no-repeat;
+ filter:blur(16px);opacity:.47;pointer-events:none;
+}
+#wl-atlas #wl-field-guide .wg-strip:not(:empty){
+ display:flex;align-items:center;justify-content:center;gap:6px;padding:12px var(--wg-gap) 0;flex:none;
+}
+#wl-atlas #wl-field-guide .wg-strip button.wg-mini{
+ width:min(17vw,78px);height:48px!important;padding:2px!important;display:block!important;border-radius:5px!important;box-shadow:none!important;
+ border:1.5px solid transparent!important;background:transparent!important;opacity:.72;
+}
+#wl-atlas #wl-field-guide .wg-strip button.wg-mini[aria-current="true"]{
+ border-color:var(--wg-accent)!important;opacity:1;
+}
+#wl-atlas #wl-field-guide .wg-strip img{object-fit:cover;width:100%;height:41px;display:block;border-radius:2px}
+#wl-atlas #checkin-directory #checkin-directory-results .wg-found button{display:grid;align-items:center;width:100%;grid-template-columns:62px 1fr 16px;gap:3px 10px;text-align:left;padding:9px 0}
+#wl-atlas #checkin-directory #checkin-directory-results .wg-found img{grid-column:1;grid-row:1/3;object-fit:cover;border-radius:6px;width:62px;height:46px;position:static;}
+#wl-atlas #checkin-directory #checkin-directory-results .wg-found strong{grid-area:1/2;line-height:1.35}
+#wl-atlas #checkin-directory #checkin-directory-results .wg-found small{grid-area:2/2}
+#wl-atlas #checkin-directory #checkin-directory-results .wg-found span{grid-row:1/3;grid-column:3}
+#wl-atlas body.westlake-v3.atlas-checkin #lightscape-spot-body[data-wg-photo] #lightscape-type{display:none!important}
+@media(max-width:365px){
+ #wl-atlas body.westlake-v3.atlas-checkin #westlake-more-dialog button.wg-entry svg,
+ #wl-atlas body.westlake-v3.atlas-checkin #checkin-directory button.wg-entry svg{display:none!important}
+ #wl-atlas body.westlake-v3.atlas-checkin dialog:is(#checkin-directory,#westlake-more-dialog) :is(.wl-more-head,.checkin-directory-head) h2::after{display:none!important}
+ #wl-atlas body.westlake-v3.atlas-checkin dialog:is(#checkin-directory,#westlake-more-dialog) :is(.wl-more-head,.checkin-directory-head) h2{font-size:17px!important;letter-spacing:0!important}
+}
+
+/* On a short landscape screen the note remains in the expanded photo view. */
+@media (orientation:landscape) and (max-height:470px){
+ #wl-atlas body.westlake-v3.atlas-checkin #lightscape-dock[data-spot-peek] #lightscape-spot-body .wg-location{display:none!important}
+}

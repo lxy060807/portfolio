@@ -196,6 +196,12 @@
   const getBridge = () => window.__wlContrastBridge || null;
 
   function photoBadge(photo) {
+    if (photo.guide) {
+      const season = photo.seasonTag;
+      const meta = SEASON_META[season];
+      return { icon: meta?.icon || '◇', short: meta?.short || (photo.seasons?.length ? '梅' : '景'),
+        label: photo.contextTag, mood: photo.moodTag, season, time: '', tip: photo.caption };
+    }
     const mood = photo.moodTag && photo.moodTag !== 'auto' ? photo.moodTag : '';
     const season = photo.seasonTag || '';
     const time = photo.timeSlot || 'day';
