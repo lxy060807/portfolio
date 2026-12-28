@@ -3,11 +3,11 @@
 const scope=new URL(self.registration.scope);
 const prefix='westlake-ui-';
 const cacheName=prefix+'map-18';
-const entry='app-mobile-v3.js?v=13';
+const entry='app-mobile-v3.js?v=15';
 const layout='checkin-layout-v1.css?v=17';
 const recovery=[entry,layout,'mobile/scenery-v3.bin','mobile/westlake-boot-map-mobile.webp'];
 const optional=['mobile/westlake-boot-mobile.webp','mobile/nearby-v3.bin','mobile/routes-v2.js',
-  'atlas-season-worker-VDGS52CL.js','map-UPEJCTU7.js','westlake-contrast.css?v=7','westlake-contrast.js?v=3'];
+  'atlas-season-worker-VDGS52CL.js','map-UPEJCTU7.js','westlake-contrast.css?v=7','westlake-contrast.js?v=4'];
 const assets=new Set([...recovery,...optional,'westlake-icon-192.png','westlake-icon-512.png',
   'fonts/noto-sans-sc.woff2','fonts/noto-serif-sc.woff2','fonts/inter.woff2']);
 const absolute=key=>new URL(key,scope).href;
@@ -74,7 +74,7 @@ async function seed(data){
   if(!html.includes(entry)||!html.includes(layout)||!html.includes('<!-- /wl-stream -->')||
      !html.trimEnd().endsWith('</html>'))return;
   // One canonical offline copy, no deep links or user coordinates as keys.
-  await cache.put(page,new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+  await cache.put(page,new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','X-Westlake-Entry':entry}}));
 }
 self.addEventListener('message',event=>{
   const data=event.data;
@@ -119,9 +119,13 @@ async function navigate(request){
   try{
     const cached=await offline;
     if(!cached)return await live;
+    // An older visit must be able to update even if the compressed HTML
+    // takes more than 950ms to arrive. Keep its complete offline scene
+    // available if this attempt is interrupted.
+    const deadline=cached.headers.get('X-Westlake-Entry')===entry?950:3200;
     let timer;
     try{
-      return await Promise.race([live,new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),950)})]);
+      return await Promise.race([live,new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),deadline)})]);
     }finally{clearTimeout(timer)}
   }catch(error){
     const backup=await offline;

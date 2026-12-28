@@ -62,6 +62,44 @@ async function verify(browser, screen) {
     await page.waitForFunction(()=>window.__ready && document.getElementById('loader')?.hidden,null,{timeout:45000});
     await pause(520);
   }
+  // Check the actual composite. A WebKit canvas can become transparent
+  // after a resize while every frame counter, label and GL readback is valid.
+  async function checkSurface(step, nearby=false) {
+    if (screen!=='phone') return;
+    const png=await page.screenshot({scale:'css'});
+    const detail=await page.evaluate(async ({src,nearby})=>{
+      const image=new Image();
+      image.src='data:image/png;base64,'+src;
+      await image.decode();
+      const canvas=document.createElement('canvas');
+      const width=canvas.width=image.naturalWidth, height=canvas.height=image.naturalHeight;
+      const context=canvas.getContext('2d');
+      context.drawImage(image,0,0);
+      const {data}=context.getImageData(0,0,width,height);
+      // Labels and buttons survive a lost WebGL surface. Look for real
+      // street/terrain texture across the exposed area, not their edges.
+      const x0=Math.floor(width*.18), x1=Math.floor(width*.82);
+      const y0=Math.floor(height*(nearby ? .27 : .34)),y1=Math.floor(height*(nearby ? .43 : .62));
+      let edges=0,count=0;
+      for(let y=y0;y<y1;y+=2) for(let x=x0;x<x1;x++){
+        const i=4*(y*width+x);
+        if(Math.abs(data[i+4]-data[i])+Math.abs(data[i+5]-data[i+1])+Math.abs(data[i+6]-data[i+2])>10)edges++;
+        count++;
+      }
+      return edges/count;
+    }, {src:png.toString('base64'),nearby});
+    assert(detail>.18,step+' is missing visible map detail ('+detail.toFixed(3)+')');
+  }
+  async function checkRotation() {
+    if(screen!=='phone')return;
+    await checkSurface('initial');
+    await page.setViewportSize({width:height,height:width});
+    await pause(720);
+    await checkSurface('landscape');
+    await page.setViewportSize({width,height});
+    await pause(780);
+    await checkSurface('portrait');
+  }
   async function trails() {
     await tap('#route-open',420);
     await checkTargets(['#trail-choices button','#atlas-close']);
@@ -97,13 +135,20 @@ async function verify(browser, screen) {
     });
     await tap('[data-westlake-nav=explore]',780);
     assert.deepEqual(await page.evaluate(()=>window.tapEvents),['explore'],'touch activated another control under the navigation bar');
-    if (restoring && await select('#lightscape-detail-toggle .lightscape-detail-back').isVisible()) await tap('#lightscape-detail-toggle',590);
+    if (restoring) {
+      const back=page.locator('#lightscape-detail-toggle .lightscape-detail-back:visible');
+      const list=page.locator('#lightscape-dock[data-searched]:not([data-settings-open]) #westlake-feature:visible');
+      await back.or(list).first().waitFor({state:'visible'});
+      if (await back.isVisible()) await tap('#lightscape-detail-toggle',590);
+    }
     await wait('#lightscape-dock[data-searched]:not([data-settings-open]) #westlake-feature');
+    await checkSurface(restoring ? 'restored places' : 'nearby places',true);
   }
   try {
     await page.clock.setFixedTime(new Date(screen==='small'?'2026-07-19T13:47:00Z':'2026-04-08T05:22:00Z'));
     await open();
     await checkTargets(['#westlake-nav [data-westlake-nav]','#westlake-more-open','#westlake-time-pill','#westlake-search-pill','#mobile-layers']);
+    await checkRotation();
     await trails();
     if(screen!=='wide') {
       await tap('#mobile-layers');

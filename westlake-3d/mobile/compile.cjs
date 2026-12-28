@@ -12,6 +12,13 @@ function between(start,end){
   return original.slice(i,j);
 }
 async function build(){
+  // Keep the worker's offline entry, layout and comparison in sync with
+  // what the completed scene asks it to remember.
+  const worker=read('westlake-ui-worker.js'), boot=read('mobile/boot.js');
+  for(const name of ['app-mobile-v3.js','checkin-layout-v1.css','westlake-contrast.js','westlake-contrast.css']){
+    const key=boot.split(name+'?v=')[1]?.match(/^\d+/)?.[0];
+    assert(key&&worker.includes("'"+name+"?v="+key+"'"),'Stale offline key for '+name);
+  }
   let app=original;
   const replace=(from,to)=>{
     assert(app.includes(from),'Missing hook '+from.slice(0,70));
@@ -107,12 +114,37 @@ async function build(){
   // The shell and control sheet can resize the stage several times.
   // Update the camera as usual, but allocate the full framebuffer once,
   // after the device budget and final CSS size are both known.
+  // Redefining the drawing buffer after the first paint can leave WebKit's
+  // composited canvas transparent even though the GPU keeps drawing. Reserve
+  // one rotation-safe surface and only shade the visible, centered viewport.
+  // CSS object-fit:cover crops the same pixels, keeping taps and pins in the
+  // stage coordinate system. The cap also bounds memory on tablets.
   replace('Qt.atlasFrameUniforms=Je;Qt.setPixelRatio(ua());',
-    'var wlBufferReady=false;Qt.atlasFrameUniforms=Je;Qt.setPixelRatio(ua());');
+    `var wlBufferReady=false,wlCrop=null;
+    Qt.atlasFrameUniforms=Je;Qt.setPixelRatio(ua());
+    function fitMap(width,height){
+      if(!wlCrop){Qt.setSize(width,height,false);return}
+      const ratio=Qt.getPixelRatio(),side=Ln.width,k=side/Math.max(width,height);
+      const w=Math.round(width*k),h=Math.round(height*k);
+      const x=Math.floor((side-w)/2),y=Math.floor((side-h)/2);
+      wlCrop={x,y,w,h};
+      Qt.setViewport(x/ratio,y/ratio,w/ratio,h/ratio);
+      Qt.setScissor(x/ratio,y/ratio,w/ratio,h/ratio);
+      Qt.setScissorTest(true);
+    }
+    function saveMap(){
+      if(!wlCrop)return Ln.toDataURL("image/png");
+      const {x,y,w,h}=wlCrop;
+      const shot=document.createElement('canvas');
+      shot.width=w;shot.height=h;
+      shot.getContext('2d').drawImage(Ln,x,Ln.height-y-h,w,h,0,0,w,h);
+      return shot.toDataURL('image/png');
+    }`);
+  replace('e.href=Ln.toDataURL("image/png"),e.click()', 'e.href=saveMap(),e.click()');
   replace('n&&(Qt.setSize(e,t,!1),mt&&!Je&&Ba(ua(),!1))',
-    'n&&wlBufferReady&&Qt.setSize(e,t,!1)');
+    'n&&wlBufferReady&&fitMap(e,t)');
   replace('function Ba(e,t=!0){Math.abs(Qt.getPixelRatio()',
-    'function Ba(e,t=!0){if(!wlBufferReady)return;Math.abs(Qt.getPixelRatio()');
+    'function Ba(e,t=!0){if(!wlBufferReady||wlCrop)return;Math.abs(Qt.getPixelRatio()');
   const causes=(await import('../map-ZM2ANRP6.js')).T;
   const trailIds=new Set([...between('var Dy="https://','function Qf(').matchAll(/Mn\("(\d+)"/g)].map(m=>m[1]));
   const roads=JSON.parse(read('westlake.json')).roads.filter(road=>causes.has(road.id)||trailIds.has(road.id))
@@ -318,7 +350,13 @@ async function build(){
   // The fold handle moves between the nav and open sheets. Its return
   // changes each segment's width without resizing the nav itself.
   replace(',new ResizeObserver(()=>{Ke||Wt({instant:!0})}).observe(L),requestAnimationFrame(()=>Wt({instant:!0}))',
-    `;const segmentSize=new ResizeObserver(()=>{resetThumb=true;measureThumb()});
+    `;const segmentSize=new ResizeObserver(()=>{
+        // A new result can make both chip rows visible mid-layout. Write
+        // the highlight after all resize notifications in this frame.
+        resetThumb=true;
+        if(thumbFrame)cancelAnimationFrame(thumbFrame);
+        thumbFrame=requestAnimationFrame(measureThumb);
+      });
       segmentSize.observe(L);
       if(Z==="nav")for(const button of L.querySelectorAll(Y))segmentSize.observe(button);
       queueThumb(true)`);
@@ -423,7 +461,15 @@ async function build(){
     function sizeMapForEntry(){
       if(!Fp||!Np||hs||ot.clientWidth!==Fp||ot.clientHeight!==Np||window.wlLayoutQueue)zl();
       if(!wlBufferReady&&Fp&&Np){
-        Qt.setDrawingBufferSize(Fp,Np,ua());
+        const uaText=navigator.userAgent;
+        if(/AppleWebKit/.test(uaText)&&!/(Chrome|Chromium|Edg|Android)/.test(uaText)){
+          const ratio=ua();
+          const side=Math.min(Math.floor(1280/ratio),Math.max(Fp,Np,innerWidth,innerHeight));
+          Qt.setDrawingBufferSize(side,side,ratio);
+          Ln.style.objectFit='cover';
+          wlCrop={};
+          fitMap(Fp,Np);
+        }else Qt.setDrawingBufferSize(Fp,Np,ua());
         wlBufferReady=true;
       }
       if(window.wlLayoutQueue){
