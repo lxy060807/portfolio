@@ -1,4 +1,4 @@
-// This list is compiled into the existing page. No photo requests on map startup.
+// This list is compiled into the existing page. Photo pins request only visible previews after map setup.
 // The document identifies places, not geotags, so the pictures carry no coordinates,
 // capture time, upload date or assumed time of day.
 (() => {
@@ -114,7 +114,8 @@
     // here would briefly show an empty card on slower connections.
     if(focus?.id===id&&list[0]?.n===focus.n){
       const photo=list[0];
-      list[0]={...photo,thumb:focus.thumb||photo.preview};
+      list[0]={...photo,thumb:focus.thumb||(focus.tour?photo.thumb:photo.preview)};
+      if(!scenic&&focus.tour)return list;
     }
     if(!scenic && context && focus?.id!==id){
       const live=original.filter(x=>wantMood&&wantMood!=='auto'&&x.moodTag===wantMood);
@@ -157,8 +158,8 @@
     useDisplayedImage(photo,src){
       displayed={n:photo.n,src:[photo.src,photo.thumb].includes(src)?src:photo.preview};
     },
-    focus(id,n){
-      focus=id?{id,n,thumb:displayed?.n===n?displayed?.src:null}:null;
+    focus(id,n,tour=false){
+      focus=id?{id,n,tour,thumb:displayed?.n===n?displayed?.src:null}:null;
       displayed=null;
     },
     forget(id){if(focus?.id!==id)focus=null}

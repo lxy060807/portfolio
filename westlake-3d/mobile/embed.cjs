@@ -92,7 +92,7 @@ async function embed(html,source,height,library,preflight) {
   assert(html.indexOf('<style id="wl-mobile-lakeside">')>html.indexOf('<template id="wl-view-controls">'));
   const controlsStyle=Buffer.concat([
     ...['interface','scene-panel','controls','sheets','studio','journey'].map(name=>styles('mobile/'+name+'.css')),
-    styles('guide/gallery.css')
+    styles('guide/gallery.css'),styles('guide/pins.css')
   ]);
   html=slot(html,'<style id="wl-mobile-lakeside">','</style>',controlsStyle.toString());
   // Bundle the small illustration into the controls. Both repair and
@@ -121,9 +121,22 @@ async function embed(html,source,height,library,preflight) {
   const controlArt=read('mobile/control-art.js').replace('/* WL_SYMBOLS */',()=>JSON.stringify(drawings));
   // Inline only the searchable metadata and the reader. Photographs remain on demand.
   const catalogue=JSON.parse(read('guide/catalog.json'));
-  require('../guide/validate.cjs')(catalogue,JSON.parse(read('checkin-spots-01c535c2b0.json')));
+  
+  const atlas=JSON.parse(read('checkin-spots-01c535c2b0.json'));
+  require('../guide/validate.cjs')(catalogue,structuredClone(atlas));
+  // Reuse the canonical locations without fetching the trip network for map pins.
+  const positions=new Map(atlas.features.map(f=>[f.id,f.geometry.coordinates]));
+  for(const place of catalogue.places)if(place.id&&place.point)positions.set(place.id,place.point);
+  const unique=new Set();
+  for(const place of catalogue.places){
+    if(!place.id||unique.has(place.id))continue;
+    unique.add(place.id);
+    const xy=positions.get(place.id);
+    assert(xy?.length>=2&&xy.slice(0,2).every(Number.isFinite),'Missing photo anchor '+place.title);
+    place.mapAnchor=xy.slice(0,2);
+  }
   const photoLibrary=read('guide/library.js').replace('/* GUIDE_CATALOG */ null',()=>JSON.stringify(catalogue));
-  await inlineScript('wl-mobile-lakeside-actions',[photoLibrary,read('guide/gallery.js'),read('mobile/interface.js'),controlArt,
+  await inlineScript('wl-mobile-lakeside-actions',[photoLibrary,read('guide/gallery.js'),read('guide/pins.js'),read('mobile/interface.js'),controlArt,
     dial.replace(marker,()=>painting),read('mobile/journey.js')].join('\n'));
   const theme=styles('checkin-layout-v1.css');
   // Transpose the three Int16 columns for compression. Buildings keep
@@ -214,8 +227,8 @@ async function embed(html,source,height,library,preflight) {
   // Keep the two requests available when a 1 Mbps link is rounded down.
   // Lower estimates and explicit data saver still get the single stream.
   const splitMbps='0.85';
-  const pinned='wl-map-df6f99797d9ed502.bin|wl-land-53d01b06265a8258.bin|wl-view-1e37dfa75b6a4dd6.bin|wl-core-f7db45f441b00c30.bin|wl-district-a285580546e916a1.bin';
-  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'c90234a55d42c48d16d30b306987e954ce9750c0':'';
+  const pinned='wl-map-db59743e3a2df4b9.bin|wl-land-53d01b06265a8258.bin|wl-view-10c8af1f2b2d327a.bin|wl-core-f7db45f441b00c30.bin|wl-district-558fba8f53a6291e.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'83e6c8657c59d277953d9e64d49871710f1292cf':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';

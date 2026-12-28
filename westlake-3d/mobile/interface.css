@@ -304,6 +304,11 @@
     background: none !important; gap: 4px !important; padding: 0 !important;
     box-shadow: none !important; border: 0 !important;
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    pointer-events: none !important;
+  }
+  #wl-atlas body.westlake-v3:not([data-wl-map-only]) #stage .wl-map-switches .segmented,
+  #wl-atlas body.westlake-v3:not([data-wl-map-only]) #stage #westlake-season-dock {
+    pointer-events: auto;
   }
   #wl-atlas body.westlake-v3 #stage .wl-map-switches .segmented,
   #wl-atlas body.westlake-v3 #stage #westlake-season-dock {

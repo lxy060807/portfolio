@@ -21,7 +21,7 @@
   const link=(a,to)=>{if(to){a.href=to;a.target='_blank';a.rel='noopener noreferrer'}else a.removeAttribute('href')};
   const matches=(p,q)=>q.split(/\s+/).every(part=>p.index.includes(book.normalize(part)));
   let sheet,grid,detail,filter='all',field,searchRow,searchBtn,returnTo,sequence=[],current=-1,lastCard,fromMenu,heading,trail,seasonNav;
-  let observer,loadingFull,revision=0;
+  let observer,loadingFull,revision=0,fromPin=false;
   // Detached images keep downloading in some WebViews. Release pending
   // requests when a season is replaced or the user moves to another photo.
   function stopPhotos(container){
@@ -111,7 +111,7 @@
     }
     lastCard?.focus({preventScroll:true});
   }
-  const back=()=>current>=0?unzoom():sheet.close();
+  const back=()=>current>=0&&!fromPin?unzoom():sheet.close();
   function show(index){
     if(index<0||index>=sequence.length)return;
     if(current<0){observer?.disconnect();stopPhotos(grid)}
@@ -120,7 +120,7 @@
     const {item,p}=sequence[index];
     sheet.setAttribute('data-reading','');
     detail.hidden=false;grid.hidden=seasonNav.hidden=searchRow.hidden=searchBtn.hidden=true;
-    heading.textContent='实拍图鉴';
+    heading.textContent=fromPin?'此处实拍':'实拍图鉴';
     trail.textContent=(index+1)+' / '+sequence.length;
     const frame=make('div','wg-frame');
     frame.style.setProperty('--wg-bg','url("'+item.preview+'")');
@@ -193,8 +193,16 @@
       meta.append(toggle);info.append(meta,hint);
     }else if(meta.childElementCount)info.append(meta);
     const action=make('div','wg-action');
-    const up=make('button','wg-back','返回图鉴');
-    up.onclick=unzoom;
+    const up=make('button','wg-back',fromPin?'全部实拍':'返回图鉴');
+    up.onclick=()=>{
+      if(fromPin){
+        const active=sequence[current].item;
+        fromPin=false;field.value='';searchBtn.setAttribute('aria-expanded','false');
+        choose('all');
+        current=sequence.findIndex(x=>x.item===active);
+      }
+      unzoom();
+    };
     action.append(up);
     if(p.id){
       const locate=make('button','wg-locate');
@@ -282,7 +290,7 @@
       }
     },{root:grid,rootMargin:'72px 0px'});
     sheet.append(head,seasonNav,searchRow,grid,detail);
-    sheet.addEventListener('cancel',e=>{if(current>=0){e.preventDefault();unzoom()}});
+    sheet.addEventListener('cancel',e=>{if(current>=0&&!fromPin){e.preventDefault();unzoom()}});
     sheet.addEventListener('keydown',e=>{
       if(current<0||!['ArrowLeft','ArrowRight'].includes(e.key))return;
       e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1));
@@ -297,7 +305,7 @@
       if(returnTo?.open&&fromMenu?.isConnected){
         resumeDirectory();fromMenu.focus({preventScroll:true});
       }
-      returnTo=fromMenu=null;
+      returnTo=fromMenu=null;current=-1;fromPin=false;
     });
     document.body.append(sheet);
   }
@@ -309,6 +317,16 @@
       delete img.dataset.wgPaused;
     }
   }
+  // Open just the photographs at this point. The full reader remains one tap away.
+  book.openPin=(trigger,id,n)=>{
+    if(!sheet)build();
+    if(sheet.open||!id)return;
+    const local=pages.filter(x=>x.p.id===id);
+    const index=local.findIndex(x=>x.item.n===n);
+    if(index<0)return;
+    lastCard=null;returnTo=null;fromMenu=trigger;fromPin=true;
+    sequence=local;sheet.showModal();show(index);
+  };
   function open(trigger,query=''){
     if(!sheet)build();
     if(sheet.open)return;
@@ -399,8 +417,7 @@
     // Public links keep the photo identity even when the reading order changes.
     const direct=/^photo-(\d{1,3})$/.exec(param||'');
     if(param==='1'||direct){
-      // Warm only the requested view during the remaining 3D draw. Ordinary
-      // map visits do not download any guide photographs.
+      // Warm only the requested photograph before the first map frame.
       const lead=direct?pages.find(x=>x.item.n===Number(direct[1])):pages[0];
       if(lead){
         const pre=make('link');pre.as='image';pre.rel='preload';pre.href=lead.item.preview;

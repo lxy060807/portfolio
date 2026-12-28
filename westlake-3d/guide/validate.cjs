@@ -90,6 +90,9 @@ module.exports=function validate({posts,places,photos},base){
       assert.equal(gallery[0].n,photo.n,'Map and selected photo are out of sync');
       assert.equal(gallery[0].thumb,photo.src,'Map should reuse the open photograph');
       assert(gallery.includes(previous),'Original gallery lost');
+      book.focus(group.id,photo.n,true);
+      const tour=book.gallery(group.id,[previous],{wantSeason:'winter',wantMood:'snow'});
+      assert(tour[0].n===photo.n&&tour.every(x=>x.guide),'Photo tour mixed in unrelated images');
       book.focus(group.id,photo.n);
       assert.equal(book.gallery(group.id,[],null)[0].thumb,photo.preview,'Stale full-size request');
       book.focus(null);
