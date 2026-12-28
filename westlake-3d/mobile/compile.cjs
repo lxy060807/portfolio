@@ -423,6 +423,40 @@ async function build(){
   replace('let s=yt.clamp((e-Jt.start)/Jt.duration,0,1);',
     'if(Jt.lastFrame==null)Jt.start=e;else Jt.start+=Math.max(0,e-Math.max(Jt.lastFrame,Jt.start)-70);'+
     'Jt.lastFrame=e;let s=yt.clamp((e-Jt.start)/Jt.duration,0,1);');
+  // Enter 湖畔 with the actual camera interpolation. Opening the wide lens
+  // on the first landscape frame used to reveal the rectangular DEM edges.
+  // S1 still respects the portrait aspect ratio and the current viewport.
+  replace('n=ot.dataset.view==="sky"?76:39','n=ot.dataset.view==="sky"?(wlFlight?.lens??76):39');
+  replace('function B1(){Ra(0),hr("sky"),Hn(new Oe(1.13,.123,-.38),new Oe(-1.25,.545,-.21))}',`
+    var wlFlight;
+    function wlLakesideFrame(progress) {
+      const haze=wlFlight.haze;
+      if(progress>=1 || wlFlight!==Jt || ot.dataset.view!=="sky"){
+        wlFlight=null;
+        haze.removeAttribute("data-wl-glide");
+        haze.style.removeProperty("--wl-veil");
+        S1();
+        return;
+      }
+      const lens=yt.smoothstep(progress,.24,.93);
+      wlFlight.lens=39+37*lens;
+      S1();
+      if(progress>.61) haze.style.setProperty("--wl-veil",1-yt.smoothstep(progress,.61,.98));
+    }
+    function B1(){
+      const approach=ot.dataset.view!=="sky"&&!Cu.matches;
+      Ra(0); hr("sky");
+      Hn(new Oe(1.13,.123,-.38),new Oe(-1.25,.545,-.21));
+      const haze=document.getElementById("wl-ink-hills");
+      if(approach && Jt && haze){
+        wlFlight=Jt;
+        wlFlight.haze=haze;
+        haze.setAttribute("data-wl-glide","");
+        wlLakesideFrame(0);
+      }
+    }`);
+  replace('if(Jt.focus){let l=Jt.split;', 'if(wlFlight)wlLakesideFrame(s);if(Jt.focus){let l=Jt.split;');
+  replace('function Fu(e){if(Ce.update()', 'function Fu(e){if(wlFlight&&wlFlight!==Jt)wlLakesideFrame(1);if(Ce.update()');
   // Rasterize text at whole CSS pixels. The shared position cache takes
   // half-pixel units. Keep the same projection and touch hit testing.
   replace('let pt=Math.round(Se*2),fe=Math.round((we&&ft?Ee:W?Ee+10:me)*2);',

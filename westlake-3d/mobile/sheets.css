@@ -48,6 +48,16 @@
   }
   #wl-atlas body.westlake-v3.atlas-checkin #stage #mobile-draft #mobile-draft-plan {background:var(--lake-nav-bg) !important;color:#fffdf1 !important;border-radius:10px !important}
   #wl-atlas body.westlake-v3.atlas-checkin #stage[data-view="sky"] #wl-ink-hills,#wl-atlas body.westlake-v3.atlas-checkin #stage[data-view="top"] #wl-ink-hills {display:none !important}
+  /* The lake camera owns the fade. Keep the ink skyline until the
+     rendered sky meets the terrain, independent of frame rate. */
+  #wl-atlas body.westlake-v3.atlas-checkin #stage[data-view="sky"] #wl-ink-hills[data-wl-glide] {
+    display:block !important; opacity:var(--wl-veil,1) !important; transition:none !important;
+    height:46%;
+    background:linear-gradient(var(--lake-mist) 27%,transparent);
+    background:linear-gradient(var(--lake-mist) 18%,color-mix(in srgb,var(--lake-mist) 95%,transparent) 41%,transparent 89%);
+  }
+  #wl-atlas body.westlake-v3.atlas-checkin #stage[data-view="sky"] #wl-ink-hills[data-wl-glide]::before,
+  #wl-atlas body.westlake-v3.atlas-checkin #stage[data-view="sky"] #wl-ink-hills[data-wl-glide] svg>g[fill=currentColor] {opacity:0 !important}
 }
 @media(max-width:959px) and (max-height:590px) {
   #wl-atlas body.westlake-v3.atlas-checkin #stage[data-wl-sheet] .tools:not([hidden]) .zoom {display:flex !important;align-items:center;flex-direction:row !important}

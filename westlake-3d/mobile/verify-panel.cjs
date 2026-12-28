@@ -165,6 +165,20 @@ async function verify(page,short) {
   await page.setViewportSize(dims);
   await page.waitForTimeout(570);
   await open();
+  // The painted ridge should recede with the camera, including on a
+  // throttled phone. A narrow viewport must not leave it over the lake.
+  await page.evaluate(()=>{
+    const haze=document.getElementById('wl-ink-hills');
+    const samples=window.wlGlideSamples=[];
+    const tick=()=>{
+      if(haze.hasAttribute('data-wl-glide')){
+        const {opacity,display,pointerEvents}=getComputedStyle(haze);
+        samples.push([Number(opacity),display,pointerEvents]);
+      }
+      if(window.wlGlideSamples)requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
   await tap('#westlake-immersive-lake');
   await page.waitForFunction(()=>document.body.hasAttribute('data-wl-map-only'));
   assert(await panel.isHidden());
@@ -172,6 +186,17 @@ async function verify(page,short) {
   await page.touchscreen.tap(Math.floor(dims.width/2),Math.floor(dims.height*.43));
   await page.waitForFunction(()=>!document.body.hasAttribute('data-wl-map-only'));
   await page.waitForTimeout(400);
+  await page.waitForFunction(()=>!document.getElementById('wl-ink-hills').hasAttribute('data-wl-glide'));
+  const sweep=await page.evaluate(()=>{
+    const result=window.wlGlideSamples;
+    delete window.wlGlideSamples;
+    return result;
+  });
+  if(short)assert.equal(sweep.length,0,'Reduced motion should bypass the glide');
+  else{
+    assert(sweep.some(([value])=>value===1)&&sweep.some(([value])=>value>0&&value<1),'Ridge did not fade');
+    assert(sweep.every(([a,d,p],i)=>d!=='none'&&p==='none'&&(!i||a<=sweep[i-1][0])),'Unexpected overlay or flash');
+  }
   await page.locator(time).waitFor({state:'visible'});
   await open();
   await check('hour','return from lake');
