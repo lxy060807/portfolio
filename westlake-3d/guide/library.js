@@ -92,7 +92,7 @@
     }
     return dataset;
   }
-  let focus=null;
+  let focus=null,displayed=null;
   function gallery(id,original,context,scenic=false){
     const groups=(scenic?byScene.get(id):null)||byId.get(id);
     if(!groups)return original;
@@ -103,6 +103,12 @@
       (wantMood && x.moodTag===wantMood?12:0)+(fit(x)?7:x.seasons.length?0:2)-
       (x.alternate?1:0);
     list.sort((a,b)=>score(b)-score(a));
+    // Hand the decoded photo to the map card. A separate thumbnail request
+    // here would briefly show an empty card on slower connections.
+    if(focus?.id===id&&list[0]?.n===focus.n){
+      const photo=list[0];
+      list[0]={...photo,thumb:focus.thumb||photo.preview};
+    }
     if(!scenic && context && focus?.id!==id){
       const live=original.filter(x=>wantMood&&wantMood!=='auto'&&x.moodTag===wantMood);
       if(live.length&&!list.some(x=>x.moodTag===wantMood))
@@ -141,7 +147,13 @@
   }
   window.wlPhotoGuide={places,labels,normalize,mapURL,attach,gallery,names,cover,
     pick(id){const n=preferredByQuery.get(id);focus=n?{id,n}:null},
-    focus(id,n){focus=id?{id,n}:null},
+    useDisplayedImage(photo,src){
+      displayed={n:photo.n,src:[photo.src,photo.thumb].includes(src)?src:photo.preview};
+    },
+    focus(id,n){
+      focus=id?{id,n,thumb:displayed?.n===n?displayed?.src:null}:null;
+      displayed=null;
+    },
     forget(id){if(focus?.id!==id)focus=null}
   };
 })();

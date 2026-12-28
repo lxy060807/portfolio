@@ -73,10 +73,16 @@ module.exports=function validate({posts,places,photos},base){
         assert.equal(book.cover(group.id,q).n,photo.n,'Misplaced viewpoint '+q);
         assert.equal(group.items.filter(x=>x.index.includes(book.normalize(q))).length,1,'Ambiguous detail '+q);
       }
+      book.useDisplayedImage(photo,photo.src);
       book.focus(group.id,photo.n);
       const gallery=book.gallery(group.id,[previous],{wantSeason:'winter',wantMood:'snow'});
       assert.equal(gallery[0].n,photo.n,'Map and selected photo are out of sync');
+      assert.equal(gallery[0].thumb,photo.src,'Map should reuse the open photograph');
       assert(gallery.includes(previous),'Original gallery lost');
+      book.focus(group.id,photo.n);
+      assert.equal(book.gallery(group.id,[],null)[0].thumb,photo.preview,'Stale full-size request');
+      book.focus(null);
+      assert.equal(book.gallery(group.id,[],null).find(x=>x.n===photo.n).thumb,photo.thumb,'Sticky preview');
     }
   }
 };

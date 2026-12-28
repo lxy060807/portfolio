@@ -230,6 +230,8 @@
     if(!bridge?.openGuide){btn.querySelector('span').textContent='地图准备中，请重试';return}
     btn.disabled=true;btn.querySelector('span').textContent='正在定位…';
     try {
+      const shot=detail.querySelector('.wg-original img');
+      book.useDisplayedImage(item,shot?.complete&&shot.naturalWidth?shot.getAttribute('src'):item.preview);
       const displayed=await bridge.openGuide(p.id,item.n);
       if(revision!==pass)return;
       if(!displayed||bridge.getActiveSpot()?.id!==p.id)throw Error('Unavailable spot');
