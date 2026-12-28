@@ -254,6 +254,17 @@ async function verify(browser, screen) {
         }
         const active=figure.querySelector('.gallery-slide:not([inert]) .gallery-open img');
         window.firstCover=active?.getAttribute('src')===expected;
+        // The card must use its final height during the entrance, including
+        // in landscape. A drag-only style previously hid the cover offscreen.
+        const sheet=document.getElementById('lightscape-dock');
+        const samples=window.coverPositions=[];
+        const first=performance.now();
+        function inspect(){
+          const rect=sheet.getBoundingClientRect();
+          samples.push([rect.top,rect.height,window.innerHeight,sheet.hasAttribute('data-sheet-moving')]);
+          if(performance.now()-first<340)requestAnimationFrame(inspect);
+        }
+        inspect();
       };
       requestAnimationFrame(check);
     },cover);
@@ -262,6 +273,11 @@ async function verify(browser, screen) {
     await wait('#lightscape-photo img:visible');
     await page.waitForFunction(()=>window.firstCover!==null);
     assert.equal(await page.evaluate(()=>window.firstCover),true,'wrong or missing cover on first frame');
+    const rows=await page.evaluate(()=>window.coverPositions);
+    const [endY,endHeight]=rows.at(-1);
+    assert(rows.length>1&&endHeight>0&&rows.every(([y,h,screenH,moving])=>
+      !moving&&y>=-0.5&&y<=screenH&&Math.abs(y-endY)<=11&&Math.abs(h-endHeight)<=1),
+      'sheet moved during save: '+JSON.stringify([rows[0],rows.at(-1)]));
     assert.equal(await select('#lightscape-photo img:visible').getAttribute('src'),cover,'the saved cover changed');
     assert.deepEqual(artwork,[]);
     assert.deepEqual(errors,[]);

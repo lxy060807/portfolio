@@ -271,6 +271,12 @@ async function build(){
   replace('function U1(a){clearTimeout(Ah),','function U1(a){clearTimeout(Ah);if(lt)return;');
   replace('We=he?f.getBoundingClientRect().height:0,Te=W&&An&&!J','We=he&&!u?f.getBoundingClientRect().height:0,Te=W&&An&&!J');
   replace('he&&od(!0,We),he&&W&&U1(a)','We&&od(!0,We),he&&W&&U1(a)');
+  // Only the pointer drag supplies a height while data-sheet-moving removes
+  // the normal limit. During a scripted transition keep the final layout
+  // from frame one. The sheet is bottom anchored, so an expanding sheet
+  // starts BELOW its final position. Never translate by the full height gap.
+  replace('wr=a,f.setAttribute("data-sheet-moving","");let H=Math.max(-72,Math.min(72,u-x))',
+    'wr=a;let H=Math.max(-10,Math.min(10,x-u))');
   // A night deep link used to change the camera while the daylight capture
   // was still visible. Match the initial projection in either light mode.
   replace('e===0)document.documentElement.dataset.lighting==="night"?Hn(new Oe(-1.46,5.9,2.68)',
