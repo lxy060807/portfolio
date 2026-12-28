@@ -241,9 +241,27 @@ async function verify(browser, screen) {
     assert.equal(await page.locator('#wl-studio-crowd svg.wl-cut').count(),8);
     const cover=await select('#wl-postcard-img').evaluate(async image=>{await image.decode();return image.src});
     assert(cover.startsWith('data:image/svg+xml,'));
+    // Check the first frame, not just the eventual result. A delayed
+    // gallery could reveal the last photo for most of a second on save.
+    await page.evaluate(expected=>{
+      window.firstCover=null;
+      const dialog=document.getElementById('wl-spot-studio');
+      const figure=document.getElementById('lightscape-photo');
+      const check=()=>{
+        if(dialog.open||figure.hidden||!figure.getClientRects().length) {
+          requestAnimationFrame(check);
+          return;
+        }
+        const active=figure.querySelector('.gallery-slide:not([inert]) .gallery-open img');
+        window.firstCover=active?.getAttribute('src')===expected;
+      };
+      requestAnimationFrame(check);
+    },cover);
     await tap('#wl-studio-submit',1100);
     await wait('#wl-spot-studio','hidden');
     await wait('#lightscape-photo img:visible');
+    await page.waitForFunction(()=>window.firstCover!==null);
+    assert.equal(await page.evaluate(()=>window.firstCover),true,'wrong or missing cover on first frame');
     assert.equal(await select('#lightscape-photo img:visible').getAttribute('src'),cover,'the saved cover changed');
     assert.deepEqual(artwork,[]);
     assert.deepEqual(errors,[]);

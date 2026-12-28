@@ -253,6 +253,21 @@ async function build(){
   replace('fa(),As(),Ch(),h(mn(),ko()),Gu&&','fa(selecting),selecting?queueMicrotask(()=>{if(Yt&&!ln)As()}):As(),Ch(),selecting||h(mn(),ko()),Gu&&');
   // The gallery can still measure on an actual pull. Avoid toggling the compact
   // and expanded sheets twice, in the middle of a flight to a search result.
+  // Put the current cover in the card in the same update that reveals it.
+  // The old 650 ms timer exposed a blank card (or the previous location)
+  // even for an already decoded local illustration. Preserve the pull flag
+  // so the carousel can still defer layout until the drag ends.
+  replace('if(yr===V){!he&&u.length&&Gn.activate();',
+    `const shown=Gn.getState();
+     if(yr===V&&shown.name===a?.name&&shown.photos.length===u.length&&
+        u.every((photo,index)=>photo.src===shown.photos[index].src)){
+       !he&&u.length&&Gn.activate();`);
+  replace('yr=V,u.length&&setTimeout(()=>{Ie?.spot?.id===a.id&&(Gn.show(a.name,u,he),window.dispatchEvent(new CustomEvent("wl:spot-rendered",{detail:{spotId:a.id,name:a.name,photos:u}})))},650)',
+    `yr=V;
+     if(u.length){
+       Gn.show(a.name,u,he);
+       window.dispatchEvent(new CustomEvent("wl:spot-rendered",{detail:{spotId:a.id,name:a.name,photos:u}}))
+     }`);
   replace('function U1(a){clearTimeout(Ah),','function U1(a){clearTimeout(Ah);if(lt)return;');
   replace('We=he?f.getBoundingClientRect().height:0,Te=W&&An&&!J','We=he&&!u?f.getBoundingClientRect().height:0,Te=W&&An&&!J');
   replace('he&&od(!0,We),he&&W&&U1(a)','We&&od(!0,We),he&&W&&U1(a)');
