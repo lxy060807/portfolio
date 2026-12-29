@@ -14,9 +14,9 @@
     if(performance.now()<retryAt||!document.getElementById('loader')?.hidden)return;
     loading=true;
     const from=controls.target.clone();
-    import(new URL('./mobile/hubin-v3.js',document.baseURI).href).then(module=>{
+    import(new URL('./mobile/hubin-v4.js',document.baseURI).href).then(async module=>{
       const focus=visit&&from.distanceToSquared(controls.target)<.001;
-      detail=module.install({camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material,Instances,PerInstance,focus});
+      detail=await module.install({camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material,Instances,PerInstance,focus});
     }).catch(error=>{
       // The normal city stays fully usable if an optional detail is unavailable.
       console.warn('Hubin detail unavailable',error);

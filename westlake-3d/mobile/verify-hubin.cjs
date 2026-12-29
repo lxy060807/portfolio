@@ -16,8 +16,8 @@ url.searchParams.set('lighting','day');
       let requests=0;
       page.on('pageerror',e=>errors.push(e.message));
       page.on('console',m=>{if(/shader error|invalid_operation|validate_status false/i.test(m.text()))errors.push(m.text())});
-      page.on('request',r=>{if(r.url().includes('mobile/hubin-v3.js'))requests++});
-      if(test==='blocked')await page.route('**/mobile/hubin-v3.js',r=>r.abort());
+      page.on('request',r=>{if(r.url().includes('mobile/hubin-v4.js'))requests++});
+      if(test==='blocked')await page.route('**/mobile/hubin-v4.js',r=>r.abort());
       await page.goto(url.href,{waitUntil:'commit'});
       await page.waitForFunction(()=>window.__ready&&document.getElementById('loader').hidden,null,{timeout:45000});
       const model=()=>page.evaluate(()=>{
@@ -56,6 +56,30 @@ url.searchParams.set('lighting','day');
             const [x,h]=row[i], [prev,base]=row[i-1];
             assert(h>=base-.001&&h-base<=(x-prev)*.046,'Uneven paving at '+x);
           }
+        }
+        // The near grove, hedges and trunk geometry share a single draw.
+        // The map should never carry a shadow after turning off the trees.
+        const trees=await page.evaluate(()=>{
+          const scene=window.__model;
+          const tree=scene.getObjectByName('Hubin_Plane_Trees');
+          const road=scene.getObjectByName('Hubin_Promenade');
+          const grove=scene.getObjectByName('Westlake_Groves');
+          const leaf=tree.material.uniforms.sprays.value;
+          const ground=road.material.uniforms.planting.value;
+          return {textures:[leaf.image.width,ground.image.width],
+            shared:leaf===grove.material.uniforms.sprays.value,
+            far:grove.geometry.index.count,triangles:tree.geometry.index.count/3};
+        });
+        assert.deepEqual(trees.textures,[256,768]);
+        assert(trees.shared&&trees.far===12&&trees.triangles>1000&&trees.triangles<13000);
+        for(const visible of [false,true]){
+          await page.evaluate(()=>document.querySelector('#layer-trees').click());
+          await page.waitForFunction(v=>{
+            const scene=window.__model;
+            const trees=scene.getObjectByName('Hubin_Plane_Trees');
+            const road=scene.getObjectByName('Hubin_Promenade');
+            return trees.parent.visible===v&&road.material.uniforms.treeLayer.value===Number(v);
+          },visible,{timeout:4500});
         }
         const traffic=()=>page.evaluate(()=>{
           const people=window.__model.getObjectByName('Hubin_Walkers');
