@@ -87,8 +87,11 @@
   function draw(camera,w,h,dist,blocked,count,origin){
     api=camera;
     if(!window.__ready){
+      // The first projected frame already knows which photos fit. Start
+      // only those images while the GPU finishes, beneath the loader.
+      // Recheck the control bounds after the scene becomes interactive.
       if(!waiting)waiting=setTimeout(()=>{waiting=0;api.refresh()},120);
-      return true;
+      if(!book.openPin||!(w>0&&h>0))return true;
     }
     if(!layer){
       if(!book.openPin)return false;
@@ -148,7 +151,11 @@
     for(const shot of next)if(!visible.has(shot))changed=true;
     visible.clear();for(const shot of next)visible.add(shot);
     if(layer.hidden)layer.hidden=false;
-    if(changed){clearTimeout(timer);timer=setTimeout(fetchVisible,85)}
+    if(changed){
+      clearTimeout(timer);
+      if(window.__ready)timer=setTimeout(fetchVisible,85);
+      else fetchVisible();
+    }
     return true;
   }
   function order(id,n){
