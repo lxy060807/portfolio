@@ -1,0 +1,63 @@
+// node mobile/verify-hubin.cjs http://127.0.0.1:4173/westlake-3d/checkin.html
+// Requires playwright-core and BROWSER_CHANNEL (defaults to msedge).
+const { chromium, webkit }=require('playwright-core');
+const assert=require('node:assert/strict');
+const url=new URL(process.argv[2]);
+url.searchParams.set('view','map');
+url.searchParams.set('hubin','1');
+url.searchParams.set('lighting','day');
+(async()=>{
+  const channel=process.env.BROWSER_CHANNEL||'msedge';
+  const browser=await (channel==='webkit'?webkit.launch():chromium.launch({channel,args:['--enable-unsafe-swiftshader']}));
+  try{
+    for(const test of ['tour','blocked']){
+      const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+      const errors=[];
+      let requests=0;
+      page.on('pageerror',e=>errors.push(e.message));
+      page.on('console',m=>{if(/shader error|invalid_operation|validate_status false/i.test(m.text()))errors.push(m.text())});
+      page.on('request',r=>{if(r.url().includes('mobile/hubin-v1.js'))requests++});
+      if(test==='blocked')await page.route('**/mobile/hubin-v1.js',r=>r.abort());
+      await page.goto(url.href,{waitUntil:'commit'});
+      await page.waitForFunction(()=>window.__ready&&document.getElementById('loader').hidden,null,{timeout:45000});
+      const model=()=>page.evaluate(()=>{
+        const b=window.__model.getObjectByName('Hubin_Galleries');
+        const street=window.__model.getObjectByName('Hubin_Promenade');
+        const trees=window.__model.getObjectByName('Hubin_Plane_Trees');
+        const town=window.__model.getObjectByName('Westlake_City');
+        const d=window.__sceneDiagnostics();
+        return {parts:[b,street,trees].filter(Boolean).length,night:b?.material.uniforms.night.value,
+          visible:b?.parent.visible,camera:d.camera,target:d.target,city:town?.geometry.instanceCount,
+          complete:window.__ready&&document.querySelector('#loader').hidden};
+      });
+      if(test==='tour'){
+        await page.waitForFunction(()=>window.__model.getObjectByName('Hubin_Galleries')&&window.__sceneDiagnostics().camera[1]<.13);
+        const start=await model();
+        assert.equal(start.parts,3);assert(start.night<.1);
+        assert(Math.abs(start.target[0]-1.662)<.01);
+        await page.locator('#zoom-in').tap();
+        await page.waitForTimeout(720);
+        assert.notDeepEqual((await model()).camera,start.camera);
+        assert(await page.evaluate(()=>document.querySelector('#labels .wg-pins')?.style.visibility!=='hidden'));
+        await page.evaluate(()=>document.querySelector('#layer-buildings').click());
+        await page.waitForTimeout(240);
+        assert.equal((await model()).visible,false);
+        await page.evaluate(()=>{
+          document.querySelector('#layer-buildings').click();
+          document.querySelector('[data-light="night"]').click();
+        });
+        await page.waitForFunction(()=>window.__model.getObjectByName('Hubin_Galleries').material.uniforms.night.value>.8);
+        assert((await model()).visible);
+      }else{
+        await page.waitForTimeout(1200);
+        const m=await model();
+        assert(m.complete&&m.city>1000);
+        assert.equal(m.parts,0);
+      }
+      assert.equal(requests,1);
+      assert.deepEqual(errors,[]);
+      console.log('PASS',channel,test,await model());
+      await page.close();
+    }
+  }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

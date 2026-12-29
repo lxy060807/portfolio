@@ -1,6 +1,28 @@
 (() => {
   const compact=matchMedia('(max-width: 959px)').matches || window.Capacitor?.isNativePlatform?.();
   window.wlEmbedded=/MicroMessenger|MQQBrowser|\bQQ\//i.test(navigator.userAgent);
+  // East-bank detail is independent of the five critical map packets.
+  // Both clients pass the live atlas camera and their own Three classes.
+  const areaQuery=new URLSearchParams(location.search);
+  let visit=areaQuery.get('hubin')==='1'&&!['trip','focus','at'].some(k=>areaQuery.has(k));
+  let detail,loading=false,retryAt=0;
+  window.wlHubinFrame=(camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material)=>{
+    if(detail){detail();return}
+    if(loading||!window.__ready)return;
+    const pos=camera.position;
+    if(!visit&&((pos.x-1.56)**2+(pos.z+.93)**2+pos.y**2>2.89))return;
+    if(performance.now()<retryAt||!document.getElementById('loader')?.hidden)return;
+    loading=true;
+    const from=controls.target.clone();
+    import(new URL('./mobile/hubin-v1.js',document.baseURI).href).then(module=>{
+      const focus=visit&&from.distanceToSquared(controls.target)<.001;
+      detail=module.install({camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material,focus});
+    }).catch(error=>{
+      // The normal city stays fully usable if an optional detail is unavailable.
+      console.warn('Hubin detail unavailable',error);
+      retryAt=performance.now()+30000;
+    }).finally(()=>{visit=false;loading=false});
+  };
   // Stalled downloads keep the complete loading scene on screen. A slow
   // connection must never expose an empty canvas or an unstyled document.
   let monitor, hint;
@@ -187,7 +209,7 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=20':'./app-YZ7OMR73.js?v=mobile-lake-14';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=21':'./app-YZ7OMR73.js?v=mobile-lake-15';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
   let moduleJob;
