@@ -6,7 +6,7 @@
   const areaQuery=new URLSearchParams(location.search);
   let visit=areaQuery.get('hubin')==='1'&&!['trip','focus','at'].some(k=>areaQuery.has(k));
   let detail,loading=false,retryAt=0;
-  window.wlHubinFrame=(camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material)=>{
+  window.wlHubinFrame=(camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material,Instances,PerInstance)=>{
     if(detail){detail();return}
     if(loading||!window.__ready)return;
     const pos=camera.position;
@@ -14,9 +14,9 @@
     if(performance.now()<retryAt||!document.getElementById('loader')?.hidden)return;
     loading=true;
     const from=controls.target.clone();
-    import(new URL('./mobile/hubin-v1.js',document.baseURI).href).then(module=>{
+    import(new URL('./mobile/hubin-v2.js',document.baseURI).href).then(module=>{
       const focus=visit&&from.distanceToSquared(controls.target)<.001;
-      detail=module.install({camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material,focus});
+      detail=module.install({camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material,Instances,PerInstance,focus});
     }).catch(error=>{
       // The normal city stays fully usable if an optional detail is unavailable.
       console.warn('Hubin detail unavailable',error);
@@ -209,7 +209,7 @@
       addEventListener('online',resume,{once:true});
     });
   }
-  window.wlEntry=compact?'./app-mobile-v3.js?v=21':'./app-YZ7OMR73.js?v=mobile-lake-15';
+  window.wlEntry=compact?'./app-mobile-v3.js?v=22':'./app-YZ7OMR73.js?v=mobile-hubin-motion';
   // Failed dynamic imports stay in a WebView's module map. Only retry a
   // network or parse failure, never re-run a module that began evaluation.
   let moduleJob;

@@ -16,8 +16,8 @@ url.searchParams.set('lighting','day');
       let requests=0;
       page.on('pageerror',e=>errors.push(e.message));
       page.on('console',m=>{if(/shader error|invalid_operation|validate_status false/i.test(m.text()))errors.push(m.text())});
-      page.on('request',r=>{if(r.url().includes('mobile/hubin-v1.js'))requests++});
-      if(test==='blocked')await page.route('**/mobile/hubin-v1.js',r=>r.abort());
+      page.on('request',r=>{if(r.url().includes('mobile/hubin-v2.js'))requests++});
+      if(test==='blocked')await page.route('**/mobile/hubin-v2.js',r=>r.abort());
       await page.goto(url.href,{waitUntil:'commit'});
       await page.waitForFunction(()=>window.__ready&&document.getElementById('loader').hidden,null,{timeout:45000});
       const model=()=>page.evaluate(()=>{
@@ -35,6 +35,26 @@ url.searchParams.set('lighting','day');
         const start=await model();
         assert.equal(start.parts,3);assert(start.night<.1);
         assert(Math.abs(start.target[0]-1.662)<.01);
+        const traffic=()=>page.evaluate(()=>{
+          const people=window.__model.getObjectByName('Hubin_Walkers');
+          const cars=window.__model.getObjectByName('Hubin_Traffic');
+          const snapshot=m=>Array.from(m.geometry.attributes.pose.array);
+          return {fps:window.wlHubinFps,people:snapshot(people),cars:snapshot(cars)};
+        });
+        const frames=await traffic();
+        assert(frames.people.length>400&&frames.cars.length>80);
+        await page.waitForTimeout(650);
+        const moving=await traffic();
+        assert(moving.fps>=8);
+        assert.notDeepEqual(frames.people,moving.people);
+        assert.notDeepEqual(frames.cars,moving.cars);
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await page.waitForFunction(()=>window.wlHubinFps===0);
+        const frozen=await traffic();
+        await page.waitForTimeout(400);
+        assert.deepEqual(frozen,await traffic());
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await page.waitForFunction(()=>window.wlHubinFps>0);
         await page.locator('#zoom-in').tap();
         await page.waitForTimeout(720);
         assert.notDeepEqual((await model()).camera,start.camera);
@@ -48,6 +68,10 @@ url.searchParams.set('lighting','day');
         });
         await page.waitForFunction(()=>window.__model.getObjectByName('Hubin_Galleries').material.uniforms.night.value>.8);
         assert((await model()).visible);
+        await page.evaluate(()=>document.querySelector('#reset').click());
+        await page.waitForFunction(()=>window.wlHubinFps===0&&
+          !window.__model.getObjectByName('Hubin_Traffic').visible);
+        assert((await model()).complete);
       }else{
         await page.waitForTimeout(1200);
         const m=await model();
