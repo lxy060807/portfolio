@@ -121,7 +121,7 @@ async function embed(html,source,height,library,preflight) {
   const controlArt=read('mobile/control-art.js').replace('/* WL_SYMBOLS */',()=>JSON.stringify(drawings));
   // Inline only the searchable metadata and the reader. Photographs remain on demand.
   const catalogue=JSON.parse(read('guide/catalog.json'));
-  
+
   const atlas=JSON.parse(read('checkin-spots-01c535c2b0.json'));
   require('../guide/validate.cjs')(catalogue,structuredClone(atlas));
   // Reuse the canonical locations without fetching the trip network for map pins.

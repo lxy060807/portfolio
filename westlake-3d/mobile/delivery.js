@@ -148,7 +148,7 @@ function watchDelivery([stream,land,view]) {
     const path=host?'https://'+host+'.jsdelivr.net/gh/lxy060807/portfolio@'+pin+'/westlake-3d/mobile/'+file:'./mobile/'+file;
     // Keep search parameters, location, cookies and referrers off the mirrors.
     let pending;
-    const early=host===cdn[0]&&(file===stream[0]||file===core[0])?'render':
+    const early=(host===cdn[1]&&file===stream[0]||host===cdn[0]&&file===core[0])?'render':
       host===cdn[1]&&file===districts[0]?'scene':null;
     if(early&&flight?.[early]){
       const {ctl,response}=flight[early];
@@ -465,7 +465,9 @@ function watchDelivery([stream,land,view]) {
       }
       return;
     }
-    return download(stream,!published?[null]:slow?[...cdn,null]:[null,...cdn]);
+    // The combined archive can hit gcore's package-size limit. Reuse the
+    // early testingcf stream and keep the verified Pages copy as fallback.
+    return download(stream,!published?[null]:slow?[cdn[1],null]:[null,cdn[1]]);
   }
   async function download(group,routes){
     const progress=published&&(group===core||group===districts)?{}:null;

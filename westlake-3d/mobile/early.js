@@ -24,7 +24,7 @@
   const start=()=>{
     window.wlFlight={
       split,at:performance.now(),
-      render:packet('gcore',split?'__WL_CLIENT__':'__WL_FILE__'),
+      render:packet(split?'gcore':'testingcf',split?'__WL_CLIENT__':'__WL_FILE__'),
       scene:split?packet('testingcf','__WL_DISTRICTS__'):null
     };
   };
