@@ -201,7 +201,9 @@ async function verify(browser, width, height, mbps, fault) {
     } else assert.deepEqual(extra, [], 'Unexpected recovery request');
     assert(result.visible && result.center && !result.moved, 'Invisible 3D map or shifted loading view');
     console.log(width, height, mbps ? mbps + ' Mbps, 4x CPU' : fault ? 'interrupted assets' : 'landscape', result.ms + ' ms');
-    assert.equal(new URL(p.url()).searchParams.get('view'), 'map');
+    assert.equal(p.url(),url.href,'the legacy showcase URL must stay unchanged');
+    assert.equal(await p.getAttribute('body','data-atlas-view'),'map');
+    assert.equal(await p.locator('body.lightscape-mode').count(),0);
     assert(!result.guide && !result.early && s.horizon && s.frame >= 2 && !s.streaming);
     assert(s.buildings >= 19781 && s.trees >= 36175 && s.roads >= 8456 && s.sites >= 34);
     if (mbps) {

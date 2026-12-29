@@ -575,6 +575,30 @@ async function build(){
   for(const initial of ['new URLSearchParams(location.search).get("view")','new URLSearchParams(window.location.search),x=c0','let R=new URLSearchParams(location.search),p=R.get("focus")']){
     replace(initial,initial.replace(/(?:window\.)?location\.search/,'window.wlInitialSearch??location.search'));
   }
+  replace('Choose land or a path inside the map area.','请在地图内选择陆地或步道。');
+  replace('This is water. Choose a shore or bridge.','这里是水面，请选择岸边或桥面。');
+  replace(escaped('点地图选起点。用键盘时可平移地图，再按回车确认。'),'轻点地图，或把准星移到起点后确认。');
+  replace(escaped('无法定位，可以选择附近地标。'),'无法定位，请搜索地名或在地图选点。');
+  // The mobile document is also the WeChat scan target. Switching tabs
+  // must stay in memory, even if the host blocks or intercepts history.
+  replace(between('function Jh(a){','function zo(a,u,x){'),'function Jh(){}');
+  replace('history.pushState(null,"",be("#nearby-full-map").href),','');
+  replace('window.history.replaceState({},"",G.toString()),','');
+  // Keep all touch changes in the phone build. The desktop entry uses
+  // the unchanged camera and shareable URL behavior.
+  replace('Nl();function Zp(){',read('mobile/touch-map.js')+'\nNl();function Zp(){');
+  replace('}function hr(e){let t=e==="sky"',';wlDragMode(e,t,o)}function hr(e){let t=e==="sky"');
+  const planner='function Jh(){}';
+  replace(planner,read('mobile/origin-edit.js')+'\n'+planner);
+  replace('Hh(),Gh(),en.setAttribute','Hh(),Gh(),wlOriginEdit.sync(),en.setAttribute');
+  replace('Cn=a,e.toggleAttribute("data-origin-picking",a)','Cn=a,wlOriginEdit.picking(a),e.toggleAttribute("data-origin-picking",a)');
+  replace('En=a,f.toggleAttribute("data-settings-open",a)','En=a,a||wlOriginEdit.finish(u),f.toggleAttribute("data-settings-open",a)');
+  replace('function Ms(a,u=!1){let x=', 'function Ms(a,u=!1){if(!a)wlOriginEdit.release();let x=');
+  replace('oe?.addEventListener("click",()=>{Yo=null,Cn&&fi(!1)',
+    'oe?.addEventListener("click",()=>{if(wlOriginEdit.apply())return;Yo=null,Cn&&fi(!1)');
+  replace('let Lt=K&&Pt&&(eo()?', 'let Lt=K&&Pt&&!wlOriginEdit.holds()&&(eo()?');
+  replace('pe=lt?Ys(wn,null,u,x,Wn):wn&&',
+    'pe=Ge&&wlOriginEdit.holds()&&!(Ft&&xt)?wlOriginEdit.resolve(Ge,u,x):lt?Ys(wn,null,u,x,Wn):wn&&');
   // Use the same season painter in both the Worker and the local fallback.
   // No extra network/module work should compete with the first drag.
   const seasonWorker=read('atlas-season-worker-VDGS52CL.js').trim();

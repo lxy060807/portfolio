@@ -42,15 +42,14 @@
   list.before(choices);
   const wayName = document.createElement('div');
   wayName.id = 'wl-way-name';
-  wayName.innerHTML = '<strong></strong><span><span></span><em></em></span>';
+  wayName.innerHTML = '<strong></strong><span><button type="button" id="wl-route-origin" aria-controls="lightscape-settings-fields"></button><em></em></span>';
   id('lightscape-route').after(wayName);
   // Keep the original labels on desktop and when a button reports a live
   // action (for example "取消选点" or "正在定位").
   const labels = [
     ['#lightscape-search-submit','查找打卡点','找机位'],
-    ['#lightscape-locate span','用我的位置','定位'],
-    ['#lightscape-origin-pick span','地图选点','选点'],
-    ['#lightscape-origin-search-open span','搜地名','搜索'],
+    ['#lightscape-locate span','用我的位置','我的位置'],
+    ['#lightscape-origin-search-open span','搜地名','搜索地名或地标'],
     ['#lightscape-refine-settings span','筛选','出行设置']
   ];
   function captions(){
@@ -105,7 +104,8 @@
     const from = read('lightscape-route-start');
     const mode = read('lightscape-route-approach').split(' · ')[0];
     const label = /^(步行|骑行|骑行＋步行|乘船|徒步)$/.test(mode) ? mode : '';
-    const detail = from ? from+'出发' : '';
+    const detail = from ? '起点  '+from : '更改起点';
+    wayName.lastElementChild.firstElementChild.setAttribute('aria-label','更改起点，当前为'+from);
     set(wayName.lastElementChild.firstElementChild,detail);
     set(wayName.lastElementChild.lastElementChild,label);
     wayName.title = title+' '+detail;

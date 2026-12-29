@@ -288,13 +288,13 @@
       font:500 clamp(12px,3.48vw,14px)/1.55 var(--lake-type) !important;
       color:var(--lake-secondary);display:flex;align-items:baseline;gap:5px;max-width:100%;min-width:0;
     }
-    & #wl-way-name>span>span{
+    & #wl-way-name>span>button{
       overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     }
     & #wl-way-name>span>em{
       font:inherit;white-space:nowrap;flex:none;display:flex;align-items:center;gap:5px;
     }
-    & #wl-way-name>span>span:not(:empty)+em:not(:empty)::before{
+    & #wl-way-name>span>button:not(:empty)+em:not(:empty)::before{
       content:"";width:3px;height:3px;background:currentColor;border-radius:50%;opacity:.72;
     }
     & #wl-way-name>span>em:empty{display:none

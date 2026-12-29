@@ -91,7 +91,7 @@ async function embed(html,source,height,library,preflight) {
   html=slot(html,'<style id="wl-mobile-intro">','</style>',styles('mobile/intro.css').toString());
   assert(html.indexOf('<style id="wl-mobile-lakeside">')>html.indexOf('<template id="wl-view-controls">'));
   const controlsStyle=Buffer.concat([
-    ...['interface','scene-panel','controls','sheets','studio','journey'].map(name=>styles('mobile/'+name+'.css')),
+    ...['interface','scene-panel','controls','sheets','studio','journey','wayfinding'].map(name=>styles('mobile/'+name+'.css')),
     styles('guide/gallery.css'),styles('guide/pins.css')
   ]);
   html=slot(html,'<style id="wl-mobile-lakeside">','</style>',controlsStyle.toString());
@@ -227,8 +227,8 @@ async function embed(html,source,height,library,preflight) {
   // Keep the two requests available when a 1 Mbps link is rounded down.
   // Lower estimates and explicit data saver still get the single stream.
   const splitMbps='0.85';
-  const pinned='wl-map-5791d77c6f460926.bin|wl-land-53d01b06265a8258.bin|wl-view-fb77052d8816ad4d.bin|wl-core-f7db45f441b00c30.bin|wl-district-80df51aa14e6f875.bin';
-  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'571fd6e8e20a3cf11c986d5bda288899f5c30fe6':'';
+  const pinned='wl-map-2b1ab8c4ddb0fb12.bin|wl-land-53d01b06265a8258.bin|wl-view-b61e44c01af9518c.bin|wl-core-f7db45f441b00c30.bin|wl-district-48bb78be23a91a69.bin';
+  const revision=[...groups.map(item=>item[0]),client,districts].join('|')===pinned?'52e6f29bf701836f5098309119c29394b5eec989':'';
   const early='<script id="wl-early-map">';
   if(!html.includes(early)){
     const at='<script id="wl-map-assets">';

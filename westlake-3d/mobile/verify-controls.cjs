@@ -180,7 +180,12 @@ async function verify(browser, screen) {
       await tap('#westlake-more-dialog .wl-more-close');
       // Opening a place reparents the fold button. After saving, the
       // highlight must fit the segment and the pin must clear its name.
-      await tap('#labels button.map-label:visible',1450);
+      // The photo guide replaces the old text labels. Pick a named place
+      // from the actual directory, keeping the saved-pin checks below.
+      await wait('#labels button.wg-pin:visible');
+      await tap('#place-index-open');
+      await select('#place-query').fill('雷峰塔');
+      await tap('#place-index .place-result:visible',1450);
       await tap('#place-panel .place-primary button',670);
       await wait('#labels .trip-pin.wl-picked');
       const pins=await page.evaluate(()=>{

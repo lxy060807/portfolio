@@ -244,7 +244,9 @@ async function verify(page,short) {
     await page.clock.setFixedTime(new Date('2026-12-27T13:00:00Z'));
     await page.goto(link.href,{waitUntil:'commit',timeout:32000});
     await page.waitForFunction(()=>window.__ready&&document.getElementById('loader').hidden,null,{timeout:38000});
-    assert.equal(new URL(page.url()).searchParams.get('view'),'map');
+    assert.equal(page.url(),link.href,'must preserve the original WeChat address');
+    assert.equal(await page.getAttribute('body','data-atlas-view'),'map');
+    assert.equal(await page.locator('body.lightscape-mode').count(),0);
     assert.equal(await page.getAttribute('html','data-loader-tone'),'night');
     assert.equal(await page.getAttribute('html','data-lighting'),'night');
     await open();
