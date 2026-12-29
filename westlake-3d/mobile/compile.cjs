@@ -306,6 +306,24 @@ async function build(){
   replace('be("#labels").appendChild(i);','');
   replace('r.className="map-label trip-pin",',
     'r.className=o.length===1&&o[0]==="✓"?"map-label trip-pin wl-picked":"map-label trip-pin",');
+  // The price stamp has a transparent 44px touch target. Reserve the
+  // whole target and space the visible prices before doing hit testing.
+  // Keep a selected restaurant and trip planning independent of the cap.
+  replace('v=0,M=nn[In]?.id;for(let j=0;j<A.length;j++){let S=A[j],',
+    `v=0,M=nn[In]?.id;
+     const wlDining=r&&!i&&h==="map"&&Ot.matches;
+     const wlLimit=D>=6.5?(e<360?4:5):D>4.1?(e<360?6:8):Infinity;
+     let wlShown=0;
+     for(let j=0;j<A.length;j++){let S=A[j],`);
+  replace('let we=mt&&O&&!O.dining;',
+    'const price=wlDining&&O?.dining&&S.i!==In;if(price&&wlShown>=wlLimit){Xs(S,true);continue}let we=mt&&O&&!O.dining;');
+  replace('Ae=ur&&D>8.5&&S.i!==In&&X','Ae=price&&D>4.1||ur&&D>8.5&&S.i!==In&&X');
+  replace('if((m||j.routeId||j.tripStop)&&nr)', 'if((m||wlDining||j.routeId||j.tripStop)&&nr)');
+  replace('we-(i?44:30)<Ee.bottom', 'we-(i||wlDining?44:30)<Ee.bottom');
+  replace('if(Math.abs(Ee)<(i?45:26))','if(Math.abs(Ee)<(i||wlDining?46:26))');
+  replace('let jt=ft?we||i||S.el.dataset.diningPrice?22:13:Qe;',
+    'if(price&&ft)me=Ee+5.5;let jt=price&&ft?24:ft?we||i||S.el.dataset.diningPrice?22:13:Qe;');
+  replace('De=se&&!Be;if(!S.waterLink', 'De=se&&!Be;if(price&&!De){Xs(S,true);continue}if(price)wlShown++;if(!S.waterLink');
   // A route entry (e.g. the south end of Su Causeway) may be far from
   // the site's name. Fit the 22px stamp against the same cached rectangles
   // as the labels. Don't measure DOM geometry on a moving frame.
@@ -586,7 +604,14 @@ async function build(){
   replace('window.history.replaceState({},"",G.toString()),','');
   // Keep all touch changes in the phone build. The desktop entry uses
   // the unchanged camera and shareable URL behavior.
-  replace('Nl();function Zp(){',read('mobile/touch-map.js')+'\nNl();function Zp(){');
+  const tactile=read('mobile/feedback.js');
+  for(const ms of [5,6]){
+    replace('try{window.Capacitor?.Plugins?.Haptics?.impact?.({style:"LIGHT"})}catch{}try{navigator.vibrate?.('+ms+')}catch{}',
+      'wlFeedback("tick");');
+  }
+  // Only a position accepted by the walking network gets a confirmation.
+  replace('if(hi=V,oi=null,fi(!1,!vt.matches)', 'wlFeedback("confirm");if(hi=V,oi=null,fi(!1,!vt.matches)');
+  replace('Nl();function Zp(){',tactile+'\n'+read('mobile/touch-map.js')+'\nNl();function Zp(){');
   replace('}function hr(e){let t=e==="sky"',';wlDragMode(e,t,o)}function hr(e){let t=e==="sky"');
   const planner='function Jh(){}';
   replace(planner,read('mobile/origin-edit.js')+'\n'+planner);

@@ -4,6 +4,7 @@
   'use strict';
   const book=window.wlPhotoGuide;
   if(!book)return;
+  const phoneView=matchMedia('(max-width:959px)');
   const lake=[120.14,30.245];
   const anchors=new Map(), shots=new Map();
   for(const place of book.places){
@@ -102,9 +103,15 @@
       centre=api.anchor(lake);
     }
     const resized=w!==lastW||h!==lastH;lastW=w;lastH=h;
-    const small=w<700||h<520,compact=w<360||h<420;
-    const width=compact?61:small?69:88,height=compact?52:small?60:73,stem=compact?10:small?13:16;
-    const gap=compact?7:small?9:17,limit=(small?5:9)+(dist<8?2:0)+(dist<5?2:0);
+    // Keep a small selection at lake scale. The dimensions here are also
+    // the tap and collision bounds, so the printed card can be narrower.
+    const phone=phoneView.matches,small=w<700||h<520,compact=w<360||h<420;
+    const detail=dist<5?2:dist<(phone?6.5:8)?1:0;
+    const width=phone?(compact?46:50)+detail*4:compact?61:small?69:88;
+    const height=phone?44+detail*3:compact?52:small?60:73;
+    const stem=phone?7:compact?10:small?13:16;
+    const gap=phone?(detail?9:14):compact?7:small?9:17;
+    const limit=phone?3+detail*2:(small?5:9)+detail*2;
     if(layer.dataset.size!==String(width)){
       layer.dataset.size=width;
       layer.style.setProperty('--pin-w',width+'px');
