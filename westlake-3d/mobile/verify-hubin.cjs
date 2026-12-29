@@ -16,8 +16,8 @@ url.searchParams.set('lighting','day');
       let requests=0;
       page.on('pageerror',e=>errors.push(e.message));
       page.on('console',m=>{if(/shader error|invalid_operation|validate_status false/i.test(m.text()))errors.push(m.text())});
-      page.on('request',r=>{if(r.url().includes('mobile/hubin-v2.js'))requests++});
-      if(test==='blocked')await page.route('**/mobile/hubin-v2.js',r=>r.abort());
+      page.on('request',r=>{if(r.url().includes('mobile/hubin-v3.js'))requests++});
+      if(test==='blocked')await page.route('**/mobile/hubin-v3.js',r=>r.abort());
       await page.goto(url.href,{waitUntil:'commit'});
       await page.waitForFunction(()=>window.__ready&&document.getElementById('loader').hidden,null,{timeout:45000});
       const model=()=>page.evaluate(()=>{
@@ -35,6 +35,28 @@ url.searchParams.set('lighting','day');
         const start=await model();
         assert.equal(start.parts,3);assert(start.night<.1);
         assert(Math.abs(start.target[0]-1.662)<.01);
+        // Sample transverse joints in the actual uploaded promenade. The
+        // route from the lake to the junction must never dip or jump.
+        const grade=await page.evaluate(()=>{
+          const model=window.__model;
+          const {position,panel}=model.getObjectByName('Hubin_Promenade').geometry.attributes;
+          const rows=new Map();
+          for(let i=0;i<position.count;i++){
+            if(panel.getZ(i)!==6||Math.abs(panel.getY(i))>18)continue;
+            const z=panel.getY(i);
+            if(!rows.has(z))rows.set(z,new Map());
+            rows.get(z).set(panel.getX(i),position.getY(i)*1000);
+          }
+          return Array.from(rows.values(),row=>Array.from(row).sort(([a],[b])=>a-b));
+        });
+        assert(grade.length>=6);
+        for(const row of grade){
+          assert(row.length>=50&&row[0][0]<-295&&row.at(-1)[0]>50);
+          for(let i=1;i<row.length;i++){
+            const [x,h]=row[i], [prev,base]=row[i-1];
+            assert(h>=base-.001&&h-base<=(x-prev)*.046,'Uneven paving at '+x);
+          }
+        }
         const traffic=()=>page.evaluate(()=>{
           const people=window.__model.getObjectByName('Hubin_Walkers');
           const cars=window.__model.getObjectByName('Hubin_Traffic');
