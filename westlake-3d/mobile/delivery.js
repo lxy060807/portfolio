@@ -276,7 +276,10 @@ function watchDelivery([stream,land,view]) {
         if(progress.covered||left<16384||left>143360||elapsed<650)return task;
         const rate=(at-initial)/elapsed;
         const now=performance.now();
-        const behind=rate<38&&now>=4600&&now+left/Math.max(rate,1)>=8100;
+        // On a metered connection both halves and the document share a
+        // single bandwidth limit. Only race the suffix if reads actually
+        // go idle. A low per-stream average by itself is normal here.
+        const behind=!narrow&&rate<38&&now>=4600&&now+left/Math.max(rate,1)>=8100;
         // Let already buffered reads drain after a busy compositor frame.
         // Share one short grace period across all chunks in a slow range.
         if(!behind)drainUntil=0;
@@ -509,23 +512,29 @@ function watchDelivery([stream,land,view]) {
     const stage=controls?1000+controls.content.childElementCount:
       intro?10+intro.content.childElementCount:milestone?1:0;
     if(stage>templateStage){
-      if(templateStage>=0)milestone=now;
+      if(templateStage>=0||(narrow&&controls))milestone=now;
       templateStage=stage;
     }
     const behind=window.wlEmbedded&&first>1250;
     // When the first byte itself took over a second, a silent HTML
     // parser must not wait for the city shaders to finish before fetching
     // the view. Leave an advancing document and data-saver sessions alone.
-    const delayed=behind&&!navigator.connection?.saveData;
+    const delayed=behind&&!narrow&&!navigator.connection?.saveData;
     const due=delayed?890:lateBody?1300:navigator.connection?.saveData?3660:2100;
     const active=!lateBody&&milestone&&now-milestone<(delayed?380:690)&&now<4190;
     // The illustrated controls arrive as two large, self-contained tags.
     // On split connections the HTML and both map sections share bandwidth.
     // Avoid requesting a second copy while those tags are still streaming.
     // A stopped body, an early stall or a finished map uses normal recovery.
+    // A style or script can span many packets with no new DOM elements.
+    // Count the arrival of the controls template as progress, even when
+    // the very first probe happens inside that template. Leave bounded
+    // recovery in place for a stopped parser or an unmoving transfer.
+    const streamingUI=narrow&&controls&&milestone&&now-milestone<3500&&
+      elapsed<6000&&coreBytes+districtBytes<total*.9;
     const receivingArt=controls&&!lateBody&&!delayed&&coreBytes&&districtBytes&&
       coreBytes+districtBytes<total*.8&&now<6250&&now-milestone<2650;
-    if(active||receivingArt||elapsed<due){
+    if(active||streamingUI||receivingArt||elapsed<due){
       viewTimer=networkTimer(rescueView,180);
       return;
     }
