@@ -10,14 +10,16 @@ url.searchParams.set('lighting','day');
   const channel=process.env.BROWSER_CHANNEL||'msedge';
   const browser=await (channel==='webkit'?webkit.launch():chromium.launch({channel,args:['--enable-unsafe-swiftshader']}));
   try{
-    for(const test of ['tour','blocked']){
+    for(const test of ['tour','ripples','blocked']){
+      if(test==='ripples')url.searchParams.set('shore','7');
+      else url.searchParams.delete('shore');
       const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
       const errors=[];
       let requests=0;
       page.on('pageerror',e=>errors.push(e.message));
       page.on('console',m=>{if(/shader error|invalid_operation|validate_status false/i.test(m.text()))errors.push(m.text())});
-      page.on('request',r=>{if(r.url().includes('mobile/hubin-v4.js'))requests++});
-      if(test==='blocked')await page.route('**/mobile/hubin-v4.js',r=>r.abort());
+      page.on('request',r=>{if(r.url().includes('mobile/hubin-v5.js'))requests++});
+      if(test==='blocked')await page.route('**/mobile/hubin-v5.js',r=>r.abort());
       await page.goto(url.href,{waitUntil:'commit'});
       await page.waitForFunction(()=>window.__ready&&document.getElementById('loader').hidden,null,{timeout:45000});
       const model=()=>page.evaluate(()=>{
@@ -117,6 +119,45 @@ url.searchParams.set('lighting','day');
         await page.evaluate(()=>document.querySelector('#reset').click());
         await page.waitForFunction(()=>window.wlHubinFps===0&&
           !window.__model.getObjectByName('Hubin_Traffic').visible);
+        assert((await model()).complete);
+      }else if(test==='ripples'){
+        await page.waitForFunction(()=>window.__model.getObjectByName('Hubin_Ripples')?.visible&&
+          Math.abs(window.__sceneDiagnostics().camera[1]-.030)<.0001);
+        const read=()=>page.evaluate(()=>{
+          const scene=window.__model;
+          const mesh=scene.getObjectByName('Hubin_Ripples');
+          const u=mesh.material.uniforms;
+          const terrain=scene.getObjectByName('DSM_Terrain_1_8x');
+          return {clock:u.rippleTime.value,night:u.night.value,visible:mesh.visible,
+            shared:mesh.geometry.attributes.position===terrain.geometry.attributes.position&&
+              mesh.geometry.attributes.uv===terrain.geometry.attributes.uv&&u.survey===terrain.material.uniforms.survey,
+            triangles:mesh.geometry.index.count/3,depthWrite:mesh.material.depthWrite,
+            waves:u.waves.value.image.width,bank:u.bankView.value.image.width};
+        });
+        const state=await read();
+        assert(state.shared&&!state.depthWrite&&state.triangles>0&&state.triangles<2000);
+        assert(state.visible&&state.waves===128&&state.bank===1024);
+        await page.waitForTimeout(410);
+        assert((await read()).clock>state.clock);
+        for(const [layer,key] of [['trees','treeLayer'],['buildings','cityLayer'],['roads','roads']]){
+          for(const enabled of [0,1]){
+            await page.evaluate(id=>document.querySelector('#layer-'+id).click(),layer);
+            await page.waitForFunction(([name,v])=>window.__model.getObjectByName('Hubin_Ripples')
+              .material.uniforms[name].value===v,[key,enabled],{timeout:4000});
+          }
+        }
+        await page.emulateMedia({reducedMotion:'reduce'});
+        await page.waitForTimeout(300);
+        const frozen=await read();
+        await page.waitForTimeout(400);
+        assert.equal((await read()).clock,frozen.clock);
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        await page.evaluate(()=>document.querySelector('[data-light="night"]').click());
+        await page.waitForFunction(()=>window.__model.getObjectByName('Hubin_Ripples').material.uniforms.night.value>.8);
+        await page.waitForFunction(t=>window.__model.getObjectByName('Hubin_Ripples')
+          .material.uniforms.rippleTime.value>t,frozen.clock);
+        await page.evaluate(()=>document.querySelector('#reset').click());
+        await page.waitForFunction(()=>!window.__model.getObjectByName('Hubin_Ripples').visible);
         assert((await model()).complete);
       }else{
         await page.waitForTimeout(1200);

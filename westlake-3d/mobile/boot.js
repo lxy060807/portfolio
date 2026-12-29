@@ -14,7 +14,7 @@
     if(performance.now()<retryAt||!document.getElementById('loader')?.hidden)return;
     loading=true;
     const from=controls.target.clone();
-    import(new URL('./mobile/hubin-v4.js',document.baseURI).href).then(async module=>{
+    import(new URL('./mobile/hubin-v5.js',document.baseURI).href).then(async module=>{
       const focus=visit&&from.distanceToSquared(controls.target)<.001;
       detail=await module.install({camera,controls,layers,height,fly,sky,Mesh,Geometry,Attribute,Material,Instances,PerInstance,focus});
     }).catch(error=>{
