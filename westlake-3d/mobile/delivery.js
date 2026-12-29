@@ -156,7 +156,9 @@ function watchDelivery([stream,land,view]) {
       signal.addEventListener('abort',()=>ctl.abort(),{once:true});
       pending=response.then(response=>({response}));
     }else{
-      const options={credentials:'omit',referrerPolicy:'no-referrer',
+      // Anonymous fetches can use a different socket pool than navigation.
+      // Only the exact same-origin archive may share the page's connection.
+      const options={credentials:!host&&flight?.reuse&&file===stream[0]?'same-origin':'omit',referrerPolicy:'no-referrer',
         mode:host?'cors':'same-origin',redirect:'error',signal,priority:'high'};
       pending=!host&&progress&&!progress.whole&&typeof ReadableStream==='function'?openParts(file,path,options,progress):
         fetch(path,options).then(response=>({response}));
@@ -431,6 +433,10 @@ function watchDelivery([stream,land,view]) {
         }
       }
     }catch{}
+    // A slow TLS setup is distinct from a stalled transfer. The combined
+    // archive keeps renderer-first order. connect() still races a mirror
+    // on silence, and pull() verifies every section before applying it.
+    if(published&&flight?.reuse)return download(stream,[null,cdn[1]]);
     // This script ends after about 8 KiB compressed. Use that passive
     // sample rather than delaying all users to make an extra speed test.
     // Pages may burst the first 16-64 KiB and then drop to a trickle.

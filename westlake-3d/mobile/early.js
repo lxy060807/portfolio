@@ -9,6 +9,12 @@
      navigator.connection?.saveData||navigator.serviceWorker?.controller)return;
   const nav=performance.getEntriesByType('navigation')[0];
   if(!nav?.responseStart)return;
+  // A slow handshake can cost more than the entire map transfer. If the
+  // navigation already opened a multiplexed connection, use it first.
+  if(nav.connectEnd-nav.connectStart>800&&/^h[23]/.test(nav.nextHopProtocol)){
+    window.wlFlight={reuse:true};
+    return;
+  }
   const embedded=/MicroMessenger|MQQBrowser|\bQQ\//i.test(navigator.userAgent);
   const rate=navigator.connection?.downlink;
   // On a constrained link the single stream puts the renderer first.

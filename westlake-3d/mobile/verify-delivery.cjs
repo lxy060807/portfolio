@@ -60,12 +60,26 @@ async function check(browser,mode,qq){
     mode==='view-intro'?'<template id="wl-view-intro">':'<template id="wl-view-controls">';
   const paused=normal.replace(pauseBefore,'<script src="./slow-base.js"></script>'+pauseBefore);
   if(view||tail)assert.notEqual(paused,normal);
+  const reuse=mode.startsWith('reuse-');
   const delayed=['slow-start','no-digest','save-data'].includes(mode);
   try{
     await context.addInitScript(({noStream,mode})=>{
       Object.defineProperty(navigator,'connection',{value:{effectiveType:'4g',downlink:mode==='split-narrow' ? .7 : mode==='split-estimate' ? .92 : 1.5,saveData:mode==='save-data'}});
       if(mode==='no-digest')Object.defineProperty(window.crypto,'subtle',{value:null});
       if(noStream)Object.defineProperty(Response.prototype,'body',{get:()=>null});
+      if(mode.startsWith('reuse-')){
+        const nav=performance.getEntriesByType('navigation')[0];
+        Object.defineProperties(nav,{
+          connectStart:{value:1},connectEnd:{value:895},
+          nextHopProtocol:{value:mode==='reuse-stall'?'h3':'h2'}
+        });
+        const request=window.fetch;
+        window.connectionModes=[];
+        window.fetch=(url,options)=>{
+          if(String(url).includes('wl-map-'))window.connectionModes.push([options.mode,options.credentials]);
+          return request(url,options);
+        };
+      }
       // A busy WebView can deliver several seconds of data in a burst.
       // Preserve that response, but still replace sustained slow delivery.
       if(mode==='map-buffered'||mode==='map-trickle'){
@@ -219,6 +233,7 @@ async function check(browser,mode,qq){
       const req=route.request(),u=new URL(req.url());
       if(req.isNavigationRequest()&&u.pathname.endsWith('/checkin.html')){
         if(delayed)await sleep(410);
+        if(reuse)await sleep(940);
         if(burst)await sleep(160);
         if(mode==='split-busy'||mode==='split-queued'){
           // Initial requests continue on the network during a long
@@ -256,7 +271,7 @@ async function check(browser,mode,qq){
         if(calls.land.length===2)release();
         return route.abort();
       }
-      if(initial&&mode==='timeout'&&kind==='map')await sleep(3950);
+      if(initial&&(mode==='timeout'||mode==='reuse-stall')&&kind==='map')await sleep(3950);
       if((mode==='split-busy'||mode==='split-queued')&&(kind==='core'||kind==='district'))await sleep(180);
       if(mode==='split-silent'&&(kind==='core'||kind==='district')&&u.hostname!==main)await sleep(5700);
       if(mode==='split-code-first'&&kind==='district')await sleep(500);
@@ -320,7 +335,14 @@ async function check(browser,mode,qq){
     assert.equal(m.view,'map');assert(!m.early&&m.horizon&&!m.streaming&&m.frame>=2);
     assert(m.buildings>=19781&&m.trees>=36175&&m.roads>=8456&&m.sites>=34);
     assert(m.ms<10000,'Slow recovery: '+JSON.stringify(m));
-    if(split){
+    if(reuse){
+      assert.equal(calls.core.length+calls.district.length,0);
+      const stalled=mode==='reuse-stall';
+      assert.deepEqual(calls.map,stalled?[main,hosts[2]]:[main]);
+      const modes=[['same-origin','same-origin']];
+      if(stalled)modes.push(['cors','omit']);
+      assert.deepEqual(await p.evaluate(()=>window.connectionModes),modes);
+    }else if(split){
       if(mode==='split-header'||mode==='split-idle')assert(m.ms<4200,'Slow recovery of a stalled first response');
       assert.equal(calls.map.length,0,'Redundant download of the full map');
       assert.equal(calls.core[0],'gcore.jsdelivr.net');
@@ -463,7 +485,7 @@ async function check(browser,mode,qq){
       'split-city-first','split-stall','split-local','split-cut','split-corrupt','split-app','split-header','split-idle','split-silent',
       'split-range-full','split-range-resume','split-range-stalled','split-range-position','split-range-cut','split-range-corrupt','split-range-layout','split-range-steady',
       'split-range-lag','split-range-lag-whole','split-range-lag-late','split-busy','split-queued',
-      'points-leave','points-restore','map-buffered','map-trickle'].entries())
+      'points-leave','points-restore','map-buffered','map-trickle','reuse-fast','reuse-stall'].entries())
       await check(browser,mode,i%2===1);
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
