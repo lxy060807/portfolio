@@ -10,7 +10,7 @@
   for(const place of book.places){
     if(!place.id)continue;
     if(place.mapAnchor)anchors.set(place.id,place.mapAnchor);
-    for(const item of place.items)shots.set(item.n,{id:place.id,item,place});
+    for(const item of place.items)shots.set(item.n,{id:place.id,item,p:place});
   }
   // Stable photo numbers, independent of document reordering. Skip duplicate
   // venues, commercial stops and aerial views in the default walking guide.
@@ -22,11 +22,11 @@
     winter:[100,14,7,16,113,17,101,105,112,107,116,104,22,102,114,18],
     other:[36,3,29,41,35,4]
   };
-  const names={4:'音乐喷泉',6:'杭饭码头',13:'洗心亭',14:'集贤亭',19:'集贤亭',20:'孤山路',28:'龙井山路',
+  const names={4:'音乐喷泉',6:'杭饭码头',8:'虎跑',10:'含晖亭',12:'杭饭码头',13:'洗心亭',14:'集贤亭',19:'集贤亭',20:'孤山路',28:'龙井山路',
     35:'三台阁',38:'西泠印社',41:'竹林石阶',43:'满觉陇',54:'北山街',55:'友好公园',56:'曲渡清波',
-    60:'乌龟潭',62:'牡丹亭',65:'月亮桥',66:'双投桥',67:'后孤山',68:'平湖秋月',69:'断桥水榭',
-    77:'乌龟潭',88:'北山街',90:'三潭映月',96:'郭庄',97:'郭庄',99:'夕影亭',100:'断桥',105:'断桥荷塘',
-    107:'玉带桥',113:'玉涧桥',114:'岳王庙'};
+    60:'乌龟潭',61:'太子湾',62:'牡丹亭',63:'龙井村',65:'月亮桥',66:'双投桥',67:'后孤山',68:'平湖秋月',69:'断桥水榭',
+    70:'环碧桥',77:'乌龟潭',78:'霁虹桥',87:'集贤亭',88:'北山街',89:'西泠桥',90:'三潭映月',96:'郭庄',97:'郭庄',99:'夕影亭',100:'断桥',105:'断桥荷塘',
+    107:'玉带桥',113:'玉涧桥',114:'岳王庙',116:'孤山'};
   const crop={23:'45% 50%',19:'50% 42%',100:'50% 74%',21:'27% 50%',24:'50% 34%',35:'50% 74%',
     39:'50% 74%',56:'50% 62%',65:'75% 50%',72:'50% 34%',83:'50% 68%',95:'50% 60%',101:'50% 64%',
     42:'50% 24%',61:'24% 50%',57:'66% 50%',60:'23% 50%',66:'39% 50%',43:'50% 66%',67:'50% 16%',
@@ -45,14 +45,30 @@
   }
   let ranked=covers(''),season='',layer,api,centre,timer,waiting,lastW=0,lastH=0;
   const buttons=new Map(),points=new Map(),visible=new Set();
+  let planned=null;
+  function setPeriod(value){
+    if(planned===value)return;
+    planned=value;
+    if(book.visits.valid(value)){
+      const v=book.visits;
+      const list=[...shots.values()].filter(s=>anchors.has(s.id)&&!s.item.aerial&&
+        v.contains(v.of(s.item),value)).sort((a,b)=>v.order(a,b,value));
+      const seen=new Set();
+      ranked=list.filter(s=>{
+        if(seen.has(s.id))return false;
+        seen.add(s.id);return true;
+      });
+    }else ranked=covers(season);
+    api?.refresh();
+  }
   function syncSeason(event){
     const next=event.detail?.autoNow?'':document.body.dataset.season;
     if(season===next||next&&!picks[next])return;
-    season=next||'';ranked=covers(season);api?.refresh();
+    season=next||'';if(!book.visits.valid(planned)){ranked=covers(season);api?.refresh()}
   }
   addEventListener('westlake-solar-change',syncSeason);
   function card(shot){
-    const {item,id,place}=shot;
+    const {item,id,p:place}=shot;
     const node=document.createElement('button');
     node.type='button';node.className='wg-pin';node.dataset.wgPin=item.n;
     node.setAttribute('aria-label',item.alt+'，查看实拍');
@@ -107,7 +123,7 @@
     // the tap and collision bounds, so the printed card can be narrower.
     const phone=phoneView.matches,small=w<700||h<520,compact=w<360||h<420;
     const detail=dist<5?2:dist<(phone?6.5:8)?1:0;
-    const width=phone?(compact?46:50)+detail*4:compact?61:small?69:88;
+    const width=phone?(compact?48:50)+detail*4:compact?61:small?69:88;
     const height=phone?44+detail*3:compact?52:small?60:73;
     const stem=phone?7:compact?10:small?13:16;
     const gap=phone?(detail?9:14):compact?7:small?9:17;
@@ -121,9 +137,14 @@
     const cy=api.project(centre,w,h)?centre.sy:h/2;
     const rn=document.getElementById('westlake-return-now');
     const rnRect=rn&&!rn.hidden&&rn.offsetWidth?rn.getBoundingClientRect():null;
-    const rnOrigin=rnRect&&!count?layer.getBoundingClientRect():origin;
-    const rnBox=rnRect?{left:rnRect.left-rnOrigin.left,right:rnRect.right-rnOrigin.left,top:rnRect.top-rnOrigin.top,bottom:rnRect.bottom-rnOrigin.top}:null;
+    // The calendar and return-to-today buttons extend below the toolbar.
+    const when=document.getElementById('wg-when');
+    const whenRect=when?.offsetWidth?when.getBoundingClientRect():null;
+    const base=(rnRect||whenRect)&&!count?layer.getBoundingClientRect():origin;
     const occupied=[],next=new Set();
+    for(const rect of [rnRect,whenRect]){
+      if(rect)occupied.push({left:rect.left-base.left,right:rect.right-base.left,top:rect.top-base.top,bottom:rect.bottom-base.top});
+    }
     for(const shot of ranked){
       if(next.size>=limit)break;
       let point=points.get(shot.id);
@@ -138,7 +159,7 @@
         const top=y+(below?stem:-height-stem);
         const box={left,right,top:below?y-4:top,bottom:below?top+height:y+4};
         if(box.top<8||box.bottom>h-10||occupied.some(rect=>collides(box,rect,gap)))continue;
-        let occluded=!!(rnBox&&collides(box,rnBox,6));
+        let occluded=false;
         for(let i=0;!occluded&&i<count;i++){
           const b=blocked[i];
           if(collides(box,{left:b.left-origin.left,right:b.right-origin.left,top:b.top-origin.top,bottom:b.bottom-origin.top},6)){
@@ -182,5 +203,5 @@
     }
     const route=Array.from(tour.keys());route.tour=tour;return route;
   }
-  book.pins={draw,hide,order};
+  book.pins={draw,hide,order,setPeriod};
 })();

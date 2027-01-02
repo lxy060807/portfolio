@@ -19,7 +19,251 @@
   const searchIcon=icon('m17 17 4 4','<circle cx="10.5" cy="10.5" r="7"/>');
   const pin=icon('M19 10q0 4-7 11Q5 14 5 10a7 7 0 1 1 14 0Z','<circle cx="12" cy="10" r="2.4"/>');
   const link=(a,to)=>{if(to){a.href=to;a.target='_blank';a.rel='noopener noreferrer'}else a.removeAttribute('href')};
-  const matches=(p,q)=>q.split(/\s+/).every(part=>p.index.includes(book.normalize(part)));
+  const visits=book.visits;
+  const calendar=icon('M7 3v4M17 3v4M3 9h18M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM7 16l3-3 4 4 2-2 2 2','<circle cx="16.5" cy="12.5" r="1.25" fill="currentColor" stroke="none"/>');
+  const viewTopics=[
+    ['全部',()=>true],
+    ['雨景',item=>item.weather==='雨景'],
+    ['荷花',item=>['lotus','buds','summer','mist'].includes(visits.of(item).ref)],
+    ['春花',item=>['cherry','peach','plum','tulip','peony'].includes(visits.of(item).ref)],
+    ['秋色',item=>item.bucket==='autumn'],
+    ['冬雪',item=>item.weather==='雪景']
+  ];
+  let planning=false,period=null,topic=0,timeButton,topicNav,rangeRow,picker;
+  const activePeriod=()=>visits.valid(period);
+  const matches=(p,q)=>q.split(/\s+/).every(part=>{
+    const term=book.normalize(part);
+    return p.index.includes(term)||visits.words(p).includes(term);
+  });
+  let photoButton,photoTools,photoNote,chooseFile,upload,matchIds=null,matchPass=0,dateMode=false,listed=null;
+  function clearPhoto(){
+    matchPass++;matchIds=null;
+    photoTools.hidden=true;chooseFile.disabled=false;upload.value='';
+    photoButton.setAttribute('aria-expanded','false');
+  }
+  function buildPhotoTools(){
+    photoButton=make('button','wg-discover');
+    photoButton.innerHTML=landscape+'<span>以图找景</span>';
+    photoButton.setAttribute('aria-label','以图找景');
+    photoButton.setAttribute('aria-controls','wg-upload');
+    photoButton.setAttribute('aria-expanded','false');
+    photoTools=make('div','wg-photo-tools');photoTools.id='wg-upload';photoTools.hidden=true;
+    photoNote=make('span','wg-import-note');
+    photoNote.setAttribute('aria-live','polite');
+    chooseFile=make('button','wg-import','选照片');
+    upload=make('input');upload.type='file';upload.accept='image/*';upload.hidden=true;
+    upload.setAttribute('aria-label','选择一张实景照片或截图');
+    chooseFile.onclick=()=>upload.click();
+    const done=make('button','wg-cancel-photo');
+    done.innerHTML=closeIcon;done.setAttribute('aria-label','退出以图找景');
+    done.onclick=()=>{clearPhoto();dateMode=activePeriod();choose('all');photoButton.focus({preventScroll:true})};
+    photoButton.onclick=()=>{
+      if(!photoTools.hidden){done.click();return}
+      dateMode=false;resetQuery();topic=0;choose('all');
+      photoTools.hidden=false;photoButton.setAttribute('aria-expanded','true');
+      photoNote.textContent='选择风景照或视频截图。仅在本机比对，不上传。';
+      chooseFile.textContent='选照片';
+    };
+    upload.onchange=async()=>{
+      const file=upload.files?.[0];upload.value='';
+      if(!file)return;
+      const token=++matchPass;
+      chooseFile.disabled=true;
+      photoNote.textContent='正在比对图鉴里的色调和构图…';
+      // No matching code, index, image or file picker is needed at map boot.
+      let timer;
+      try{
+        const referenceIds=new Set(pages.filter(x=>visits.of(x.item).kind==='seasonal').map(x=>x.item.n));
+        const lookup=import(new URL('./guide/similar.js?v=1',document.baseURI).href).then(m=>m.fromFile(file,referenceIds));
+        const ids=await Promise.race([lookup,new Promise((_,fail)=>{
+          timer=setTimeout(()=>fail(Error('timeout')),12000);
+        })]);
+        if(token!==matchPass)return;
+        matchIds=ids.length?ids:null;
+        photoNote.textContent=matchIds?'仅按色调和构图比对。点最像的实拍看时节。':'没有找到相似实景，试试清晰的风景照，或按景色浏览。';
+      }catch(error){
+        if(token!==matchPass)return;
+        matchIds=null;
+        photoNote.textContent=error.message==='format'?'读不出这张图片，换张截图试试。':'比对暂时不可用，请重试或按景色浏览。';
+      }finally{
+        clearTimeout(timer);
+        if(token===matchPass){
+          chooseFile.disabled=false;chooseFile.textContent='换一张';
+          if(current<0)render();
+        }
+      }
+    };
+    photoTools.append(upload,photoNote,chooseFile,done);
+    return photoButton;
+  }
+  function setPeriod(value){
+    period=value;
+    const when=get('wg-when');
+    if(when){
+      when.lastChild.textContent=activePeriod()?visits.label(period):'几月去';
+      when.setAttribute('aria-label',activePeriod()?'几月去，已选'+visits.label(period):'几月去');
+      when.classList.toggle('wg-selected',activePeriod());
+    }
+    book.pins?.setPeriod?.(period);
+  }
+  // Month and third of a month only. No calendar access or year-specific forecasts.
+  function buildPicker(){
+    const box=make('dialog','wg-picker');
+    box.setAttribute('aria-labelledby','wg-picker-title');
+    const head=make('div','wg-choice-top');
+    const title=make('h3','', '打算什么时候去？');title.id='wg-picker-title';
+    const close=make('button','wg-tool wg-exit');
+    close.innerHTML=closeIcon;close.setAttribute('aria-label','取消选择');
+    close.onclick=()=>box.close();
+    head.append(title,close);
+    const months=make('div','wg-months'),parts=make('div','wg-parts');
+    for(const [el,name] of [[months,'月份'],[parts,'上中下旬']]){
+      el.setAttribute('role','group');el.setAttribute('aria-label',name);
+    }
+    const summary=make('p','wg-summary');summary.setAttribute('aria-live','polite');
+    const action=make('div','wg-action');
+    const reset=make('button','wg-back'),apply=make('button','wg-locate');
+    let draft,today;
+    function update(value){
+      draft=value;
+      reset.textContent=activePeriod()?'清除日期':draft===today?'取消':'回到本旬';
+      Array.from(months.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Math.floor(draft/3))));
+      Array.from(parts.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===draft%3)));
+      const item=sequence[current]?.item;
+      const date=visits.label(draft);
+      if(item){
+        const v=visits.of(item);
+        const hint=visits.contains(v,draft)&&v.condition?' · '+v.condition:'';
+        summary.textContent=date+' · '+visits.compare(item,draft)+hint;
+      }else{
+        const picks=pages.filter(x=>visits.contains(visits.of(x.item),draft)).sort((a,b)=>visits.order(a,b,draft));
+        const names=[...new Set(picks.filter(x=>visits.group(x.item)<2).map(x=>visits.of(x.item).subject))].slice(0,2);
+        summary.textContent=names.length?'往年可看 · '+names.join('、'):'这段时间先看同季实拍，具体旬期未核实';
+      }
+      if(!item&&visits.localTip(draft))summary.textContent='想去满觉陇寻桂，先查当年花讯';
+      if(!item&&matchIds)summary.textContent='选好日期，对照每张实拍的观赏条件。';
+      apply.textContent=item||matchIds?'对照'+date:'看'+date+'的景';
+    }
+    for(let i=0;i<12;i++){
+      const b=make('button','',i+1+'月');b.dataset.wgMonth=i+1;
+      b.onclick=()=>update(i*3+draft%3);
+      months.append(b);
+    }
+    ['上旬','中旬','下旬'].forEach((text,i)=>{
+      const b=make('button','',text);b.dataset.wgPart=i;
+      b.append(make('small','',['1–10 日','11–20 日','21 日至月底'][i]));
+      b.onclick=()=>update(Math.floor(draft/3)*3+i);parts.append(b);
+    });
+    function commit(value){
+      box.close();
+      setPeriod(value);
+      if(current<0){
+        if(matchIds){
+          render();
+        }else{
+          dateMode=activePeriod();
+          clearPhoto();resetQuery();topic=0;choose('all');
+        }
+      }else{
+        refreshDate();
+        const before=detail.querySelector('.wg-visit');
+        const after=timing(sequence[current].item);
+        before.replaceWith(after);
+        after.scrollIntoView({block:'nearest'});
+      }
+    }
+    reset.onclick=()=>activePeriod()?commit(null):draft===today?box.close():update(today);
+    apply.onclick=()=>commit(draft);
+    action.append(reset,apply);
+    box.append(head,months,parts,summary,action);
+    box.addEventListener('keydown',e=>e.stopPropagation());
+    box.addEventListener('cancel',e=>e.stopPropagation());
+    box.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(e.target===box){
+        const r=box.getBoundingClientRect();
+        if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close();
+      }
+    });
+    sheet.append(box);
+    return {box,open(){
+      today=visits.current();update(activePeriod()?period:today);
+      box.showModal();
+      months.children[Math.floor(draft/3)].focus({preventScroll:true});
+    }};
+  }
+  function refreshDate(){
+    const chosen=activePeriod();
+    const text=chosen?visits.label(period):'选出行日';
+    timeButton.lastChild.textContent=text;
+    timeButton.setAttribute('aria-label',chosen?'修改出行日期，已选'+text:'选出行日期');
+    timeButton.classList.toggle('wg-chosen',chosen);
+    photoButton.hidden=current>=0||!planning||!!matchIds;
+    trail.hidden=!photoButton.hidden;
+    searchBtn.hidden=current>=0||!!matchIds;
+    if(current>=0){
+      rangeRow.hidden=topicNav.hidden=seasonNav.hidden=true;
+      return;
+    }
+    sheet.toggleAttribute('data-dated',dateMode);
+    rangeRow.hidden=!dateMode;
+    topicNav.hidden=dateMode||!planning||!!matchIds;
+    seasonNav.hidden=dateMode||planning;
+    heading.textContent=matchIds?'相似实拍':dateMode?'这时看什么':planning?'几月去':'实拍图鉴';
+    for(const [i,el] of Array.from(topicNav.children).entries())el.setAttribute('aria-pressed',String(i===topic));
+  }
+  function resetQuery(){
+    field.value='';searchRow.hidden=true;searchBtn.setAttribute('aria-expanded','false');
+  }
+  function listForPeriod(){
+    fromPin=false;
+    clearPhoto();dateMode=activePeriod();planning=true;topic=0;filter='all';lastCard=null;
+    resetQuery();
+    // This list has a different order from the pin or the original search.
+    unzoom(true);choose('all');heading.focus({preventScroll:true});
+  }
+  function timing(item){
+    const v=visits.of(item);
+    const section=make('section','wg-visit');
+    section.setAttribute('aria-label','出行参考');
+    const head=make('div','wg-when-row');
+    const time=make('strong','wg-best',v.span);
+    const basis=make(v.url?'a':'span','wg-basis',v.url?'往年参考 ↗':
+      v.kind==='unknown'?'月份未注明':item.inferred?'据画面推测':'仅按原文季节');
+    if(v.url){link(basis,v.url);basis.setAttribute('aria-label','查看'+v.subject+'的往年参考资料')}
+    head.append(time,basis);section.append(head);
+    if(v.kind==='seasonal'){
+      const band=make('div','wg-band');
+      band.setAttribute('aria-hidden','true');
+      for(let m=0;m<12;m++){
+        const tick=make('span','wg-tick');
+        for(let part=0;part<3;part++){
+          const i=3*m+part;
+          const dot=make('i',visits.contains(v,i)?'wg-lit':'');
+          if(period===i)dot.classList.add('wg-mark');
+          tick.append(dot);
+        }
+        tick.append(make('small','',String(m+1)));band.append(tick);
+      }
+      section.append(band);
+    }
+    const hint=make('p','wg-why',v.tip);
+    section.append(hint);
+    if(activePeriod()){
+      const compare=make('button','wg-compare');
+      const verdict=make('span','',visits.label(period)+' · '+visits.compare(item,period));
+      compare.classList.toggle('wg-miss',!visits.contains(v,period));
+      const option=visits.contains(v,period)?null:pages
+        .filter(x=>visits.group(x.item)===0&&visits.contains(visits.of(x.item),period))
+        .sort((a,b)=>visits.order(a,b,period))[0];
+      const other=option&&visits.of(option.item).subject;
+      const alt=make('strong','',other&&other.length<=4?'看'+other:'看同期风景');
+      if(other)alt.setAttribute('aria-label','看同期风景，推荐'+other);
+      compare.append(verdict,alt);compare.onclick=listForPeriod;
+      section.append(compare);
+    }
+    return section;
+  }
   let sheet,grid,detail,filter='all',field,searchRow,searchBtn,returnTo,sequence=[],current=-1,lastCard,fromMenu,heading,trail,seasonNav;
   let observer,loadingFull,revision=0,fromPin=false;
   // Detached images keep downloading in some WebViews. Release pending
@@ -44,7 +288,8 @@
     const img=make('img');
     img.alt=cover.alt;img.width=cover.width;img.height=cover.height;
     img.decoding='async';img.draggable=false;
-    img.fetchPriority=first?'high':'low';img.dataset.path=cover.preview;
+    img.fetchPriority=first?'high':'low';
+    img.dataset.path=(matchIds&&cover.width>2*cover.height)||(first&&chapter&&planning&&navigator.connection?.saveData!==true)?cover.thumb:cover.preview;
     img.addEventListener('error',()=>{
       const src=img.getAttribute('src');
       if(!src)return;
@@ -56,8 +301,17 @@
     // Only the first viewport gets thumbnails. Opening the reader loads one full photo.
     if(observer)observer.observe(img);
     else {img.loading=first?'eager':'lazy';img.src=cover.preview}
-    if(chapter&&!field.value.trim()){
+    const v=visits.of(cover);
+    if(chapter&&!field.value.trim()&&!planning&&!dateMode){
       frame.append(make('span','wg-chapter',chapters[cover.bucket]));
+    }
+    if(planning||dateMode){
+      const brief=v.kind==='broad'?cover.seasonText:v.caption;
+      const text=dateMode&&v.frame?'看构图':brief+(v.condition&&v.kind!=='weather'?' · '+v.condition:'');
+      if(chapter)b.classList.add('wg-timed');
+      const stamp=make('span','wg-window',text);
+      if(matchIds&&activePeriod()&&v.kind!=='unknown')stamp.append(make('small','wg-against',visits.compare(cover,period)));
+      frame.append(stamp);
     }
     const title=make('span','wg-print-name',chapter?cover.location:cover.name);
     b.dataset.wgPhoto=String(cover.n);
@@ -69,21 +323,53 @@
   function render(){
     observer?.disconnect();stopPhotos(grid);
     const q=field.value.trim();
-    sequence=pages.filter(({item})=>(filter==='all'||item.bucket===filter)&&(!q||matches(item,q)));
-    if(q){
+    const dated=dateMode;
+    listed=dated?period:null;
+    const matchDate=item=>visits.contains(visits.of(item),period);
+    const planned=planning||dated;
+    refreshDate();
+    let subset=pages.filter(({item})=>!q||matches(item,q));
+    if(matchIds){
+      sequence=matchIds.map(n=>pages.find(x=>x.item.n===n)).filter(Boolean);
+    }else if(dated){
+      sequence=subset.filter(({item})=>matchDate(item));
+      if(sequence.filter(x=>visits.group(x.item)<3).length<5&&!q){
+        sequence.push(...subset.filter(x=>visits.of(x.item).frame));
+      }
+    }else{
+      sequence=subset.filter(({item})=>planning?viewTopics[topic][1](item):filter==='all'||item.bucket===filter);
+    }
+    if(planned&&!matchIds)sequence.sort((a,b)=>visits.order(a,b,period));
+    if(q&&!dated){
       const term=book.normalize(q);
       const score=({item,p})=>[item.location,p.title,item.name].some(x=>book.normalize(x)===term)?2:
         book.normalize(item.location+item.name).includes(term)?1:0;
       sequence.sort((a,b)=>score(b)-score(a));
     }
     const rows=document.createDocumentFragment();
-    sequence.forEach(({item},i)=>rows.append(card(item,i===0,
-      i===0||(!q&&item.bucket!==sequence[i-1].item.bucket))));
+    const tip=dated&&!q&&visits.localTip(period);
+    if(tip){
+      const note=make('div','wg-local-tip');note.setAttribute('role','note');
+      const a=make('a','','往年花讯 ↗');link(a,tip.url);
+      note.append(make('strong','',tip.title),a,make('p','',tip.text));rows.append(note);
+    }
+    let group=-1;
+    const headings=['往年观赏期内','还要看天气或现场安排','同季实拍 · 仅供参考','遇到降雪再去','不靠花期的构图 · 月份未明'];
+    sequence.forEach(({item},i)=>{
+      if(dated){
+        const next=visits.group(item);
+        if(group!==next&&(i||next>0)){
+          rows.append(make('h3','wg-category',headings[next]));
+        }
+        group=next;
+      }
+      rows.append(card(item,i===0,(i===0&&(!matchIds||sequence.length===1))||(!planned&&!q&&item.bucket!==sequence[i-1].item.bucket)));
+    });
     trail.textContent=sequence.length+' 张';
     if(!sequence.length){
-      const empty=make('div','wg-empty','没有匹配的实拍');
-      const clear=make('button','wg-clear','看全部照片');
-      clear.onclick=()=>{field.value='';choose('all')};
+      const empty=make('div','wg-empty',dated?'这个时节暂无匹配的实拍':'没有匹配的实拍');
+      const clear=make('button','wg-clear',dated?'看同期其他实拍':'看全部照片');
+      clear.onclick=()=>{resetQuery();topic=0;choose('all')};
       empty.append(clear);rows.append(empty);
     }
     grid.replaceChildren(rows);grid.scrollTop=0;
@@ -93,14 +379,14 @@
     for(const b of seasonNav.children)b.setAttribute('aria-pressed',String(b.dataset.wgSeason===filter));
     render();
   }
-  function unzoom(){
-    const viewed=sequence[current]?.item;
+  function unzoom(fresh=false){
+    const viewed=fresh?null:sequence[current]?.item;
     stopDetail();
     current=-1;revision++;
     sheet.removeAttribute('data-reading');
     grid.hidden=false;detail.hidden=true;seasonNav.hidden=false;searchBtn.hidden=false;
     searchRow.hidden=searchBtn.getAttribute('aria-expanded')!=='true';
-    heading.textContent='实拍图鉴';
+    refreshDate();
     trail.textContent=sequence.length+' 张';
     if(viewed){
       lastCard=grid.querySelector('[data-wg-photo="'+viewed.n+'"]');
@@ -111,18 +397,24 @@
     }
     lastCard?.focus({preventScroll:true});
   }
-  const back=()=>current>=0&&!fromPin?unzoom():sheet.close();
+  const backToList=()=>dateMode&&listed!==period?listForPeriod():unzoom();
+  const back=()=>current>=0&&!fromPin?backToList():sheet.close();
   function show(index){
     if(index<0||index>=sequence.length)return;
-    if(current<0){observer?.disconnect();stopPhotos(grid)}
+    if(current<0){
+      if(chooseFile.disabled)clearPhoto();
+      observer?.disconnect();stopPhotos(grid);
+    }
     stopDetail();current=index;
     const pass=++revision;
     const {item,p}=sequence[index];
     sheet.setAttribute('data-reading','');
     detail.hidden=false;grid.hidden=seasonNav.hidden=searchRow.hidden=searchBtn.hidden=true;
     heading.textContent=fromPin?'此处实拍':'实拍图鉴';
+    refreshDate();
     trail.textContent=(index+1)+' / '+sequence.length;
     const frame=make('div','wg-frame');
+    if(item.width>item.height*2.65)frame.classList.add('wg-wide');
     frame.style.setProperty('--wg-bg','url("'+item.preview+'")');
     const original=make('a','wg-original');
     original.setAttribute('aria-label','查看完整尺寸图片');
@@ -141,6 +433,15 @@
     }};
     zoom.src=item.src;
     frame.append(original);
+    if(frame.classList.contains('wg-wide')){
+      const fit=make('button','wg-fit','看全图');
+      fit.setAttribute('aria-pressed','false');
+      fit.onclick=()=>{
+        const entire=frame.classList.toggle('wg-entire');
+        fit.setAttribute('aria-pressed',String(entire));fit.textContent=entire?'放大':'看全图';
+      };
+      frame.append(fit);
+    }
     for(const dir of [-1,1]){
       const b=make('button','wg-step');
       b.dataset.step=String(dir);
@@ -172,15 +473,15 @@
     const title=make('h3','',item.location);
     const note=make('p','wg-note',item.note);
     const meta=make('div','wg-meta');
-    if(item.seasonText){
-      const label=make('span','wg-tag',item.seasonText);
+    if(item.seasonText&&visits.of(item).kind!=='broad'){
+      const label=make('span','wg-tag','原图 · '+item.seasonText);
       label.title=item.why;meta.append(label);
     }
     if(item.reference){
       const a=make('a','wg-source',item.refLabel+' ↗');
       link(a,item.reference);meta.append(a);
     }
-    info.append(row,title,note);
+    info.append(row,title,timing(item),note);
     if(item.tip||item.access){
       const hint=make('p','wg-hint',item.tip||item.access);
       hint.hidden=true;hint.id='wg-tip';
@@ -195,7 +496,9 @@
     const action=make('div','wg-action');
     const up=make('button','wg-back',fromPin?'全部实拍':'返回图鉴');
     up.onclick=()=>{
+      if(!fromPin){backToList();return}
       if(fromPin){
+        dateMode=false;planning=false;topic=0;
         const active=sequence[current].item;
         fromPin=false;field.value='';searchBtn.setAttribute('aria-expanded','false');
         choose('all');
@@ -229,7 +532,9 @@
         preview.append(img);strip.append(preview);
       }
     }
-    detail.replaceChildren(frame,strip,info,action);
+    const contents=make('div','wg-scroll');
+    contents.append(frame,strip,info);
+    detail.replaceChildren(contents,action);
     detail.scrollTop=0;
     detail.focus({preventScroll:true});
   }
@@ -263,7 +568,22 @@
     searchBtn.setAttribute('aria-label','搜索图鉴');searchBtn.setAttribute('aria-expanded','false');
     const exit=make('button','wg-tool wg-exit');
     exit.setAttribute('aria-label','关闭实拍图鉴');exit.innerHTML=closeIcon;exit.onclick=()=>sheet.close();
-    head.append(heading,trail,searchBtn,exit);
+    timeButton=make('button','wg-date');
+    timeButton.setAttribute('aria-haspopup','dialog');
+    timeButton.innerHTML=calendar+'<span>选出行日</span>';
+    timeButton.onclick=()=>{if(!picker)picker=buildPicker();picker.open()};
+    head.append(heading,trail,buildPhotoTools(),timeButton,searchBtn,exit);
+    topicNav=make('div','wg-seasons wg-topics');
+    topicNav.setAttribute('role','group');topicNav.setAttribute('aria-label','想看什么景色');
+    viewTopics.forEach(([name],i)=>{
+      const b=make('button','',name);
+      b.onclick=()=>{topic=i;clearPhoto();resetQuery();choose('all')};
+      b.dataset.wgTopic=i;topicNav.append(b);
+    });
+    rangeRow=make('div','wg-date-summary');
+    const clearDate=make('button','', '清除日期');
+    clearDate.onclick=()=>{setPeriod(null);dateMode=false;topic=0;resetQuery();choose('all')};
+    rangeRow.append(make('span','','按往年景况推荐，出发前请核对实况'),clearDate);
     seasonNav=make('div','wg-seasons');
     seasonNav.setAttribute('role','group');seasonNav.setAttribute('aria-label','按季节看实拍');
     for(const [id,value] of Object.entries({all:'全部',...chapters})){
@@ -277,7 +597,7 @@
     field.onkeydown=e=>{if(e.key==='Enter')field.blur()};
     searchRow.append(field);searchRow.hidden=true;
     searchBtn.onclick=()=>{
-      searchRow.hidden=!searchRow.hidden;
+      clearPhoto();searchRow.hidden=!searchRow.hidden;
       searchBtn.setAttribute('aria-expanded',String(!searchRow.hidden));
       if(searchRow.hidden){field.value='';render()}else field.focus();
     };
@@ -289,8 +609,8 @@
         observer.unobserve(target);target.src=target.dataset.path;
       }
     },{root:grid,rootMargin:'72px 0px'});
-    sheet.append(head,seasonNav,searchRow,grid,detail);
-    sheet.addEventListener('cancel',e=>{if(current>=0&&!fromPin){e.preventDefault();unzoom()}});
+    sheet.append(head,photoTools,seasonNav,topicNav,rangeRow,searchRow,grid,detail);
+    sheet.addEventListener('cancel',e=>{if(current>=0&&!fromPin){e.preventDefault();back()}});
     sheet.addEventListener('keydown',e=>{
       if(current<0||!['ArrowLeft','ArrowRight'].includes(e.key))return;
       e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1));
@@ -301,7 +621,7 @@
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)back();
     });
     sheet.addEventListener('close',()=>{
-      revision++;observer?.disconnect();stopPhotos(grid);grid.replaceChildren();stopDetail();
+      clearPhoto();dateMode=false;picker?.box.close();revision++;observer?.disconnect();stopPhotos(grid);grid.replaceChildren();stopDetail();
       if(returnTo?.open&&fromMenu?.isConnected){
         resumeDirectory();fromMenu.focus({preventScroll:true});
       }
@@ -325,11 +645,13 @@
     const index=local.findIndex(x=>x.item.n===n);
     if(index<0)return;
     lastCard=null;returnTo=null;fromMenu=trigger;fromPin=true;
+    dateMode=false;topic=0;planning=false;resetQuery();
     sequence=local;sheet.showModal();show(index);
   };
-  function open(trigger,query=''){
+  function open(trigger,query='',plan=false){
     if(!sheet)build();
     if(sheet.open)return;
+    dateMode=plan&&activePeriod();topic=0;planning=plan;
     lastCard=null;fromMenu=trigger;returnTo=trigger?.closest('dialog');
     if(returnTo?.id==='checkin-directory'){
       for(const img of returnTo.querySelectorAll('img.checkin-list-cover[src]')){
@@ -344,6 +666,23 @@
   }
   function init(){
     const query=get('checkin-directory-query');
+    const reset=get('reset');
+    if(reset){
+      const when=make('button','wl-view-layer');
+      when.id='wg-when';when.innerHTML=calendar+'<span>几月去</span>';
+      when.setAttribute('aria-haspopup','dialog');
+      when.onclick=event=>{event.stopPropagation();open(when,'',true)};
+      reset.before(when);
+      // A deliberate switch back to a season restores that season's pins.
+      // Automatic clock or lighting changes must not erase a planned visit.
+      const seasonChanged=e=>{
+        if(activePeriod()&&e.target.closest('[data-wl-season-quick],[data-wl-season],#westlake-return-now')){
+          setPeriod(null);
+        }
+      };
+      get('westlake-season-dock')?.addEventListener('click',seasonChanged);
+      get('westlake-scenes')?.addEventListener('click',seasonChanged);
+    }
     // Extend text search with photographs that cannot be plotted. Never feed
     // a placeholder coordinate into the route planner or the renderer.
     book.supplement=(list,q,status,count)=>{
@@ -405,28 +744,50 @@
         body.toggleAttribute('data-wg-photo',visible);
         line.hidden=!visible;
         line.textContent=visible?item.note:'';
+        if(visible){
+          // The foundation gallery writes its caption after dispatching.
+          // Keep the photo credit and link, and replace only the time label.
+          queueMicrotask(()=>{
+            const caption=fig.querySelector('figcaption');
+            if(!caption||caption.firstChild?.nodeType!==3)return;
+            const v=visits.of(item);
+            const showTime=make('button','wg-figure-time',item.name+' · '+v.caption);
+            showTime.setAttribute('aria-label',item.name+'，'+v.caption+'，查看观赏建议');
+            showTime.onclick=e=>{
+              e.stopPropagation();
+              const id=pages.find(x=>x.item.n===item.n)?.p.id;
+              if(id)book.openPin(showTime,id,item.n);
+            };
+            caption.firstChild.replaceWith(showTime);
+          });
+        }
       });
       window.addEventListener('wl:spot-peek',event=>{
         const x=event.detail.photos?.[0];
         body.toggleAttribute('data-wg-photo',!!x?.guide);
         line.hidden=!x?.guide;
         line.textContent=x?.guide?x.note:'';
+        if(x?.guide&&event.detail.peek){
+          const v=visits.of(x);
+          const windowLabel=get('westlake-spot-window')?.querySelector('small');
+          if(windowLabel)windowLabel.textContent=v.caption+(v.condition&&v.kind!=='weather'?' · '+v.condition:'');
+        }
       });
     }
     const param=new URLSearchParams(location.search).get('guide');
     // Public links keep the photo identity even when the reading order changes.
     const direct=/^photo-(\d{1,3})$/.exec(param||'');
-    if(param==='1'||direct){
+    if(param==='1'||param==='when'||direct){
       // Warm only the requested photograph before the first map frame.
-      const lead=direct?pages.find(x=>x.item.n===Number(direct[1])):pages[0];
+      const lead=direct?pages.find(x=>x.item.n===Number(direct[1])):param==='when'?pages.find(x=>x.item.n===10):pages[0];
       if(lead){
-        const pre=make('link');pre.as='image';pre.rel='preload';pre.href=lead.item.preview;
+        const pre=make('link');pre.as='image';pre.rel='preload';pre.href=param==='when'&&navigator.connection?.saveData!==true?lead.item.thumb:lead.item.preview;
         pre.fetchPriority='low';document.head.append(pre);
       }
       const loader=get('loader');
       const ready=()=>{
         if(!window.__wlContrastBridge||!window.__ready||(loader&&!loader.hidden))return;
-        clearInterval(wait);open(null);
+        clearInterval(wait);open(null,'',param==='when');
         if(direct){
           const index=sequence.findIndex(entry=>entry.item.n===Number(direct[1]));
           if(index>=0)show(index);

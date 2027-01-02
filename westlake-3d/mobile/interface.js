@@ -41,7 +41,7 @@
     const groups=[
       ['header .wl-location-tools, #westlake-utility', -4],
       ['.wl-map-switches, #lightscape-heading, #lightscape-map-controls', -3],
-      ['#stage .tools, #mobile-map-tools, #reset', 3],
+      ['#stage .tools, #mobile-map-tools, #reset, #wg-when', 3],
       ['#westlake-nav', 5]
     ];
     groups.forEach(([selectors, y],i)=>{
