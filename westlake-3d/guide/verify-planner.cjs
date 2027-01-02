@@ -25,6 +25,10 @@ const test=async(browser,key)=>{
     if(!evidence)return;
     fs.mkdirSync(evidence,{recursive:true});
     await pause(delay);
+    if(name!=='failed')await p.waitForFunction(()=>[...document.querySelectorAll('.wg-paper img,.wg-original img')].every(im=>{
+      const r=im.getBoundingClientRect(),pane=im.closest('.wg-grid,.wg-scroll')?.getBoundingClientRect();
+      return !pane||!r.width||r.top>=pane.bottom||r.bottom<=pane.top||im.naturalWidth>0;
+    }),null,{timeout:12000});
     await p.screenshot({path:path.join(evidence,engine+'-'+key+'-'+name+'.png'),timeout:12000});
   };
   const ids=()=>p.locator('.wg-print').evaluateAll(els=>els.map(el=>Number(el.dataset.wgPhoto)));
@@ -83,8 +87,21 @@ const test=async(browser,key)=>{
     await snap('map');
     await tap('#wg-when');
     await l(photo(10)).waitFor();
-    assert.equal((await ids()).length,116);
+    const initialGrid=await ids();
+    assert(initialGrid.length>=10&&initialGrid.length<40,'Too many initial cards');
     await layout('planner');await snap('planner');
+    if(key==='phone'){
+      stage='continuous scrolling';
+      for(let i=0;i<12&&await l('.wg-more').count();i++){
+        const before=(await ids()).length;
+        await l('.wg-grid').evaluate(n=>n.scrollTop=n.scrollHeight);
+        await p.waitForFunction(n=>document.querySelectorAll('.wg-print').length>n,before);
+      }
+      const full=await ids();
+      assert.equal(new Set(full).size,116);
+      assert.equal(full.length,116);
+      await l('.wg-grid').evaluate(n=>n.scrollTop=0);
+    }
     stage='topics / search';
     await tap(tab(1));assert((await ids()).includes(71));
     await tap(tab(2));assert(!(await ids()).includes(10));
@@ -183,6 +200,7 @@ const test=async(browser,key)=>{
           hit('.wg-picker .wg-locate');
           const label=get('.wg-date').innerText;
           if(label!==b.visits.label(n))throw Error('Date '+label);
+          for(let k=0;k<8&&get('.wg-more');k++)hit('.wg-more');
           const photos=all('.wg-print').map(a=>Number(a.dataset.wgPhoto));
           if(!photos.length||new Set(photos).size!==photos.length)throw Error('Missing or repeated photos '+label);
           for(const id of photos){
@@ -200,6 +218,9 @@ const test=async(browser,key)=>{
       await snap('february',450);
       await tap('.wg-date-summary button');
       assert.equal(await text('#wg-when'),'几月去');
+      await p.evaluate(()=>{
+        for(let i=0;i<12&&document.querySelector('.wg-more');i++)document.querySelector('.wg-more').click();
+      });
       await tap(photo(29));assert.equal(await text('.wg-best'),'时节待核');
       assert.equal(await l('.wg-band').count(),0);
       await tap('.wg-detail .wg-back');await tap(photo(17));
@@ -207,6 +228,11 @@ const test=async(browser,key)=>{
       await tap('.wg-detail .wg-back');await tap(photo(72));
       assert.match(await text('.wg-why'),/喷雾/);
       await get('photo-71');assert.equal(await text('.wg-best'),'6月下旬至8月中旬');
+      await tap('.wg-detail .wg-back');
+      assert(await l(photo(71)).evaluate(el=>{
+        const r=el.getBoundingClientRect(),parent=el.parentElement.getBoundingClientRect();
+        return r.bottom>parent.top&&r.top<parent.bottom;
+      }),'Reader did not return to the linked photograph');
       assert.equal(docs.length,3);
     }
     assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);

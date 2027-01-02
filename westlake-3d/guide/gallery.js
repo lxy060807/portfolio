@@ -256,6 +256,10 @@
       const option=visits.contains(v,period)?null:pages
         .filter(x=>visits.group(x.item)===0&&visits.contains(visits.of(x.item),period))
         .sort((a,b)=>visits.order(a,b,period))[0];
+      if(option&&navigator.connection?.saveData!==true){
+        // Only warm the tiny thumbnail linked by the visible alternative.
+        const preview=new Image();preview.fetchPriority='low';preview.src=option.item.preview;
+      }
       const other=option&&visits.of(option.item).subject;
       const alt=make('strong','',other&&other.length<=4?'看'+other:'看同期风景');
       if(other)alt.setAttribute('aria-label','看同期风景，推荐'+other);
@@ -265,7 +269,8 @@
     return section;
   }
   let sheet,grid,detail,filter='all',field,searchRow,searchBtn,returnTo,sequence=[],current=-1,lastCard,fromMenu,heading,trail,seasonNav;
-  let observer,loadingFull,revision=0,fromPin=false;
+  let observer,moreObserver,more,loadingFull,revision=0,fromPin=false;
+  let mounted=0,extendList=null;
   // Detached images keep downloading in some WebViews. Release pending
   // requests when a season is replaced or the user moves to another photo.
   function stopPhotos(container){
@@ -289,18 +294,32 @@
     img.alt=cover.alt;img.width=cover.width;img.height=cover.height;
     img.decoding='async';img.draggable=false;
     img.fetchPriority=first?'high':'low';
-    img.dataset.path=(matchIds&&cover.width>2*cover.height)||(first&&chapter&&planning&&navigator.connection?.saveData!==true)?cover.thumb:cover.preview;
+    img.dataset.path=matchIds&&cover.width>2*cover.height?cover.thumb:cover.preview;
+    if(first&&chapter&&(planning||dateMode)&&navigator.connection?.saveData!==true){
+      // Decode the same small preview that a shared link preloads. Keep
+      // it visible while fetching the larger cover after the first paint.
+      img.addEventListener('load',()=>{
+        if(img.getAttribute('src')!==cover.preview)return;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if(!img.isConnected||!sheet.open||grid.hidden)return;
+          img.dataset.shown='1';img.fetchPriority='low';img.src=cover.thumb;
+        }));
+      },{once:true});
+    }
     img.addEventListener('error',()=>{
       const src=img.getAttribute('src');
       if(!src)return;
       if(src===cover.preview)img.src=cover.thumb;
-      else if(src!==cover.src)img.src=cover.src;
+      else if(src===cover.thumb&&img.dataset.path===cover.preview&&img.dataset.shown){
+        img.dataset.shown='';img.src=cover.preview;
+      }else if(src!==cover.src)img.src=cover.src;
       else {img.hidden=true;frame.prepend(make('small','wg-unavailable','照片未载入'))}
     });
     frame.append(img);
     // Only the first viewport gets thumbnails. Opening the reader loads one full photo.
-    if(observer)observer.observe(img);
-    else {img.loading=first?'eager':'lazy';img.src=cover.preview}
+    if(first&&chapter&&(planning||dateMode))img.src=img.dataset.path;
+    else if(observer)observer.observe(img);
+    else {img.loading=first?'eager':'lazy';img.src=img.dataset.path}
     const v=visits.of(cover);
     if(chapter&&!field.value.trim()&&!planning&&!dateMode){
       frame.append(make('span','wg-chapter',chapters[cover.bucket]));
@@ -321,7 +340,8 @@
     return b;
   }
   function render(){
-    observer?.disconnect();stopPhotos(grid);
+    observer?.disconnect();moreObserver?.disconnect();stopPhotos(grid);
+    grid.scrollTop=0;mounted=0;extendList=null;
     const q=field.value.trim();
     const dated=dateMode;
     listed=dated?period:null;
@@ -355,16 +375,28 @@
     }
     let group=-1;
     const headings=['往年观赏期内','还要看天气或现场安排','同季实拍 · 仅供参考','遇到降雪再去','不靠花期的构图 · 月份未明'];
-    sequence.forEach(({item},i)=>{
-      if(dated){
-        const next=visits.group(item);
-        if(group!==next&&(i||next>0)){
-          rows.append(make('h3','wg-category',headings[next]));
+    // Keep the full ordering for search and swipes, but only lay out the
+    // next few rows. Paging a long way in the reader can skip many batches.
+    const batch=matchMedia('(max-width:700px)').matches?11:16;
+    extendList=(until=mounted+batch)=>{
+      if(mounted>=sequence.length)return;
+      moreObserver?.disconnect();more.remove();
+      const end=Math.min(sequence.length,until);
+      for(;mounted<end;mounted++){
+        const i=mounted,item=sequence[i].item;
+        if(dated){
+          const next=visits.group(item);
+          if(group!==next&&(i||next>0))rows.append(make('h3','wg-category',headings[next]));
+          group=next;
         }
-        group=next;
+        const hero=i===0?(!matchIds||sequence.length===1):!planned&&!q&&item.bucket!==sequence[i-1].item.bucket;
+        rows.append(card(item,i===0,hero));
       }
-      rows.append(card(item,i===0,(i===0&&(!matchIds||sequence.length===1))||(!planned&&!q&&item.bucket!==sequence[i-1].item.bucket)));
-    });
+      if(mounted<sequence.length)rows.append(more);
+      grid.append(rows);
+      if(more.isConnected)moreObserver?.observe(more);
+    };
+    grid.replaceChildren();
     trail.textContent=sequence.length+' 张';
     if(!sequence.length){
       const empty=make('div','wg-empty',dated?'这个时节暂无匹配的实拍':'没有匹配的实拍');
@@ -372,7 +404,7 @@
       clear.onclick=()=>{resetQuery();topic=0;choose('all')};
       empty.append(clear);rows.append(empty);
     }
-    grid.replaceChildren(rows);grid.scrollTop=0;
+    if(sequence.length)extendList();else grid.append(rows);
   }
   function choose(key){
     filter=key;
@@ -389,6 +421,9 @@
     refreshDate();
     trail.textContent=sequence.length+' 张';
     if(viewed){
+      const index=sequence.findIndex(x=>x.item===viewed);
+      if(index>=mounted)extendList?.(index+1);
+      if(more.isConnected)moreObserver?.observe(more);
       lastCard=grid.querySelector('[data-wg-photo="'+viewed.n+'"]');
       lastCard?.scrollIntoView({block:'nearest'});
       for(const img of grid.querySelectorAll('img[data-path]:not([src])')){
@@ -403,7 +438,7 @@
     if(index<0||index>=sequence.length)return;
     if(current<0){
       if(chooseFile.disabled)clearPhoto();
-      observer?.disconnect();stopPhotos(grid);
+      observer?.disconnect();moreObserver?.disconnect();stopPhotos(grid);
     }
     stopDetail();current=index;
     const pass=++revision;
@@ -603,6 +638,16 @@
     };
     grid=make('div','wg-grid');
     detail=make('section','wg-detail');detail.tabIndex=-1;detail.hidden=true;
+    more=make('button','wg-more','更多实拍');
+    more.onclick=()=>{
+      const n=mounted;
+      extendList?.();
+      const next=sequence[n]?.item.n;
+      if(next)grid.querySelector('[data-wg-photo="'+next+'"]')?.focus({preventScroll:true});
+    };
+    if('IntersectionObserver' in window)moreObserver=new IntersectionObserver(entries=>{
+      if(!grid.hidden&&sheet.open&&more.isConnected&&entries.some(e=>e.isIntersecting))extendList?.();
+    },{root:grid,rootMargin:'0px 0px 380px'});
     if('IntersectionObserver' in window)observer=new IntersectionObserver(entries=>{
       if(grid.hidden||!sheet.open)return;
       for(const {target,isIntersecting} of entries)if(isIntersecting&&target.isConnected){
@@ -621,7 +666,9 @@
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)back();
     });
     sheet.addEventListener('close',()=>{
-      clearPhoto();dateMode=false;picker?.box.close();revision++;observer?.disconnect();stopPhotos(grid);grid.replaceChildren();stopDetail();
+      clearPhoto();dateMode=false;picker?.box.close();revision++;
+      observer?.disconnect();moreObserver?.disconnect();extendList=null;mounted=0;
+      stopPhotos(grid);grid.replaceChildren();stopDetail();
       if(returnTo?.open&&fromMenu?.isConnected){
         resumeDirectory();fromMenu.focus({preventScroll:true});
       }
@@ -662,7 +709,7 @@
       }
     }
     field.value=query;searchBtn.setAttribute('aria-expanded',String(!!query));
-    unzoom();sheet.showModal();heading.focus({preventScroll:true});choose('all');
+    unzoom();choose('all');sheet.showModal();heading.focus({preventScroll:true});
   }
   function init(){
     const query=get('checkin-directory-query');
@@ -781,7 +828,7 @@
       // Warm only the requested photograph before the first map frame.
       const lead=direct?pages.find(x=>x.item.n===Number(direct[1])):param==='when'?pages.find(x=>x.item.n===10):pages[0];
       if(lead){
-        const pre=make('link');pre.as='image';pre.rel='preload';pre.href=param==='when'&&navigator.connection?.saveData!==true?lead.item.thumb:lead.item.preview;
+        const pre=make('link');pre.as='image';pre.rel='preload';pre.href=lead.item.preview;
         pre.fetchPriority='low';document.head.append(pre);
       }
       const loader=get('loader');

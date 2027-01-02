@@ -37,6 +37,10 @@
   #wl-atlas body.westlake-v3.atlas-checkin:not(.lightscape-mode,[data-wl-map-only]) #stage #mobile-map-tools{bottom:9px!important}
   #wl-atlas body.westlake-v3.atlas-checkin:not(.lightscape-mode,[data-wl-map-only]) #stage footer.wl-view-layer{bottom:72px!important}
 }
+#wl-atlas #wl-field-guide button.wg-more{
+  grid-column:1/-1;min-height:44px;width:100%;color:var(--wg-ink)!important;
+  font:600 14px/1.5 var(--wg-serif);background:var(--wg-pale)!important;border-radius:13px 4px;
+}
 /* The trip date is always in the same place while paging through photos. */
 #wl-atlas #wl-field-guide .wg-head{background:none;}
 #wl-atlas #wl-field-guide .wg-head .wg-date{
